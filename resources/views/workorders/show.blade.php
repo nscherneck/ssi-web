@@ -1,120 +1,54 @@
-@extends('layout')
+@extends('layouts.tailwind')
 
 @section('title', 'SSI-Extranet | Work Order')
 
 @section('content')
+<main class="page">
+  @include('partials.tw.flash')
 
-@include('partials.nav')
+  @component('ui.page-header', [
+    'title' => 'Work Order ' . $workOrder->work_order_number,
+    'subtitle' => $workOrder->title,
+    'icon' => 'clipboard',
+    'crumbs' => ['Work Orders' => '/workorders', $workOrder->work_order_number => null],
+  ])
+    {{-- Edit, Close and Delete aren't wired up yet. --}}
+    <button type="button" class="btn btn-sm" disabled>@include('partials.icon', ['name' => 'edit']) Edit</button>
+    <button type="button" class="btn btn-sm" disabled>@include('partials.icon', ['name' => 'check-circle']) Close</button>
+    <button type="button" class="btn btn-sm text-error" disabled>@include('partials.icon', ['name' => 'trash']) Delete</button>
+  @endcomponent
 
-<div class="container">
+  <div class="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+    <div class="flex min-w-0 flex-col gap-6">
+      @component('ui.card', ['title' => 'Scope of work', 'icon' => 'notes'])
+        <div class="text-sm leading-relaxed">{!! nl2br(e($workOrder->scope_of_work)) !!}</div>
+      @endcomponent
+      @if ($workOrder->resolution)
+        @component('ui.card', ['title' => 'Resolution', 'icon' => 'check-circle'])
+          <div class="text-sm leading-relaxed">{!! nl2br(e($workOrder->resolution)) !!}</div>
+        @endcomponent
+      @endif
+    </div>
 
-  @include('partials.flash')
-
-  <br>
-
-  <ol class="breadcrumb small">
-    <li><a href="/workorders">Work Order Queue</a></li>
-    <li>{{ $workOrder->work_order_number }}</li>
-  </ol>
-
-	<div class="col-lg-10 col-lg-offset-1">
-
-			<legend>Work Order | <strong>{{ $workOrder->work_order_number }}</strong></legend>
-
-			<div class="row">
-				<div class="col-lg-8">
-
-					<div class="row">
-						<div class="col-lg-6">
-							<div class="form-group">
-								<label for="customer_id" class="work-order-label">Customer</label>
-								<input type="text" id="customer_id" class="form-control"
-									value="{{ $workOrder->site->customer->name }}" disabled>
-							</div>
-						</div> <!-- /6-COLUMN -->
-						<div class="col-lg-6">
-							<div class="form-group">
-								<label for="site_id" class="work-order-label">Site</label>
-								<input type="text" id="site_id" class="form-control" value="{{ $workOrder->site->name }}" disabled>
-							</div>
-						</div> <!-- /6-COLUMN -->
-					</div> <!-- /ROW -->
-
-					<div class="row">
-						<div class="col-lg-6">
-							<div class="form-group">
-								<label for="assigned_to" class="work-order-label">Assigned Technician</label>
-								<input type="text" id="assigned_to" class="form-control" value="{{ $workOrder->assignedTechnician->full_name }}" disabled>
-							</div>
-						</div> <!-- /6-COLUMN -->
-						<div class="col-lg-6">
-							<div class="form-group">
-								<label for="work_order_type_id" class="work-order-label">Work Order Type</label>
-								<input type="text" class="form-control" value="{{ $workOrder->type->name }}" disabled>
-							</div>
-						</div> <!-- /6-COLUMN -->
-					</div> <!-- /ROW -->
-
-					<div class="row">
-						<div class="col-lg-6">
-							<div class="form-group">
-								<label for="status_id" class="work-order-label">Status</label>
-								<input type="text" id="status_id" class="form-control"
-									value="{{ $workOrder->status->status }}" disabled>
-							</div>
-						</div> <!-- /6-COLUMN -->
-						<div class="col-lg-6">
-							<div class="form-group">
-								<label for="work_order_billing_status_id" class="work-order-label">Billing Status</label>
-								<input type="text" id="work_order_billing_status_id" class="form-control"
-									value="{{ $workOrder->billingStatus->status }}" disabled>
-							</div>
-						</div> <!-- /6-COLUMN -->
-					</div> <!-- /ROW -->
-
-					<!-- TITLE AREA -->
-					<div class="form-group">
-						<label for="title" class="work-order-label">Title</label>
-						<input type="text" id="title" class="form-control"
-							value="{{ $workOrder->title }}" disabled>
-					</div>
-
-					<!-- SCOPE OF WORK AREA -->
-					<div class="form-group">
-						<label for="scope_of_work" class="work-order-label">Scope of Work</label>
-						<textarea id="scope_of_work" class="form-control no-resize" rows="6" disabled>{{ $workOrder->scope_of_work }}</textarea>
-					</div>
-
-					@if ($workOrder->resolution)
-					<!-- RESOLUTION AREA -->
-					<div class="form-group">
-						<label for="resolution" class="work-order-label">Resolution</label>
-						<textarea id="resolution" class="form-control no-resize" rows="6" disabled>{{ $workOrder->resolution }}</textarea>
-					</div>
-					@endif
-
-					<!-- BUTTONS AREA -->
-					<div class="text-center">
-						<button type="" class="btn btn-xs btn-primary">Edit</button>
-						&nbsp;
-						<button type="" class="btn btn-xs btn-primary">Close</button>
-						&nbsp;
-						<button type="" class="btn btn-xs btn-danger">Delete</button>
-					</div>
-
-				</div> <!-- /8-COLUMN -->
-				<div class="col-lg-4">
-					<label for="work_order_meta" class="work-order-label">Work Order Info</label>
-					<div class="well">
-						<small>
-							<strong>Added: </strong>January 1, 2001<br>
-							<strong>Added By: </strong>Person McPerson<br>
-						</small>
-					</div>
-
-				</div> <!-- /4-COLUMN -->
-			</div> <!-- ROW -->
-	</div> <!-- /COLUMN WITH OFFSET -->
-</div> <!-- /CONTAINER -->
-
-@stop
+    @component('ui.card', ['title' => 'Details', 'icon' => 'tag'])
+      <dl class="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1.5 text-sm">
+        <dt class="text-base-content/60">Customer</dt><dd><a href="{{ $workOrder->site->customer->path() }}" class="ssi-link">{{ $workOrder->site->customer->name }}</a></dd>
+        <dt class="text-base-content/60">Site</dt><dd><a href="{{ $workOrder->site->path() }}" class="ssi-link">{{ $workOrder->site->name }}</a></dd>
+        <dt class="text-base-content/60">Assigned</dt><dd>{{ $workOrder->assignedTechnician->full_name }}</dd>
+        <dt class="text-base-content/60">Type</dt><dd>{{ $workOrder->type->name }}</dd>
+        <dt class="text-base-content/60">Status</dt><dd><span class="badge badge-ghost badge-sm">{{ $workOrder->status->status }}</span></dd>
+        <dt class="text-base-content/60">Billing</dt><dd>{{ $workOrder->billingStatus->status }}</dd>
+        @if ($workOrder->customer_purchase_order)
+          <dt class="text-base-content/60">PO / ref</dt><dd>{{ $workOrder->customer_purchase_order }}</dd>
+        @endif
+        @if ($workOrder->point_of_contact)
+          <dt class="text-base-content/60">Contact</dt><dd>{{ $workOrder->point_of_contact }}</dd>
+        @endif
+      </dl>
+      <p class="mt-3 border-t border-base-300 pt-3 text-xs text-base-content/60">
+        Created {{ $workOrder->created_at->diffForHumans() }}@if ($workOrder->createdBy) by {{ $workOrder->createdBy->full_name }}@endif
+      </p>
+    @endcomponent
+  </div>
+</main>
+@endsection
