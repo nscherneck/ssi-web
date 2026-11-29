@@ -1,45 +1,14 @@
 @extends('admin.home')
 
 @section('admin-title')
-    Manage Permissions
+  Permissions
 @endsection
 
 @section('admin-content')
-
-<form class="form-inline" method="POST" action="/admin/permissions">
-  {{ csrf_field() }}
-  <div class="row">
-      <div class="col-lg-6">
-          <div class="form-group">
-            <input type="text" class="form-control" name="name"
-            placeholder="i.e. Create Customer" autocomplete="off" value="{{ old('name') }}">
-          </div>
-          <button type="submit" class="btn btn-primary">Create</button>
-          @if ($errors->has('name'))
-              <span class="help-block">
-                  <strong>{{ $errors->first('name') }}</strong>
-              </span>
-          @endif
-      </div>
+  @include('ui.inline-create', ['action' => '/admin/permissions', 'name' => 'name', 'placeholder' => 'e.g. Create Customer', 'button' => 'Add Permission'])
+  <div class="flex flex-wrap gap-2">
+    @foreach ($permissions as $permission)
+      <span class="badge badge-ghost badge-lg">{{ $permission->name }}</span>
+    @endforeach
   </div>
-</form>
-
-<hr>
-
-@foreach($permissions->chunk(4) as $chunk)
-<div class="row">
-  @foreach($chunk as $permission)
-    <div class="col-lg-3">
-      <div class="panel panel-default">
-        <div class="panel-body text-center">
-          <h6>
-            {{ $permission->name }}
-          </h6>
-        </div>
-      </div>
-    </div>
-  @endforeach
-</div>
-@endforeach
-
 @endsection

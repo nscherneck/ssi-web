@@ -1,67 +1,28 @@
-@extends('layout')
+@extends('layouts.tailwind')
 
-@section('title', 'SSI-Extranet | User Profile')
+@section('title', 'SSI-Extranet | Change Password')
 
 @section('content')
+<main class="page">
+  @include('partials.tw.flash')
 
-@include('partials.nav')
+  @component('ui.page-header', [
+    'title' => 'Change Password',
+    'icon' => 'shield',
+    'crumbs' => ['Profile' => '/profile', 'Change Password' => null],
+  ])
+  @endcomponent
 
-<div class="container">
-
-@include('partials.flash')
-
-<ol class="breadcrumb small" style="margin-top: 15px">
-  <li><a href="/profile">Profile</a></li>
-  <li>Change Password</li>
-</ol>
-
-<div class="row">
-
-	<div class="col-lg-3">
-
-	</div> <!-- END OF COLUMN -->
-
-	<div class="col-lg-6">
-
-		<div class="panel panel-default">
-		  <div class="panel-body">
-		  	
-		    <form method="POST" action="/changepassword">
-		    {{ csrf_field() }}
-
-			  <div class="form-group">
-			    <input type="password" class="form-control" name="password" id="password" aria-describedby="passwordHelp" placeholder="Current Password">
-			  </div>
-
-			  <div class="form-group">
-			    <input type="password" class="form-control" name="new_password" id="new_password" aria-describedby="new_passwordHelp" placeholder="New Password">
-			  </div>
-
-			  <div class="form-group">
-			    <input type="password" class="form-control" name="new_password_confirmation" id="new_password_confirmation" aria-describedby="new_password_confirmation_help" placeholder="Confirm New Password">
-			  </div>
-
-			  <button type="submit" class="btn btn-primary">Submit</button>
-			</form>
-
-		  </div> <!-- END OF PANEL BODY -->
-		</div> <!-- END OF PANEL -->
-
-		@if(isset($errors))
-			@foreach ($errors->all() as $message)
-			    <span style="color: #C80000"><small>{{ $message }}</small></span>
-			@endforeach
-		@endif
-
-
-	</div> <!-- END OF COLUMN -->
-
-	<div class="col-lg-4">
-
-	</div> <!-- END OF COLUMN -->
-
-</div> <!-- END OF ROW -->
-
-</div> <!-- END OF CONTAINER -->
-
-@stop
+  <div class="w-full max-w-md">
+    @component('ui.card')
+      <form method="POST" action="/changepassword" class="flex flex-col gap-3">
+        {{ csrf_field() }}
+        @include('partials.tw.field', ['label' => 'Current password', 'name' => 'password', 'type' => 'password', 'required' => true, 'attrs' => 'autocomplete="current-password"'])
+        @include('partials.tw.field', ['label' => 'New password', 'name' => 'new_password', 'type' => 'password', 'required' => true, 'attrs' => 'autocomplete="new-password"'])
+        @include('partials.tw.field', ['label' => 'Confirm new password', 'name' => 'new_password_confirmation', 'type' => 'password', 'required' => true, 'attrs' => 'autocomplete="new-password"'])
+        <div class="flex justify-end pt-1"><button type="submit" class="btn btn-primary">Change Password</button></div>
+      </form>
+    @endcomponent
+  </div>
+</main>
+@endsection

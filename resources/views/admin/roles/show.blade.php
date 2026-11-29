@@ -5,87 +5,47 @@
 @endsection
 
 @section('admin-content')
-  <div class="row">
-    <div class="col-lg-6 col-lg-offset-3">
-
-      <div>
-          <h4>Users Assigned This Role ({{ $role->users->count() }})</h4>
-      </div>
-
-      <form class="form-group" method="POST" action="/admin/roleuser/{{ $role->id }}">
+  <div class="grid grid-cols-1 items-start gap-6 xl:grid-cols-2">
+    @component('ui.card', ['title' => 'Users with this role', 'icon' => 'user', 'count' => $role->users->count(), 'flush' => true])
+      <form method="POST" action="/admin/roleuser/{{ $role->id }}" class="flex gap-2 border-b border-base-300 p-3">
         {{ csrf_field() }}
-        <select class="form-control" id="user_id" name="user_id">
-          <option>Add a User</option>
+        <select class="select select-sm flex-1" name="user_id" required>
+          <option value="" disabled selected>Add a user…</option>
           @foreach ($users as $user)
-            <option value="{{ $user->id }}">
-                {{ $user->full_name }}
-            </option>
+            <option value="{{ $user->id }}">{{ $user->full_name }}</option>
           @endforeach
         </select>
-        <br>
-        <button type="submit"
-          class="btn btn-primary btn-sm">
-          Add User
-        </button>
+        <button type="submit" class="btn btn-sm btn-primary">Add</button>
       </form>
+      <ul>
+        @forelse ($assignedUsers as $assignedUser)
+          <li class="border-t border-base-300 px-4 py-2.5 first:border-t-0">
+            <a href="/admin/users/{{ $assignedUser->id }}" class="ssi-link font-medium">{{ $assignedUser->full_name }}</a>
+          </li>
+        @empty
+          <li class="px-4 py-3 text-sm text-base-content/60">No users have this role.</li>
+        @endforelse
+      </ul>
+    @endcomponent
 
-      @forelse ($assignedUsers as $assignedUser)
-        <div class="panel panel-default">
-          <div class="panel-body text-center">
-            <a href="/admin/users/{{ $assignedUser->id }}">
-              <h5>{{ $assignedUser->full_name }}</h5>
-            </a>
-          </div> <!-- ./panel-body -->
-        </div> <!-- ./panel -->
-      @empty
-        <br>
-        <em><small>No users have been assigned this role.</small></em>
-        <hr>
-      @endforelse
-      <hr>
-
-      <div>
-          <h4>Attached Permissions ({{ $role->permissions->count() }})</h4>
-      </div>
-      <form class="form-group" method="POST" action="/admin/permissionrole/{{ $role->id }}">
+    @component('ui.card', ['title' => 'Permissions', 'icon' => 'shield', 'count' => $role->permissions->count(), 'flush' => true])
+      <form method="POST" action="/admin/permissionrole/{{ $role->id }}" class="flex gap-2 border-b border-base-300 p-3">
         {{ csrf_field() }}
-        <select class="form-control" id="permission_id" name="permission_id">
-          <option>Attach a Permission</option>
+        <select class="select select-sm flex-1" name="permission_id" required>
+          <option value="" disabled selected>Attach a permission…</option>
           @foreach ($permissions as $permission)
-            <option value="{{ $permission->id }}">
-                {{ $permission->name }}
-            </option>
+            <option value="{{ $permission->id }}">{{ $permission->name }}</option>
           @endforeach
         </select>
-        <br>
-        <button type="submit"
-          class="btn btn-primary btn-sm">
-          Attach Permission
-        </button>
+        <button type="submit" class="btn btn-sm btn-primary">Attach</button>
       </form>
-      <hr>
-      @forelse ($attachedPermissions->chunk(2) as $chunk)
-        <div class="row">
-          @foreach ($chunk as $attachedPermission)
-            <div class="col-lg-6">
-              <div class="panel panel-default">
-                <div class="panel-body text-center">
-                    <h5>{{ $attachedPermission->name }}</h5>
-                </div> <!-- ./panel-body -->
-              </div> <!-- ./panel -->
-            </div> <!-- ./column -->
-          @endforeach
-        </div> <!-- ./row -->
-      @empty
-        <br>
-        <em>
-          <small>
-            No permissions have been attached to this role.
-          </small>
-        </em>
-        <hr>
-      @endforelse
-
-    </div> <!-- ./column -->
-  </div> <!-- ./row -->
+      <div class="flex flex-wrap gap-2 p-3">
+        @forelse ($attachedPermissions as $attachedPermission)
+          <span class="badge badge-ghost">{{ $attachedPermission->name }}</span>
+        @empty
+          <span class="text-sm text-base-content/60">No permissions attached.</span>
+        @endforelse
+      </div>
+    @endcomponent
+  </div>
 @endsection

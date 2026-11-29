@@ -8,4 +8,7 @@
          class="input w-full" @if (!empty($required)) required @endif
          @if (!empty($placeholder)) placeholder="{{ $placeholder }}" @endif
          {!! isset($attrs) ? $attrs : '' !!}>
+  @if (isset($errors) && $errors->has($name))
+    <span class="text-xs text-error">{{ $errors->first($name) }}</span>
+  @endif
 </label>

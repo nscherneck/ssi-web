@@ -20,6 +20,9 @@
 @source "../../views/tests";
 @source "../../views/manufacturers";
 @source "../../views/components";
+@source "../../views/admin";
+@source "../../views/user";
+@source "../../views/system_types";
 @source "../../views/service";
 @source "../../views/workorders";
 @source "../../views/engineering.blade.php";

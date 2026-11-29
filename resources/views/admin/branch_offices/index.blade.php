@@ -1,239 +1,56 @@
 @extends('admin.home')
 
 @section('admin-title')
-    Manage Branch Offices
+  Branch Offices
 @endsection
 
 @section('admin-content')
-
-  <table class="table">
-    <thead>
-        <tr>
-            <th>
-                Office
-            </th>
-            <th>
-                Address
-            </th>
-            <th>
-                Address
-            </th>
-            <th>
-                City
-            </th>
-            <th>
-                State
-            </th>
-            <th>
-                Zip
-            </th>
-            <th>
-                Phone
-            </th>
-            <th>
-                Fax
-            </th>
-            <th>
-                Latitude
-            </th>
-            <th>
-                Longitude
-            </th>
-        </tr>
-    </thead>
-    <tbody>
-        @foreach($branchoffices as $office)
-            <tr>
-                <td>
-                    <small>
-                        {{ $office->name }}
-                    </small>
-                </td>
-                <td>
-                    <small>
-                        {{ $office->address1 }}
-                    </small>
-                </td>
-                <td>
-                    <small>
-                        {{ $office->address2 }}
-                    </small>
-                </td>
-                <td>
-                    <small>
-                        {{ $office->city }}
-                    </small>
-                </td>
-                <td>
-                    <small>
-                        {{ $office->state->state }}
-                    </small>
-                </td>
-                <td>
-                    <small>
-                        {{ $office->zip }}
-                    </small>
-                </td>
-                <td>
-                    <small>
-                        {{ $office->phone }}
-                    </small>
-                </td>
-                <td>
-                    <small>
-                        {{ $office->fax }}
-                    </small>
-                </td>
-                <td>
-                    <small>
-                        {{ $office->latitude }}
-                    </small>
-                </td>
-                <td>
-                    <small>
-                        {{ $office->longitude }}
-                    </small>
-                </td>
+  @component('ui.card', ['flush' => true])
+    <div class="table-wrap">
+      <table class="table table-sm">
+        <thead>
+          <tr><th>Office</th><th>Address</th><th>Phone</th><th>Fax</th><th class="text-right">Lat / Lon</th></tr>
+        </thead>
+        <tbody>
+          @foreach ($branchoffices as $office)
+            <tr class="hover:bg-base-200/60">
+              <td class="whitespace-nowrap font-medium">{{ $office->name }}</td>
+              <td class="min-w-56">
+                {{ $office->address1 }}@if ($office->address2), {{ $office->address2 }}@endif<br>
+                <span class="text-base-content/70">{{ $office->city }}, {{ $office->state ? $office->state->state : '' }} {{ $office->zip }}</span>
+              </td>
+              <td class="whitespace-nowrap">{{ $office->phone }}</td>
+              <td class="whitespace-nowrap">{{ $office->fax }}</td>
+              <td class="num whitespace-nowrap text-right text-xs text-base-content/70">{{ $office->latitude }}<br>{{ $office->longitude }}</td>
             </tr>
-        @endforeach
-    </tbody>
-  </table>
+          @endforeach
+        </tbody>
+      </table>
+    </div>
+  @endcomponent
 
-<hr>
-
-<h4>Add Branch Office</h4>
-<hr>
-<form class="form-horizontal" method="POST" action="/admin/branchoffices">
-  {{ csrf_field() }}
-  <div class="row">
-      <div class="col-lg-6">
-          <div class="form-group">
-            <label for="name" class="col-lg-3 control-label">Office Name</label>
-            <div class="col-lg-9">
-                <input type="text" class="form-control" name="name" placeholder="" autocomplete="off" value="{{ old('name') }}">
-                @if ($errors->has('name'))
-                    <span class="help-block">
-                        <strong>{{ $errors->first('name') }}</strong>
-                    </span>
-                @endif
-            </div>
-          </div>
-      </div> <!-- ./column -->
-      <div class="col-lg-6">
-      </div> <!-- ./column -->
-  </div> <!-- ./row -->
-  <div class="row">
-      <div class="col-lg-6">
-          <div class="form-group">
-            <label for="text" class="col-lg-3 control-label">Address</label>
-            <div class="col-lg-9">
-                <input type="text" class="form-control" name="address1"
-                placeholder="12345 Main Street" autocomplete="off" value="{{ old('address1') }}">
-            </div>
-          </div>
-      </div> <!-- ./column -->
-      <div class="col-lg-6">
-        <div class="form-group">
-          <label for="address2" class="col-lg-3 control-label">Address</label>
-          <div class="col-lg-9">
-              <input type="text" class="form-control" name="address2"
-              placeholder="Suite A" autocomplete="off" value="{{ old('address2') }}">
-          </div>
-        </div>
-      </div> <!-- ./column -->
-  </div> <!-- ./row -->
-  <div class="row">
-      <div class="col-lg-6">
-          <div class="form-group">
-            <label for="city" class="col-lg-3 control-label">City</label>
-            <div class="col-lg-9">
-                <input type="text" class="form-control" name="city"
-                placeholder="" autocomplete="off" value="{{ old('city') }}">
-            </div>
-          </div>
-      </div> <!-- ./column -->
-      <div class="col-lg-6">
-        <div class="form-group">
-          <label for="state" class="col-lg-3 control-label">State</label>
-          <div class="col-lg-9">
-              <select class="form-control" id="state" name="state">
-                @foreach($states as $state)
-                  <option value="{{ $state->id }}">
-                    {{ $state->state }}
-                  </option>
-                @endforeach
-              </select>
-          </div>
-        </div>
-      </div> <!-- ./column -->
-  </div> <!-- ./row -->
-  <div class="row">
-      <div class="col-lg-6">
-          <div class="form-group">
-            <label for="zip" class="col-lg-3 control-label">Zip</label>
-            <div class="col-lg-9">
-                <input type="text" class="form-control" name="zip"
-                placeholder="" autocomplete="off" value="{{ old('zip') }}">
-            </div>
-          </div>
-      </div> <!-- ./column -->
-      <div class="col-lg-6">
-      </div> <!-- ./column -->
-  </div> <!-- ./row -->
-  <div class="row">
-      <div class="col-lg-6">
-          <div class="form-group">
-            <label for="phone" class="col-lg-3 control-label">Phone</label>
-            <div class="col-lg-9">
-                <input type="telephone" class="form-control" name="phone"
-                placeholder="" autocomplete="off" value="{{ old('phone') }}">
-            </div>
-          </div>
-      </div> <!-- ./column -->
-      <div class="col-lg-6">
-        <div class="form-group">
-          <label for="fax" class="col-lg-3 control-label">Fax</label>
-          <div class="col-lg-9">
-              <input type="text" class="form-control" name="fax"
-              placeholder="" autocomplete="off" value="{{ old('fax') }}">
-          </div>
-        </div>
-      </div> <!-- ./column -->
-  </div> <!-- ./row -->
-  <div class="row">
-      <div class="col-lg-6">
-          <div class="form-group">
-            <label for="latitude" class="col-lg-3 control-label">Latitude</label>
-            <div class="col-lg-9">
-                <input type="text" class="form-control" name="latitude"
-                placeholder="45.123456" autocomplete="off" value="{{ old('latitude') }}">
-                @if ($errors->has('latitude'))
-                    <span class="help-block">
-                        <strong>{{ $errors->first('latitude') }}</strong>
-                    </span>
-                @endif
-            </div>
-          </div>
-      </div> <!-- ./column -->
-      <div class="col-lg-6">
-        <div class="form-group">
-          <label for="longitude" class="col-lg-3 control-label">Longitude</label>
-          <div class="col-lg-9">
-              <input type="text" class="form-control" name="longitude"
-              placeholder="-125.123456" autocomplete="off" value="{{ old('longitude') }}">
-              @if ($errors->has('longitude'))
-                  <span class="help-block">
-                      <strong>{{ $errors->first('longitude') }}</strong>
-                  </span>
-              @endif
-          </div>
-        </div>
-      </div> <!-- ./column -->
-  </div> <!-- ./row -->
-
-  <div class="form-group">
-      <button type="submit" class="btn btn-default">Submit</button>
-  </div>
-
-</form>
+  @component('ui.card', ['title' => 'Add branch office', 'icon' => 'plus'])
+    <form method="POST" action="/admin/branchoffices" class="form-grid">
+      {{ csrf_field() }}
+      <div class="full">@include('partials.tw.field', ['label' => 'Office name', 'name' => 'name', 'value' => old('name'), 'required' => true, 'attrs' => 'autocomplete="off"'])</div>
+      @include('partials.tw.field', ['label' => 'Address', 'name' => 'address1', 'value' => old('address1'), 'placeholder' => '12345 Main Street', 'attrs' => 'autocomplete="off"'])
+      @include('partials.tw.field', ['label' => 'Address line 2', 'name' => 'address2', 'value' => old('address2'), 'placeholder' => 'Suite A', 'attrs' => 'autocomplete="off"'])
+      @include('partials.tw.field', ['label' => 'City', 'name' => 'city', 'value' => old('city'), 'attrs' => 'autocomplete="off"'])
+      <label class="flex flex-col gap-1">
+        <span class="text-sm font-medium">State</span>
+        <select class="select w-full" name="state">
+          @foreach ($states as $state)
+            <option value="{{ $state->id }}" @if (old('state') == $state->id) selected @endif>{{ $state->state }}</option>
+          @endforeach
+        </select>
+      </label>
+      @include('partials.tw.field', ['label' => 'Zip code', 'name' => 'zip', 'value' => old('zip'), 'attrs' => 'autocomplete="off"'])
+      @include('partials.tw.field', ['label' => 'Phone', 'name' => 'phone', 'type' => 'tel', 'value' => old('phone'), 'attrs' => 'autocomplete="off"'])
+      @include('partials.tw.field', ['label' => 'Fax', 'name' => 'fax', 'type' => 'tel', 'value' => old('fax'), 'attrs' => 'autocomplete="off"'])
+      <div></div>
+      @include('partials.tw.field', ['label' => 'Latitude', 'name' => 'latitude', 'value' => old('latitude'), 'required' => true, 'placeholder' => '45.123456', 'attrs' => 'inputmode="decimal" autocomplete="off"'])
+      @include('partials.tw.field', ['label' => 'Longitude', 'name' => 'longitude', 'value' => old('longitude'), 'required' => true, 'placeholder' => '-125.123456', 'attrs' => 'inputmode="decimal" autocomplete="off"'])
+      <div class="full flex justify-end"><button type="submit" class="btn btn-primary">Add Branch Office</button></div>
+    </form>
+  @endcomponent
 @endsection
