@@ -26,6 +26,7 @@ Route::get('sales', 'PagesController@sales')->name('sales');
 Route::get('engineering', 'PagesController@engineering')->name('engineering');
 Route::get('service/home', 'PagesController@serviceHome')->name('service');
 Route::get('service/metrics', 'PagesController@serviceMetrics')->name('servicemetrics');
+Route::get('service/metrics/systemtypes/{systemType}', 'PagesController@systemsByType')->name('servicemetrics.systemtype');
 Route::get('docs', 'PagesController@docs')->name('docs');
 Route::get('fleet', 'PagesController@fleet')->name('fleet');
 Route::get('team', 'PagesController@team')->name('team');
