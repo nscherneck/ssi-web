@@ -10,6 +10,10 @@
 
   @include('partials.flash')
 
+  @can('View Site')
+    @include('home.nearest_sites')
+  @endcan
+
   @if(count($quickLinkCustomers))
     <h5>Quick Links</h5>
 

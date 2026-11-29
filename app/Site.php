@@ -135,6 +135,18 @@ class Site extends Model
         return '/sites/' . $this->id;
     }
     
+    /**
+     * Only sites with usable coordinates (lat/lon set and not 0,0).
+     */
+    public function scopeHasCoordinates($query)
+    {
+        return $query->whereNotNull('sites.lat')->whereNotNull('sites.lon')
+            ->where('sites.lat', '<>', '')->where('sites.lon', '<>', '')
+            ->where(function ($q) {
+                $q->where('sites.lat', '<>', 0)->orWhere('sites.lon', '<>', 0);
+            });
+    }
+
     public function getPathAttribute()
     {
         return $this->path();
