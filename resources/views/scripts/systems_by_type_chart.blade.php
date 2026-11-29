@@ -32,7 +32,7 @@ function rainbow(numberOfSteps, stepNumber) {
       {
           data: [
             @foreach ($systemTypes as $systemType)
-              {{ $systemType->systems()->count() }},
+              {{ $systemType->systems_count }},
             @endforeach
           ],
           backgroundColor: [
@@ -48,13 +48,31 @@ function rainbow(numberOfSteps, stepNumber) {
       }]
   };
 
+  // Page to open for each slice, in the same order as the labels.
+  var donutLinks = [
+    @foreach ($systemTypes as $systemType)
+      "{{ route('servicemetrics.systemtype', $systemType->id) }}",
+    @endforeach
+  ];
+
   var myDonutChart = new Chart(ctx1, {
     type: 'doughnut',
     data: donutdata,
     options: {
         responsive: true,
-        rotation: 20
+        rotation: 20,
+        onClick: function (evt, elements) {
+          if (elements && elements.length) {
+            window.location.href = donutLinks[elements[0]._index];
+          }
+        }
       }
+  });
+
+  // Show a pointer when over a slice so it reads as clickable.
+  ctx1.addEventListener('mousemove', function (evt) {
+    var over = myDonutChart.getElementAtEvent(evt).length > 0;
+    ctx1.style.cursor = over ? 'pointer' : 'default';
   });
 
   </script>

@@ -158,39 +158,74 @@ class PagesController extends Controller
 
     public function serviceMetrics()
     {
+        $systemTypes = SystemType::orderBy('type')->withCount('systems')->get();
 
-        // tests by month, trailing 12 bar chart
-        $testsTotalTrailingTwelve = [];
-        for ($b = 0; $b <= 11; $b++) {
-            $startDate = Carbon::now('America/Los_Angeles')->subMonthsNoOverflow($b)
-                ->startOfMonth()
-                ->toDateString();
-
-            if ($b === 0) {
-                $endDate = Carbon::now('America/Los_Angeles')->endOfMonth()
-                    ->toDateString();
-            } else {
-                $endDate = Carbon::now('America/Los_Angeles')->subMonthsNoOverflow($b)
-                    ->endOfMonth()
-                    ->toDateString();
-            }
-
-            $testsTotalTrailingTwelve[] = Test::orderBy('test_date', 'desc')
-                ->whereBetween('test_date', [$startDate, $endDate])
-                ->count();
-        }
-
-        $systemTypes = SystemType::orderBy('type')->with('systems')->get();
-
-        $systems = System::get();
+        $systemsCount = System::count();
 
         return view(
             'service.metrics',
             compact(
-                'testsTotalTrailingTwelve',
                 'systemTypes',
-                'systems'
+                'systemsCount'
             )
+        );
+    }
+
+    /**
+     * List every system of one type, grouped customer > site > system.
+     * Reached by clicking a slice of the "Systems by Type" chart on the
+     * Service Metrics page.
+     */
+    public function systemsByType(SystemType $systemType)
+    {
+        // System eager loads tests and components by default, which this
+        // page does not need, so start with no eager loads.
+        $systems = System::query()
+            ->setEagerLoads([])
+            ->with('site.customer')
+            ->where('system_type_id', $systemType->id)
+            ->get();
+
+        $customers = $systems
+            ->filter(function ($system) {
+                return $system->site && $system->site->customer;
+            })
+            ->groupBy(function ($system) {
+                return $system->site->customer->id;
+            })
+            ->map(function ($customerSystems) {
+                return [
+                    'customer' => $customerSystems->first()->site->customer,
+                    'sites' => $customerSystems
+                        ->groupBy('site_id')
+                        ->map(function ($siteSystems) {
+                            return [
+                                'site' => $siteSystems->first()->site,
+                                'systems' => $siteSystems->sortBy(function ($system) {
+                                    return strtolower($system->name);
+                                })->values(),
+                            ];
+                        })
+                        ->sortBy(function ($group) {
+                            return strtolower($group['site']->name);
+                        })
+                        ->values(),
+                ];
+            })
+            ->sortBy(function ($group) {
+                return strtolower($group['customer']->name);
+            })
+            ->values();
+
+        $orphanCount = $systems->count() - $customers->sum(function ($group) {
+            return $group['sites']->sum(function ($site) {
+                return $site['systems']->count();
+            });
+        });
+
+        return view(
+            'service.systems_by_type',
+            compact('systemType', 'systems', 'customers', 'orphanCount')
         );
     }
 

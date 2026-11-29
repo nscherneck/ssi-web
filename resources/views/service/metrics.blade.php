@@ -22,31 +22,14 @@
 
   <div class="row">
 
-    <div class="col-lg-6 no-gutter-right">
+    <div class="col-lg-8 col-lg-offset-2">
 
       <div class="panel panel-default">
 
         <div class="panel-heading">
-          <i class="fa fa-bar-chart" aria-hidden="true"></i> Tests per Month
-        </div>
-
-        <div class="panel-body">
-          <canvas id="myBarChart" width="250" height="150"></canvas>
-        </div>
-
-      </div> <!-- END OF PANEL -->
-
-      @include('scripts.tests_per_month_chart')
-
-    </div> <!-- END OF COLUMN -->
-
-    <div class="col-lg-6 no-gutter-right">
-
-      <div class="panel panel-default">
-
-        <div class="panel-heading">
-          <i class="fa fa-bar-chart" aria-hidden="true"></i> 
-          Systems by Type ({{ $systems->count() }})
+          <i class="fa fa-pie-chart" aria-hidden="true"></i>
+          Systems by Type ({{ $systemsCount }})
+          <small class="text-muted pull-right">Click a slice to list its systems</small>
         </div>
 
         <div class="panel-body">
