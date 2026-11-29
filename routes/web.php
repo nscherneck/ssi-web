@@ -5,6 +5,20 @@ use App\System;
 use App\Customer;
 use Illuminate\Http\Request;
 
+// AUTH ROUTES
+// These replace Auth::routes() so that public registration is turned off.
+// New users are added by an admin from Admin Dashboard > Users.
+Route::get('login', 'Auth\LoginController@showLoginForm')->name('login');
+Route::post('login', 'Auth\LoginController@login');
+Route::post('logout', 'Auth\LoginController@logout')->name('logout');
+Route::get('password/reset', 'Auth\ForgotPasswordController@showLinkRequestForm')->name('password.request');
+Route::post('password/email', 'Auth\ForgotPasswordController@sendResetLinkEmail')->name('password.email');
+Route::get('password/reset/{token}', 'Auth\ResetPasswordController@showResetForm')->name('password.reset');
+Route::post('password/reset', 'Auth\ResetPasswordController@reset');
+
+// Everything below requires a logged-in user.
+Route::middleware('auth')->group(function () {
+
 // BASE NAV ROUTES
 Route::get('/', 'PagesController@home')->name('home');
 Route::get('customer', 'PagesController@customer')->name('customer');
@@ -25,11 +39,9 @@ Route::get('/tests/report/{test}', function (Test $test) {
     return $pdf->download('test-report.pdf');
 });
 
-Route::post('admin/users', function (Request $request) {
-    dd($request->all());
-});
-
 // ADMIN DASHBOARD ROUTES
+// Same permission that the Admin Dashboard page itself already requires.
+Route::middleware('permission:Admin Dashboard')->group(function () {
 Route::resource('admin/branchoffices', 'Admin\BranchOfficeController');
 Route::resource('admin/users', 'Admin\UserController');
 Route::resource('admin/roles', 'Admin\RoleController');
@@ -41,6 +53,7 @@ Route::resource('admin/sitecategories', 'Admin\SiteCategoryController');
 Route::resource('admin/systemtypes', 'Admin\SystemTypeController');
 Route::resource('admin/testtypes', 'Admin\TestTypeController');
 Route::resource('admin/testresults', 'Admin\TestResultController');
+});
 
 // USER ROUTES
 Route::get('profile', 'UsersController@profile')->name('profile');
@@ -163,10 +176,9 @@ Route::put('systems/photos/{photo}/rotateright', 'Photos\SystemPhotosController@
 // AJAX ROUTES
 Route::post('get_sites', 'WorkOrdersController@getSites');
 
-
-Auth::routes();
-
 Route::get('/home', 'HomeController@index');
+
+}); // end auth group
 // Route::post('/register', 'HomeController@store');
 // Route::get('login', function() {
 //   return view('auth.login');
