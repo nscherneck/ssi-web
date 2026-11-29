@@ -3,6 +3,8 @@
  *  - Menus are <details class="dropdown">: close any open one when clicking elsewhere or pressing Esc.
  *  - Theme switcher: buttons with data-set-theme="system|light|dark", saved in localStorage 'ssi.theme'.
  *  - Flash messages ([data-flash]) close with their button and fade out after a few seconds.
+ *  - Dialogs: buttons with data-toggle="modal" data-target="#id" open <dialog id="id">;
+ *    data-dismiss="modal" closes the dialog it is in (same attributes Bootstrap used).
  */
 (function () {
     'use strict';
@@ -20,6 +22,25 @@
     });
     document.addEventListener('keydown', function (e) {
         if (e.key === 'Escape') { closeMenus(null); }
+    });
+
+    // ---- Dialogs ----
+    document.addEventListener('click', function (e) {
+        if (!e.target.closest) { return; }
+        var opener = e.target.closest('[data-toggle="modal"]');
+        if (opener) {
+            var dialog = document.querySelector(opener.getAttribute('data-target') || opener.getAttribute('href'));
+            if (dialog && dialog.showModal) {
+                e.preventDefault();
+                dialog.showModal();
+            }
+            return;
+        }
+        var dismiss = e.target.closest('[data-dismiss="modal"]');
+        if (dismiss) {
+            var open = dismiss.closest('dialog');
+            if (open) { e.preventDefault(); open.close(); }
+        }
     });
 
     // ---- Theme ----

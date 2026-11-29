@@ -13,6 +13,12 @@
 @source "../../views/partials/tw";
 @source "../../views/partials/icon.blade.php";
 @source "../../views/home";
+@source "../../views/components/tw";
+@source "../../views/customers";
+@source "../../views/sites";
+@source "../../views/partials/customers_map.blade.php";
+@source "../../views/partials/sites_map.blade.php";
+@source "../../views/partials/sites_index_map.blade.php";
 @source "../../../public/js/nearest-sites.js";
 @source "../../../public/js/tw-ui.js";
 
@@ -118,4 +124,29 @@
   .trail { @apply flex flex-wrap items-center gap-x-1.5 gap-y-0.5; }
   .trail > * + *::before { content: "›"; @apply mr-1.5 text-base-content/50; }
   .num { font-variant-numeric: tabular-nums; }
+  /* Page body under the top bar. Leaves room for the phone bottom bar. */
+  .page {
+    @apply mx-auto flex w-full max-w-7xl flex-col gap-6 pb-28 pt-5 md:pb-12;
+    padding-left: max(1rem, env(safe-area-inset-left, 0px));
+    padding-right: max(1rem, env(safe-area-inset-right, 0px));
+  }
+  /* Wide tables scroll sideways inside their card instead of widening the page. */
+  .table-wrap { @apply overflow-x-auto; }
+  .form-grid { @apply grid grid-cols-1 gap-3 sm:grid-cols-2; }
+  .form-grid > .full { @apply sm:col-span-2; }
+  .map-frame { @apply overflow-hidden rounded-box border border-base-300 bg-base-200; }
+}
+
+/* After daisyUI's own button rules (which sit in the components layer). */
+@layer utilities {
+  /* Plain buttons: white with a border, so they stand out on the grey page. */
+  .btn:not(.btn-primary, .btn-secondary, .btn-accent, .btn-neutral, .btn-info, .btn-success, .btn-warning,
+           .btn-error, .btn-ghost, .btn-link, .btn-soft, .btn-outline, .btn-dash, .btn-active) {
+    --btn-bg: var(--color-base-100);
+    --btn-border: var(--color-base-300);
+  }
+  .btn:not(.btn-primary, .btn-secondary, .btn-accent, .btn-neutral, .btn-info, .btn-success, .btn-warning,
+           .btn-error, .btn-ghost, .btn-link, .btn-soft, .btn-outline, .btn-dash, .btn-active):hover {
+    --btn-bg: var(--color-base-200);
+  }
 }

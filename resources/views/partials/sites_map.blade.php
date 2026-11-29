@@ -1,4 +1,4 @@
-<div id="map" style="width:100%;height:300px;border: 1px solid black"></div>
+<div class="map-frame h-64 md:h-80"><div id="map" class="h-full w-full"></div></div>
 <script>
 
 function initMap() {

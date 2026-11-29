@@ -1,96 +1,65 @@
-@extends('layout')
+@extends('layouts.tailwind')
 
 @section('title', 'SSI-Extranet | Sites Lookup')
 
 @section('content')
+<main class="page">
+  @include('partials.tw.flash')
 
-  <div class="container" style="margin-top: 15px">
+  @component('components.tw.page-header', [
+    'title' => 'Sites',
+    'subtitle' => $sites->count() . ' ' . str_plural('site', $sites->count()),
+    'icon' => 'site',
+  ])
+  @endcomponent
 
-    @include('partials.nav')
+  @include('partials.sites_index_map')
 
-    <div class="panel panel-info">
-      <div class="panel-heading"><i class="fa fa-map-marker" aria-hidden="true"></i> All Sites ({{ $sites->count() }})</div>
-      <div class="panel-body" style="padding: 10px;">
+  <label class="input w-full sm:max-w-sm">
+    @include('partials.icon', ['name' => 'search', 'iconClass' => 'opacity-50'])
+    <input type="search" id="site-filter" placeholder="Filter by customer, site or city" autocomplete="off">
+  </label>
 
-        @include('partials.sites_index_map')
-
-      </div>
-    </div>
-
-    <div class="table-responsive">
-
-      <table class="table table-hover table-condensed">
-
+  @component('components.tw.card', ['flush' => true])
+    <div class="table-wrap">
+      <table class="table table-sm">
         <thead>
           <tr>
-            <th><small>Customer</small></th>
-            <th><small>Site</small></th>
-            <th><small>Address</small></th>
-            <th><small>City</small></th>
-            <th><small>State</small></th>
-            <th><small>Zip</small></th>
-            <th><small>Systems</small></th>
+            <th>Customer</th><th>Site</th><th class="hidden md:table-cell">Address</th><th>City</th>
+            <th>State</th><th class="hidden sm:table-cell">Zip</th><th class="text-center">Systems</th>
           </tr>
         </thead>
-
-        <tbody>
-          @foreach($sites as $site)
-            <tr>
-
-              <td>
-                <small>
-                  <a href="{{ $site->customer->path() }}">
-                    {{ $site->customer->name }}
-                  </a>
-                </small>
-              </td>
-
-              <td>
-                <small>
-                  <a href="{{ $site->path() }}">
-                    {{ $site->name }}
-                  </a>
-                </small>
-              </td>
-
-              <td>
-                <small>
-                  {{ $site->address1 }}
-                </small>
-              </td>
-
-              <td>
-                <small>
-                  {{ $site->city }}
-                </small>
-              </td>
-
-              <td>
-                <small>
-                  {{ $site->state->abbreviated }}
-                </small>
-              </td>
-
-              <td>
-                <small>
-                  {{ $site->zip }}
-                </small>
-              </td>
-
-              <td class="text-center">
-                <small>
-                  {{ $site->systems_count }}
-                </small>
-              </td>
-
-          </tr>
+        <tbody id="site-rows">
+          @foreach ($sites as $site)
+            <tr class="hover:bg-base-200/60"
+                data-search="{{ strtolower($site->customer->name . ' ' . $site->name . ' ' . $site->city) }}">
+              <td><a href="{{ $site->customer->path() }}" class="ssi-link">{{ $site->customer->name }}</a></td>
+              <td><a href="{{ $site->path() }}" class="ssi-link font-medium">{{ $site->name }}</a></td>
+              <td class="hidden md:table-cell">{{ $site->address1 }}</td>
+              <td>{{ $site->city }}</td>
+              <td>{{ $site->state->abbreviated }}</td>
+              <td class="hidden sm:table-cell">{{ $site->zip }}</td>
+              <td class="num text-center">{{ $site->systems_count }}</td>
+            </tr>
           @endforeach
         </tbody>
-
       </table>
+    </div>
+  @endcomponent
+</main>
+@endsection
 
-    </div> <!-- END OF RESPONSIVE TABLE DIV -->
-
-  </div> <!-- END OF CONTAINER DIV -->
-
-@stop
+@push('scripts')
+<script>
+  (function () {
+    var input = document.getElementById('site-filter');
+    var rows = document.querySelectorAll('#site-rows > tr');
+    input.addEventListener('input', function () {
+      var q = input.value.trim().toLowerCase();
+      for (var i = 0; i < rows.length; i++) {
+        rows[i].hidden = q && rows[i].getAttribute('data-search').indexOf(q) === -1;
+      }
+    });
+  })();
+</script>
+@endpush

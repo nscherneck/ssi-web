@@ -1,248 +1,119 @@
-@extends('layout')
+@extends('layouts.tailwind')
 
 @section('title', 'SSI-Extranet | Site Record')
 
 @section('content')
+<main class="page">
+  @include('partials.tw.flash')
 
-@include('partials.nav')
+  @component('components.tw.page-header', [
+    'title' => $site->name,
+    'subtitle' => $site->customer->name,
+    'icon' => 'site',
+    'crumbs' => ['Customers' => '/customers', $site->customer->name => $site->customer->path(), $site->name => null],
+  ])
+    @include('sites.partials.google-map-link', ['latitude' => $site->lat, 'longitude' => $site->lon, 'linkClass' => 'btn btn-sm btn-primary'])
+    @include('partials.tw.pin-button', ['item' => $site, 'type' => 'site'])
+    @include('partials.tw.edit-delete-buttons', [
+      'editPermission' => 'Edit Site', 'editTarget' => 'updateSiteModal',
+      'deletePermission' => 'Delete Site', 'deleteTarget' => 'deleteSiteModal',
+    ])
+  @endcomponent
 
-<div class="container-fluid">
+  <div class="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
+    <div class="flex min-w-0 flex-col gap-6">
+      @component('components.tw.card', ['title' => 'Site Info', 'icon' => 'tag'])
+        <address class="text-sm not-italic leading-relaxed">
+          {{ $site->address1 }}<br>
+          @if ($site->address2) {{ $site->address2 }}<br> @endif
+          @if ($site->address3) {{ $site->address3 }}<br> @endif
+          {{ $site->city }}, {{ $site->state->state }} {{ $site->zip }}
+        </address>
+        <dl class="mt-3 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 border-t border-base-300 pt-3 text-sm">
+          <dt class="text-base-content/60">Servicing office</dt><dd>{{ $site->branchOffice->name }}</dd>
+          @if ($site->phone) <dt class="text-base-content/60">Phone</dt><dd>{{ $site->phone }}</dd> @endif
+        </dl>
+        <div class="mt-3 border-t border-base-300 pt-3">@include('partials.tw.meta', ['model' => $site])</div>
+      @endcomponent
 
-  @include('partials.flash')
-
-  <br>
-  <ol class="breadcrumb small">
-    <li><a href="/customers">Customers</a></li>
-    <li><a href="{{ $site->customer->path() }}">{{ $site->customer->name }}</a></li>
-    <li>{{ $site->name }}</li>
-  </ol>
-
-<!--          LEFT SIDE CONTENT         -->
-
-  <div class="row">
-
-    <div class="col-md-3 no-gutter-right">
-
-      <div class="panel panel-primary text-center">
-        <div class="panel-heading page-heading">
-          @include('partials.icons.site-icon')
-          <h4>{{ $site->name }}</h4>
-        </div>
-      </div>
-
-      @include('partials.pins.button', ['item' => $site, 'type' => 'site'])
-
-      <div class="panel panel-primary">
-        <div class="panel-heading">
-          @include('partials.icons.info-icon') Site Info
-        </div>
-        <div class="panel-body">
-          <p>
-            <small>
-              {{ $site->address1 }}<br>
-              @if ($site->address2)
-              {{ $site->address2 }}<br>
-              @endif
-              @if ($site->address3)
-              {{ $site->address3 }}<br>
-              @endif
-
-              {{ $site->city }}, {{ $site->state->state }}  {{ $site->zip}}
-              <hr>
-              <strong>Servicing Office:</strong> {{ $site->branchOffice->name }}
-            </small>
-          </p>
-        </div>
-      </div>
-
-      <div class="panel panel-primary">
-        <div class="panel-heading">
-          @include('partials.icons.travel-icon') Travel Info
-        </div>
-
-          <table class="table table-condensed">
-            <thead>
-              <tr>
-                <th><small>Branch Office</small></th>
-                <th><small>Distance</small></th>
-                <th><small>Travel Time</small></th>
-              </tr>
-            </thead>
+      @component('components.tw.card', ['title' => 'Travel', 'icon' => 'car', 'flush' => true])
+        <div class="table-wrap">
+          <table class="table table-sm">
+            <thead><tr><th>Branch office</th><th>Distance</th><th>Drive time</th></tr></thead>
             <tbody>
               @foreach ($branchOffices as $branchOffice)
                 <tr>
-                  <td><small>{{ $branchOffice->name }}</small></td>
-                  <td>
-                    <small>
-                      @php $distance = $site->travelCalculator($branchOffice->latitude, $branchOffice->longitude, 'distance'); @endphp
-                      {{ $distance }}@if (is_numeric(str_replace(',', '', $distance))) miles @endif
-                    </small>
+                  <td>{{ $branchOffice->name }}</td>
+                  <td class="num">
+                    @php $distance = $site->travelCalculator($branchOffice->latitude, $branchOffice->longitude, 'distance'); @endphp
+                    {{ $distance }}@if (is_numeric(str_replace(',', '', $distance))) mi @endif
                   </td>
-                  <td>
-                    <small>
-                      {{ $site->travelCalculator($branchOffice->latitude, $branchOffice->longitude, 'duration') }}
-                    </small>
-                  </td>
+                  <td class="num">{{ $site->travelCalculator($branchOffice->latitude, $branchOffice->longitude, 'duration') }}</td>
                 </tr>
               @endforeach
             </tbody>
           </table>
-        <div class="panel-footer">
-          <small>
-            @component('sites.partials.google-map-link')
-              @slot('latitude')
-                {{ $site->lat }}
-              @endslot
-              @slot('longitude')
-                {{ $site->lon }}
-              @endslot
-            @endcomponent
-          </small>
         </div>
-      </div> <!-- END OF PANEL -->
+      @endcomponent
 
-      @include('partials.meta_panel', ['color' => 'primary', 'model' => 'site'])
-      
-      @include('partials.notes_panel', ['color' => 'primary', 'model' => 'site'])
-
-
-      <div class="text-center">
-        @can('Edit Site')
-          <button type="button"
-            class="btn btn-default btn-xs"
-            data-toggle="modal"
-            data-target="#updateSiteModal">
-            @include('partials.icons.edit-icon')
-          </button>
-        @endcan
-        @cannot('Edit Site')
-          <button type="button"
-            class="btn btn-default btn-xs"
-            disabled>
-            @include('partials.icons.edit-icon')
-          </button>
-        @endcannot
-        @can('Delete Site')
-          <button type="button"
-            class="btn btn-default btn-xs"
-            data-toggle="modal"
-            data-target="#deleteSiteModal">
-            @include('partials.icons.delete-icon')
-          </button>
-        @endcan
-        @cannot('Delete Site')
-          <button type="button"
-            class="btn btn-default btn-xs"
-            disabled>
-            @include('partials.icons.delete-icon')
-          </button>
-        @endcannot
-        <br><br>
-      </div>
-
-
+      @include('partials.tw.notes', ['model' => $site])
     </div>
 
-  <!--          RIGHT SIDE CONTENT         -->
+    <div class="flex min-w-0 flex-col gap-6">
+      <script> var myLatLng = {lat: {{ $site->lat }}, lng: {{ $site->lon }}}; </script>
+      @include('partials.sites_map')
 
-    <div class="col-md-9">
-
-    <script> var myLatLng = {lat: {{ $site->lat }}, lng: {{ $site->lon }}}; </script>
-
-    @include('partials.sites_map')
-
-    <br>
-
-    <div class="panel panel-info">
-      <div class="panel-heading">
-        @include('partials.icons.system-icon') Systems ({{ $site->systems()->count() }})
-      </div>
-
-        <table class="table table-condensed">
-          <thead>
-            <tr>
-              <th><small>Name</small></th>
-              <th><small>Type</small></th>
-              <th class="text-center"><small>Active</small></th>
-              <th class="text-center"><small>Components</small></th>
-              <th><small>Last Test</small></th>
-            </tr>
-          </thead>
-          <tbody>
-            @foreach($site->systems as $system)
-            <tr>
-              <td><small><a href="{{ $system->path() }}">{{ $system->name }}</a></small></td>
-              <td><small>{{ $system->systemType->type }}</small></td>
-              <td class="text-center">
-                @if($system->is_active) 
-                  @include('partials.icons.check-icon') 
-                @elseif (!$system->is_active)
-                  @include('partials.icons.x-icon')
-                @endif
-              </small></td>
-              <td class="text-center"><small>{{ $system->components->sum('pivot.quantity') }}</small></td>
-              <td><small>{{ $system->getMostRecentTest() }}</small></td>
-            </tr>
-            @endforeach
-          </tbody>
-        </table>
-
-      <div class="panel-footer">
-
-        @can('Create System')
-          <button type="button"
-            class="btn btn-default btn-xs"
-            data-toggle="modal"
-            data-target="#addSystemModal">
-            @include('partials.icons.add-icon')
-          </button>
-        @endcan
-        @cannot('Create System')
-          <button type="button"
-            class="btn btn-default btn-xs"
-            disabled>
-            @include('partials.icons.add-icon')
-          </button>
-        @endcannot
-
-      </div>
-
-    </div> <!-- END OF PANEL -->
-
-    <div class="panel panel-info">
-    <div class="panel-heading">Jobs (0)</div>
-
-      <table class="table table-condensed">
-        <thead>
-          <tr>
-            <th><small>Job #</small></th>
-            <th><small>Name</small></th>
-            <th><small>Scope of Work</small></th>
-            <th><small>Stage</small></th>
-          </tr>
-        </thead>
-        <tbody>
-        </tbody>
-      </table>
-
-    <div class="panel-body"></div>
-
-    </div> <!-- END OF PANEL -->
-
-    </div> <!-- END OF COL-9 -->
-
-  </div> <!-- END OF ROW -->
-
-</div> <!-- END OF CONTAINER -->
+      @component('components.tw.card', ['title' => 'Systems', 'icon' => 'system', 'count' => $site->systems()->count(), 'flush' => true])
+        @slot('actions')
+          @can('Create System')
+            <button type="button" class="btn btn-sm" data-toggle="modal" data-target="#addSystemModal">
+              @include('partials.icon', ['name' => 'plus']) Add System
+            </button>
+          @endcan
+        @endslot
+        <div class="table-wrap">
+          <table class="table table-sm">
+            <thead>
+              <tr>
+                <th>Name</th><th class="hidden sm:table-cell">Type</th><th class="text-center">Active</th>
+                <th class="hidden text-center md:table-cell">Components</th><th>Last test</th>
+              </tr>
+            </thead>
+            <tbody>
+              @forelse ($site->systems as $system)
+                <tr class="hover:bg-base-200/60">
+                  <td><a href="{{ $system->path() }}" class="ssi-link font-medium">{{ $system->name }}</a></td>
+                  <td class="hidden sm:table-cell">{{ $system->systemType->type }}</td>
+                  <td class="text-center">
+                    @if ($system->is_active)
+                      <span class="text-success" title="Active">@include('partials.icon', ['name' => 'check-circle'])</span>
+                    @else
+                      <span class="text-base-content/40" title="Inactive">@include('partials.icon', ['name' => 'x-circle'])</span>
+                    @endif
+                  </td>
+                  <td class="num hidden text-center md:table-cell">{{ $system->components->sum('pivot.quantity') }}</td>
+                  <td class="whitespace-nowrap">{{ $system->getMostRecentTest() }}</td>
+                </tr>
+              @empty
+                <tr><td colspan="5" class="text-base-content/60">No systems yet.</td></tr>
+              @endforelse
+            </tbody>
+          </table>
+        </div>
+      @endcomponent
+    </div>
+  </div>
+</main>
 
 @can('Edit Site')
-  @include('partials.modals.edit_site')`
+  @include('partials.tw.modals.edit_site')
 @endcan
 @can('Delete Site')
-  @include('partials.modals.delete_site')
+  @component('components.tw.confirm-delete', ['id' => 'deleteSiteModal', 'action' => '/sites/' . $site->id])
+    You can't delete a site that still has systems.
+  @endcomponent
 @endcan
 @can('Create System')
-  @include('partials.modals.add_system')
+  @include('partials.tw.modals.add_system')
 @endcan
-
 @endsection

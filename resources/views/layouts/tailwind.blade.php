@@ -23,6 +23,10 @@
 <link rel="apple-touch-icon" href="{{ asset('images/favicon-57x57.png') }}"/>
 <link rel="stylesheet" href="{{ asset('css/tailwind.css') }}?v={{ @filemtime(public_path('css/tailwind.css')) }}">
 
+{{-- jQuery: still used by the map scripts and a few page scripts. --}}
+<script src="https://code.jquery.com/jquery-3.2.1.min.js"
+        integrity="sha256-hwg4gsxgFZhOsEEamdOYGBf13FyQuiTwlAQgxVSNgt4=" crossorigin="anonymous"></script>
+
 <title>@yield('title')</title>
 
 @yield('head')

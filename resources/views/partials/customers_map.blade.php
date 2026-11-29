@@ -1,5 +1,5 @@
-<div id="map_wrapper" style="height: 280px; padding-bottom: 15px;">
-    <div id="map_canvas" class="mapping" style="width: 100%; height: 100%; border: 1px solid black"></div>
+<div id="map_wrapper" class="map-frame h-64 md:h-80">
+    <div id="map_canvas" class="mapping h-full w-full"></div>
 </div>
 
 <script>
