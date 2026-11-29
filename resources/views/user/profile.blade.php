@@ -1,122 +1,72 @@
-@extends('layout')
+@extends('layouts.tailwind')
 
-@section('title', 'SSI-Extranet | User Profile')
+@section('title', 'SSI-Extranet | Profile')
 
 @section('content')
+@php $me = Auth::user(); @endphp
+<main class="page">
+  @include('partials.tw.flash')
 
-@include('partials.nav')
+  @component('ui.page-header', [
+    'title' => $me->full_name,
+    'subtitle' => $me->last_login ? 'Last login ' . $me->formatted_last_login : null,
+    'icon' => 'user',
+  ])
+    <a href="/changepassword" class="btn btn-sm">@include('partials.icon', ['name' => 'shield']) Change Password</a>
+  @endcomponent
 
-<div class="container">
-
-@include('partials.flash')
-
-<div class="row">
-  <div class="col-lg-12">
-  	
-  	<div class="panel panel-primary text-center" style="margin-top: 15px">
-	  <div class="panel-heading"><h4>{{ Auth::user()->full_name }}</h4></div>
-  	</div> <!-- END OF PANEL -->
-  
-  </div> <!-- END OF COLUMN -->
-
-</div> <!-- END OF ROW -->
-
-<div class="row">
-	
-  <div class="col-lg-3 no-gutter-right">
-    
-    @if (Auth::user()->last_login)
-    <div style="margin: 10px" class="text-center">
-      <p><small>
-        Last Login: {{ Auth::user()->formatted_last_login }}
-      </small></p>
-    </div>
-    @endif
-  
-    <div class="panel panel-default">
-      <!-- Default panel contents -->
-      <div class="panel-heading">Account Settings</div>
-    
-      <!-- List group -->
-      <ul class="list-group">
-        <li class="list-group-item"><small><a href="/changepassword">Change Password</a></small></li>
-      </ul>
-    </div>
-
-    <div class="panel panel-default" id="pins">
-      <div class="panel-heading">
-        @include('partials.icon', ['name' => 'pin'])
-        Pinned Links
-        <span class="text-muted small pull-right">{{ count($pins) }} / {{ \App\Pin::MAX_PER_USER }}</span>
-      </div>
-
+  <div class="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+    @component('ui.card', ['id' => 'pins', 'title' => 'Pinned links', 'icon' => 'pin', 'count' => count($pins) . ' / ' . \App\Pin::MAX_PER_USER, 'flush' => true])
       @if (count($pins))
-        <ul class="list-group">
+        <ul>
           @foreach ($pins as $pin)
-            <li class="list-group-item" style="padding: 8px 10px;">
-              <div class="pull-right" style="white-space: nowrap; margin-left: 6px;">
-                @unless ($loop->first)
-                  <form method="POST" action="{{ route('pins.move', $pin) }}" style="display: inline;">
-                    {{ csrf_field() }}
-                    <input type="hidden" name="direction" value="up">
-                    <button type="submit" class="btn btn-default btn-xs" title="Move up">
-                      @include('partials.icon', ['name' => 'arrow-up'])
-                    </button>
-                  </form>
-                @endunless
-                @unless ($loop->last)
-                  <form method="POST" action="{{ route('pins.move', $pin) }}" style="display: inline;">
-                    {{ csrf_field() }}
-                    <input type="hidden" name="direction" value="down">
-                    <button type="submit" class="btn btn-default btn-xs" title="Move down">
-                      @include('partials.icon', ['name' => 'arrow-down'])
-                    </button>
-                  </form>
-                @endunless
-                <form method="POST" action="{{ route('pins.destroy', $pin) }}" style="display: inline;">
-                  {{ csrf_field() }}
-                  {{ method_field('DELETE') }}
-                  <button type="submit" class="btn btn-danger btn-xs" title="Unpin">
-                    @include('partials.icon', ['name' => 'remove'])
-                  </button>
-                </form>
-              </div>
-              <small>
-                @include('partials.icon', ['name' => $pin->type, 'iconClass' => 'text-info'])
-                <a href="{{ $pin->pinnable->path() }}">{{ $pin->label }}</a><br>
-                <span class="text-muted">
+            <li class="flex items-center gap-3 border-t border-base-300 px-4 py-2.5 first:border-t-0">
+              <span class="text-info">@include('partials.icon', ['name' => $pin->type])</span>
+              <div class="min-w-0 flex-1">
+                <a href="{{ $pin->pinnable->path() }}" class="ssi-link block truncate font-medium">{{ $pin->label }}</a>
+                <div class="truncate text-xs text-base-content/60">
                   {{ ucfirst($pin->type) }}
                   @if (! in_array($pin->type, ['customer', 'manufacturer']))
                     &middot; @include('partials.pins.breadcrumb', ['pin' => $pin])
                   @endif
-                </span>
-              </small>
+                </div>
+              </div>
+              <div class="flex flex-none items-center gap-1">
+                @unless ($loop->first)
+                  <form method="POST" action="{{ route('pins.move', $pin) }}">
+                    {{ csrf_field() }}
+                    <input type="hidden" name="direction" value="up">
+                    <button type="submit" class="btn btn-ghost btn-xs btn-square" title="Move up" aria-label="Move {{ $pin->label }} up">@include('partials.icon', ['name' => 'arrow-up', 'iconSize' => 14])</button>
+                  </form>
+                @endunless
+                @unless ($loop->last)
+                  <form method="POST" action="{{ route('pins.move', $pin) }}">
+                    {{ csrf_field() }}
+                    <input type="hidden" name="direction" value="down">
+                    <button type="submit" class="btn btn-ghost btn-xs btn-square" title="Move down" aria-label="Move {{ $pin->label }} down">@include('partials.icon', ['name' => 'arrow-down', 'iconSize' => 14])</button>
+                  </form>
+                @endunless
+                <form method="POST" action="{{ route('pins.destroy', $pin) }}">
+                  {{ csrf_field() }}
+                  {{ method_field('DELETE') }}
+                  <button type="submit" class="btn btn-ghost btn-xs btn-square text-error" title="Unpin" aria-label="Unpin {{ $pin->label }}">@include('partials.icon', ['name' => 'close', 'iconSize' => 14])</button>
+                </form>
+              </div>
             </li>
           @endforeach
         </ul>
       @else
-        <div class="panel-body">
-          <small class="text-muted">
-            Nothing pinned yet. Use the <strong>Pin to activity page</strong> button on any
-            customer, site, system, manufacturer or component page to add up to {{ \App\Pin::MAX_PER_USER }} links.
-          </small>
-        </div>
+        <p class="p-4 text-sm text-base-content/60">
+          Nothing pinned yet. Use the <strong>Pin</strong> button on any customer, site, system, manufacturer
+          or component page to add up to {{ \App\Pin::MAX_PER_USER }} links to your activity page.
+        </p>
       @endif
-    </div>
+    @endcomponent
 
-		
-	</div> <!-- END OF COLUMN -->
-
-	<div class="col-lg-9">
-
-	<h4>Recent Activity</h4>
-	@include('user.activity_feed.feed')
-
-	</div> <!-- END OF COLUMN -->
-
-</div>
-
-
-</div> <!-- END OF CONTAINER -->
-
-@stop
+    <section class="min-w-0">
+      <h2 class="section-title">Your recent activity</h2>
+      @include('home.feed.feed')
+    </section>
+  </div>
+</main>
+@endsection

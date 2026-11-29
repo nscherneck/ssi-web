@@ -1,5 +1,4 @@
-{{-- Recent Activity on the Tailwind activity page. (The Bootstrap profile page still uses
-     user.activity_feed, which reuses home.activity_feed.types.) Needs: $activityItems. --}}
+{{-- Recent Activity list, used on the activity page and the profile page. Needs: $activityItems. --}}
 @if (count($activityItems))
   <ol class="rounded-box border border-base-300 bg-base-100 shadow-xs">
     @foreach ($activityItems as $event)

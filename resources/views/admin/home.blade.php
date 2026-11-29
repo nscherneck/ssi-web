@@ -1,55 +1,79 @@
-@extends('layout')
+@extends('layouts.tailwind')
 
 @section('title', 'SSI-Extranet | Admin')
 
-@section('head')
-  <style>
-  body {
-    background: linear-gradient(#FFF, #E8E8E8);
-    background-attachment: fixed;
-  }
-  </style>
-@endsection
+{{-- Admin shell. Admin pages extend this and fill 'admin-title' and 'admin-content';
+     this page on its own is the Admin Dashboard. --}}
+@php
+  $adminLinks = [
+    'People' => [
+      ['Users', '/admin/users'],
+      ['Roles', '/admin/roles'],
+      ['Permissions', '/admin/permissions'],
+    ],
+    'Setup' => [
+      ['Branch Offices', '/admin/branchoffices'],
+      ['System Types', '/admin/systemtypes'],
+    ],
+  ];
+  $current = '/' . trim(request()->path(), '/');
+@endphp
 
 @section('content')
+<main class="page">
+  @include('partials.tw.flash')
 
-@include('partials.nav')
+  <div class="grid grid-cols-1 items-start gap-6 lg:grid-cols-[13rem_minmax(0,1fr)]">
+    <nav aria-label="Admin" class="lg:sticky lg:top-20">
+      <a href="/admin" class="mb-2 flex items-center gap-2 text-sm font-semibold {{ $current === '/admin' ? 'text-primary' : '' }}">
+        @include('partials.icon', ['name' => 'shield']) Admin
+      </a>
+      <div class="-mx-4 flex gap-1 overflow-x-auto px-4 pb-1 lg:mx-0 lg:flex-col lg:gap-4 lg:overflow-visible lg:px-0">
+        @foreach ($adminLinks as $group => $links)
+          <div class="contents lg:block">
+            <div class="hidden px-3 pb-1 text-xs font-semibold uppercase tracking-wider text-base-content/50 lg:block">{{ $group }}</div>
+            @foreach ($links as $link)
+              @php $active = strpos($current, $link[1]) === 0; @endphp
+              <a href="{{ $link[1] }}"
+                 class="block whitespace-nowrap rounded-field px-3 py-1.5 text-sm {{ $active ? 'bg-primary/10 font-semibold text-primary' : 'hover:bg-base-300/60' }}">{{ $link[0] }}</a>
+            @endforeach
+          </div>
+        @endforeach
+      </div>
+    </nav>
 
-<div class="row">
-  <div class="col-lg-2 sidebar">
-    <br>
-    <ul class="nav nav-sidebar">
-      <li><a href="/admin/branchoffices">Branch Offices</a></li>
-      <li><a href="/admin/users">Users</a></li>
-      <li><a href="/admin/roles">Roles</a></li>
-      <li><a href="/admin/permissions">Permissions</a></li>
-      <li><a href="#">Employee Types</a></li>
-    </ul>
-    <ul class="nav nav-sidebar">
-      <li><a href="">Site Categories</a></li>
-    </ul>
-    <ul class="nav nav-sidebar">
-      <li><a href="/admin/systemtypes">System Types</a></li>
-      <li><a href="">Test Types</a></li>
-      <li><a href="">Test Results</a></li>
-    </ul>
-  </div> <!-- ./column -->
-  <div class="col-lg-10 main">
-    <div class="container-fluid">
-    @include('partials.flash')
-    <div class="text-center">
-      <h2>
+    <div class="flex min-w-0 flex-col gap-6">
+      <h1 class="text-2xl font-semibold tracking-tight">
         @section('admin-title')
           Admin Dashboard
         @show
-      </h2>
-    </div>
-    <hr>
-    <div class="container-fluid">
-      @yield('admin-content')
+      </h1>
+
+      @section('admin-content')
+        <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
+          <button type="button" data-toggle="modal" data-target="#addCustomerModal"
+                  class="flex items-center gap-3 rounded-box border border-base-300 bg-base-100 px-4 py-3 text-left shadow-xs hover:border-primary/50">
+            <span class="grid h-10 w-10 place-items-center rounded-lg bg-info/10 text-info">@include('partials.icon', ['name' => 'customer'])</span>
+            <span class="font-medium">New Customer</span>
+          </button>
+          <button type="button" data-toggle="modal" data-target="#addManufacturerModal"
+                  class="flex items-center gap-3 rounded-box border border-base-300 bg-base-100 px-4 py-3 text-left shadow-xs hover:border-primary/50">
+            <span class="grid h-10 w-10 place-items-center rounded-lg bg-info/10 text-info">@include('partials.icon', ['name' => 'manufacturer'])</span>
+            <span class="font-medium">New Manufacturer</span>
+          </button>
+          @foreach ($adminLinks as $group => $links)
+            @foreach ($links as $link)
+              <a href="{{ $link[1] }}" class="flex items-center gap-3 rounded-box border border-base-300 bg-base-100 px-4 py-3 shadow-xs hover:border-primary/50">
+                <span class="grid h-10 w-10 place-items-center rounded-lg bg-base-200 text-base-content/70">@include('partials.icon', ['name' => 'shield'])</span>
+                <span class="font-medium">{{ $link[0] }}</span>
+              </a>
+            @endforeach
+          @endforeach
+        </div>
+        @include('partials.tw.modals.add_customer')
+        @include('partials.tw.modals.add_manufacturer')
+      @show
     </div>
   </div>
-</div> <!-- ./row -->
-</div> <!-- ./container -->
-
+</main>
 @endsection

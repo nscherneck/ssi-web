@@ -1,46 +1,17 @@
 @extends('admin.home')
 
 @section('admin-title')
-    Manage Roles
+  Roles
 @endsection
 
 @section('admin-content')
-
-<form class="form-inline" method="POST" action="/admin/roles">
-  {{ csrf_field() }}
-  <div class="row">
-      <div class="col-lg-6">
-          <div class="form-group">
-            <input type="text" class="form-control" name="name"
-            placeholder="i.e. Administrator" autocomplete="off" value="{{ old('name') }}">
-          </div>
-          <button type="submit" class="btn btn-primary">Create</button>
-          @if ($errors->has('name'))
-              <span class="help-block">
-                  <strong>{{ $errors->first('name') }}</strong>
-              </span>
-          @endif
-      </div>
+  @include('ui.inline-create', ['action' => '/admin/roles', 'name' => 'name', 'placeholder' => 'e.g. Administrator', 'button' => 'Add Role'])
+  <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+    @foreach ($roles as $role)
+      <a href="/admin/roles/{{ $role->id }}" class="flex items-center gap-3 rounded-box border border-base-300 bg-base-100 px-4 py-3 font-medium shadow-xs hover:border-primary/50">
+        <span class="text-info">@include('partials.icon', ['name' => 'shield'])</span>
+        {{ $role->name }}
+      </a>
+    @endforeach
   </div>
-</form>
-
-<hr>
-@foreach($roles->chunk(4) as $chunk)
-<div class="row">
-  @foreach($chunk as $role)
-    <div class="col-lg-3">
-      <div class="panel panel-default">
-        <div class="panel-body text-center">
-          <h6>
-            <a href="/admin/roles/{{ $role->id }}">
-              <h4>{{ $role->name }}</h4>
-            </a>
-          </h6>
-        </div>
-      </div>
-    </div>
-  @endforeach
-</div>
-@endforeach
-
 @endsection
