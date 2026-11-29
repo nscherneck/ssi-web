@@ -46,26 +46,34 @@
     <div class="row" style="margin-bottom: 10px;">
       @foreach($pins as $pin)
         <div class="col-sm-4">
-          <a href="{{ $pin->pinnable->path() }}" class="panel panel-default"
-             style="display: block; text-decoration: none; margin-bottom: 10px;">
+          <div class="panel panel-default" style="margin-bottom: 10px;">
             <div class="panel-body" style="padding: 12px 15px;">
-              @if($pin->type === 'customer')
-                <span class="glyphicon glyphicon-briefcase text-info" aria-hidden="true"></span>
-              @elseif($pin->type === 'site')
-                <span class="glyphicon glyphicon-map-marker text-info" aria-hidden="true"></span>
-              @else
-                <span class="glyphicon glyphicon-cog text-info" aria-hidden="true"></span>
-              @endif
-              <strong style="font-size: 16px; margin-left: 6px;">{{ $pin->pinnable->name }}</strong>
-              <span class="glyphicon glyphicon-pushpin text-muted pull-right" aria-hidden="true"></span>
-              <div class="text-muted small" style="margin-top: 4px;">
-                {{ ucfirst($pin->type) }}
-                @if($pin->type !== 'customer')
-                  &middot; @include('partials.pins.breadcrumb', ['pin' => $pin])
+              <form method="POST" action="{{ route('pins.destroy', $pin) }}" class="pull-right" style="margin: -4px -6px 0 6px;">
+                {{ csrf_field() }}
+                {{ method_field('DELETE') }}
+                <button type="submit" class="btn btn-link btn-xs text-muted" title="Unpin {{ $pin->pinnable->name }}"
+                        aria-label="Unpin {{ $pin->pinnable->name }}">
+                  <span class="glyphicon glyphicon-remove" aria-hidden="true"></span>
+                </button>
+              </form>
+              <a href="{{ $pin->pinnable->path() }}" style="display: block; text-decoration: none;">
+                @if($pin->type === 'customer')
+                  <span class="glyphicon glyphicon-briefcase text-info" aria-hidden="true"></span>
+                @elseif($pin->type === 'site')
+                  <span class="glyphicon glyphicon-map-marker text-info" aria-hidden="true"></span>
+                @else
+                  <span class="glyphicon glyphicon-cog text-info" aria-hidden="true"></span>
                 @endif
-              </div>
+                <strong style="font-size: 16px; margin-left: 6px;">{{ $pin->pinnable->name }}</strong>
+                <div class="text-muted small" style="margin-top: 4px;">
+                  {{ ucfirst($pin->type) }}
+                  @if($pin->type !== 'customer')
+                    &middot; @include('partials.pins.breadcrumb', ['pin' => $pin])
+                  @endif
+                </div>
+              </a>
             </div>
-          </a>
+          </div>
         </div>
       @endforeach
     </div>
