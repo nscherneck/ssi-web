@@ -41,10 +41,11 @@
   @endif
 
   @if (count($pins) || $randomSystemPhoto)
-    {{-- Pinned on the left, Random System Pic on the right. On phones the pic goes below Pinned. --}}
+    {{-- Pinned on the left, Random System Pic on the right. On phones the pic goes below Pinned.
+         If only one of them is there it takes the full width. --}}
     <div class="grid grid-cols-1 items-start gap-7 md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
       @if (count($pins))
-        <section aria-labelledby="h-pinned" class="min-w-0">
+        <section aria-labelledby="h-pinned" class="min-w-0 {{ $randomSystemPhoto ? '' : 'md:col-span-2' }}">
           <h2 id="h-pinned" class="section-title">
             Pinned
             <span class="aside text-base-content/60">
@@ -52,7 +53,7 @@
               <a href="{{ route('profile') }}#pins" class="ssi-link">manage</a>
             </span>
           </h2>
-          <div class="flex flex-col gap-2.5">
+          <div class="{{ $randomSystemPhoto ? 'flex flex-col gap-2.5' : 'grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3' }}">
             @foreach ($pins as $pin)
               <div class="relative flex items-center gap-3 rounded-box border border-base-300 bg-base-100 py-3 pl-4 pr-12 shadow-xs">
                 <span class="grid h-9 w-9 flex-none place-items-center rounded-lg bg-info/10 text-info">
