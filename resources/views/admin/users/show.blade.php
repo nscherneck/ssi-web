@@ -55,6 +55,34 @@
               @endif
             @endforeach
           </h5>
+          <hr>
+          <h5>Change Password</h5>
+          @if ($user->isAdmin())
+            <p class="text-muted">
+              <small>This user is an admin, so their password can't be changed here. They can change it from their own profile.</small>
+            </p>
+          @else
+            <form method="POST" action="/admin/users/{{ $user->id }}/password">
+              {{ csrf_field() }}
+              {{ method_field('PATCH') }}
+              <div class="form-group{{ $errors->has('password') ? ' has-error' : '' }}">
+                <label for="password">New Password</label>
+                <input type="password" class="form-control" name="password" id="password"
+                placeholder="Minimum 6 characters" autocomplete="new-password" required minlength="6">
+                @if ($errors->has('password'))
+                  <span class="help-block">
+                    <strong>{{ $errors->first('password') }}</strong>
+                  </span>
+                @endif
+              </div>
+              <div class="form-group">
+                <label for="password_confirmation">Confirm New Password</label>
+                <input type="password" class="form-control" name="password_confirmation" id="password_confirmation"
+                placeholder="Re-enter the new password" autocomplete="new-password" required minlength="6">
+              </div>
+              <button type="submit" class="btn btn-default">Set Password</button>
+            </form>
+          @endif
         </div> <!-- ./panel-body -->
       </div> <!-- ./panel -->
     </div> <!-- ./column -->

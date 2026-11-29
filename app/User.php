@@ -29,6 +29,28 @@ class User extends Authenticatable
         'last_login'
         ];
 
+    /**
+     * Whether this user is an administrator: holds a role named "admin"
+     * (any case) or has the "Admin Dashboard" permission, directly or
+     * through a role.
+     *
+     * @return bool
+     */
+    public function isAdmin()
+    {
+        foreach ($this->roles as $role) {
+            if (strtolower($role->name) === 'admin') {
+                return true;
+            }
+        }
+
+        try {
+            return $this->hasPermissionTo('Admin Dashboard');
+        } catch (\Spatie\Permission\Exceptions\PermissionDoesNotExist $e) {
+            return false;
+        }
+    }
+
     public function customers()
     {
         return $this->hasMany('App\Test');
