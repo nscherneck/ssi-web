@@ -6,7 +6,7 @@
 <main class="page">
   @include('partials.tw.flash')
 
-  @component('components.tw.page-header', [
+  @component('ui.page-header', [
     'title' => $customer->name,
     'icon' => 'customer',
     'crumbs' => ['Customers' => '/customers', $customer->name => null],
@@ -20,7 +20,7 @@
 
   <div class="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
     <div class="flex min-w-0 flex-col gap-6">
-      @component('components.tw.card', ['title' => 'Customer Info', 'icon' => 'tag'])
+      @component('ui.card', ['title' => 'Customer Info', 'icon' => 'tag'])
         <address class="text-sm not-italic leading-relaxed">
           {{ $customer->address1 }}<br>
           @if ($customer->address2) {{ $customer->address2 }}<br> @endif
@@ -46,7 +46,7 @@
     <div class="flex min-w-0 flex-col gap-6">
       @include('partials.customers_map')
 
-      @component('components.tw.card', ['title' => 'Sites', 'icon' => 'site', 'count' => $customer->sites_count, 'flush' => true])
+      @component('ui.card', ['title' => 'Sites', 'icon' => 'site', 'count' => $customer->sites_count, 'flush' => true])
         @slot('actions')
           @can('Create Site')
             <button type="button" class="btn btn-sm" data-toggle="modal" data-target="#addSiteModal">
@@ -85,7 +85,7 @@
   @include('partials.tw.modals.edit_customer')
 @endcan
 @can('Delete Customer', $customer)
-  @component('components.tw.confirm-delete', ['id' => 'deleteCustomerModal', 'action' => '/customers/' . $customer->id])
+  @component('ui.confirm-delete', ['id' => 'deleteCustomerModal', 'action' => '/customers/' . $customer->id])
     You can't delete a customer that still has sites.
   @endcomponent
 @endcan

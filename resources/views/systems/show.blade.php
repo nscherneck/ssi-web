@@ -1,316 +1,211 @@
-@extends('layout')
+@extends('layouts.tailwind')
 
 @section('title', 'SSI-Extranet | System Record')
 
 @section('content')
+@php
+  $detectionCategories = [1, 14, 2, 13, 3, 4, 15, 10, 6, 12];
+  $componentCount = $system->components->sum('pivot.quantity');
+@endphp
+<main class="page">
+  @include('partials.tw.flash')
 
-@include('partials.nav')
+  @component('ui.page-header', [
+    'title' => $system->name,
+    'subtitle' => $system->systemType->type,
+    'icon' => 'system',
+    'crumbs' => [
+      'Customers' => '/customers',
+      $system->site->customer->name => $system->site->customer->path(),
+      $system->site->name => $system->site->path(),
+      $system->name => null,
+    ],
+  ])
+    @include('partials.tw.pin-button', ['item' => $system, 'type' => 'system'])
+    @include('partials.tw.edit-delete-buttons', [
+      'editPermission' => 'Edit System', 'editTarget' => 'updateSystemModal',
+      'deletePermission' => 'Delete System', 'deleteTarget' => 'deleteSystemModal',
+    ])
+  @endcomponent
 
-<div class="container-fluid">
-
-  @include('partials.flash')
-
-  <br>
-  <ol class="breadcrumb small">
-    <li><a href="/customers">Customers</a></li>
-    <li><a href="{{ $system->site->customer->path() }}">{{ $system->site->customer->name }}</a></li>
-    <li><a href="{{ $system->site->path() }}">{{ $system->site->name }}</a></li>
-    <li>{{ $system->name }}</li>
-  </ol>
-
-<!--          LEFT SIDE CONTENT         -->
-
-<div class="row">
-
-  <div class="col-md-3 no-gutter-right">
-
-    <div class="panel panel-primary text-center">
-      <div class="panel-heading page-heading">
-        @include('partials.icons.system-icon')
-        <h4>{{ $system->name }}</h4>
-      </div>
-    </div>
-
-    @include('partials.pins.button', ['item' => $system, 'type' => 'system'])
-
-    <div class="panel panel-primary">
-      <div class="panel-heading">
-        @include('partials.icons.info-icon') System Info
-      </div>
-      <div class="panel-body">
-        <p>
-          <small>
-            <strong>System Type:</strong> {{ $system->systemType->type }}<br>
-            <strong>Installation Date:</strong> {{ $system->install_date->format('F d, Y') }}<br>
-            <hr>
-            <strong>Installed by SSI:</strong>@if ($system->ssi_install == 1) Yes @else No @endif<br>
-            <strong>Testing by SSI:</strong>@if ($system->ssi_test_acct == 1) Yes @else No @endif<br>
-          </small>
-        </p>
-      </div>
-    </div>
-
-    @if ($system->next_test_date)
-    <div class="panel panel-danger">
-      <div class="panel-body text-center">
-        <p>
-          <strong>Next Test Due:</strong> {{ $system->next_test_date->format('F Y') }}
-
-          <hr>
-
-      <div class="text-center">
-        @can('Edit System')
-          <button type="button"
-            class="btn btn-default btn-xs"
-            data-toggle="modal"
-            data-target="#updateNextTestDateModal">
-            @include('partials.icons.edit-icon')
-          </button>
-          <button type="button"
-            class="btn btn-default btn-xs"
-            data-toggle="modal"
-            data-target="#nullifyNextTestDateModal">
-            @include('partials.icons.delete-icon')
-          </button>
-        @endcan
-        @cannot('Edit System')
-          <button type="button"
-            class="btn btn-default btn-xs"
-            disabled>
-            @include('partials.icons.edit-icon')
-          </button>
-          <button type="button"
-            class="btn btn-default btn-xs"
-            disabled>
-            @include('partials.icons.delete-icon')
-          </button>
-        @endcannot
-
-        </p>
-      </div>
-
-      </div>
-    </div>
-    @endif
-
-    @include('partials.meta_panel', ['color' => 'primary', 'model' => 'system'])
-
-    @include('partials.notes_panel', ['color' => 'primary', 'model' => 'system'])
-
-    <div class="text-center">
-      @can('Edit System')
-        <button type="button"
-          class="btn btn-default btn-xs"
-          data-toggle="modal"
-          data-target="#updateSystemModal">
-          @include('partials.icons.edit-icon')
-        </button>
-      @endcan
-      @cannot('Edit System')
-        <button type="button"
-          class="btn btn-default btn-xs"
-          disabled>
-          @include('partials.icons.edit-icon')
-        </button>
-      @endcannot
-      @can('Delete System')
-        <button type="button"
-          class="btn btn-default btn-xs"
-          data-toggle="modal"
-          data-target="#deleteSystemModal">
-          @include('partials.icons.delete-icon')
-        </button>
-      @endcan
-      @cannot('Delete System')
-        <button type="button"
-          class="btn btn-default btn-xs"
-          disabled>
-          @include('partials.icons.delete-icon')
-        </button>
-      @endcannot
-      <br><br>
-
-    </div>
-
-  </div>
-
-<!--          RIGHT SIDE CONTENT         -->
-
-<div class="col-md-9">
-
-  <div class="titleBar" style="margin-top: 0">
-    <p>Components ({{ $system->components->sum('pivot.quantity') }})</p>
-  </div>
-
-    <h5>Detection &amp; Controls</h5>
-    @include('systems.partials.components_tables.detection_and_controls_table')
-
-      @if ($system->getComponent(5)->count() > 0)
-        <h5>Renewable Components</h5>
-        @include('systems.partials.components_tables.renewable_components_table')
+  <div class="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,3fr)]">
+    <div class="flex min-w-0 flex-col gap-6">
+      @if ($system->next_test_date)
+        <section class="rounded-box border border-warning/40 bg-warning/10 p-4">
+          <div class="text-xs font-semibold uppercase tracking-wider text-warning">Next test due</div>
+          <div class="mt-1 text-xl font-semibold">{{ $system->next_test_date->format('F Y') }}</div>
+          @can('Edit System')
+            <div class="mt-3 flex gap-2">
+              <button type="button" class="btn btn-xs" data-toggle="modal" data-target="#updateNextTestDateModal">
+                @include('partials.icon', ['name' => 'edit', 'iconSize' => 13]) Change
+              </button>
+              <button type="button" class="btn btn-xs" data-toggle="modal" data-target="#nullifyNextTestDateModal">
+                @include('partials.icon', ['name' => 'trash', 'iconSize' => 13]) Clear
+              </button>
+            </div>
+          @endcan
+        </section>
       @endif
 
-      @if ($system->getComponent(7)->count() > 0)
-        <h5>Agent Tanks</h5>
-        @include('systems.partials.components_tables.agent_tanks_table')
-      @endif
+      @component('ui.card', ['title' => 'System Info', 'icon' => 'tag'])
+        <dl class="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-sm">
+          <dt class="text-base-content/60">Type</dt><dd>{{ $system->systemType->type }}</dd>
+          <dt class="text-base-content/60">Installed</dt><dd>{{ $system->install_date->format('F j, Y') }}</dd>
+          <dt class="text-base-content/60">Status</dt>
+          <dd>
+            @if ($system->is_active)
+              <span class="badge badge-soft badge-success badge-sm">Active</span>
+            @else
+              <span class="badge badge-ghost badge-sm">Inactive</span>
+            @endif
+          </dd>
+          <dt class="text-base-content/60">Installed by SSI</dt><dd>{{ $system->ssi_install == 1 ? 'Yes' : 'No' }}</dd>
+          <dt class="text-base-content/60">Tested by SSI</dt><dd>{{ $system->ssi_test_acct == 1 ? 'Yes' : 'No' }}</dd>
+        </dl>
+        <div class="mt-3 border-t border-base-300 pt-3">@include('partials.tw.meta', ['model' => $system])</div>
+      @endcomponent
 
-  @can('Attach Component')
-    <button type="button"
-      class="btn btn-default btn-xs"
-      data-toggle="modal"
-      data-target="#attachComponentModal">
-      @include('partials.icons.add-icon')
-    </button>
-  @endcan
-  @cannot('Attach Component')
-    <button type="button"
-      class="btn btn-default btn-xs"
-      disabled>
-      @include('partials.icons.add-icon')
-    </button>
-  @endcannot
-
-  <hr>
-
-  <div id="tests" class="panel panel-info">
-    <div class="panel-heading">
-      @include('partials.icons.test-icon') Tests &amp; Inspections ({{ $system->tests()->count() }})
+      @include('partials.tw.notes', ['model' => $system])
     </div>
 
-      <table class="table table-condensed">
-        <thead>
-          <tr>
-            <th><small>Test Date</small></th>
-            <th><small>Technician</small></th>
-            <th><small>Type</small></th>
-            <th><small>Result</small></th>
-            <th><small>Added By</small></th>
-          </tr>
-        </thead>
-        <tbody>
-          @foreach($system->tests as $test)
-            <tr>
-            <td><small><a href="{{ $test->path() }}">{{ $test->test_date->format('F d, Y') }}</a></small></td>
-            <td><small>{{ $test->technician->first_name }} {{ $test->technician->last_name }}</small></td>
-            <td><small>{{ $test->testType->name }}</small></td>
-            <td><small>{{ $test->testResult->name }}</small></td>
-            <td><small>{{ $test->addedBy->first_name }} {{ $test->addedBy->last_name }}</small></td>
-          </tr>
-          @endforeach
-        </tbody>
-      </table>
-
-    <div class="panel-footer text-left">
-
-      @can('Create Test')
-        <button type="button"
-          class="btn btn-default btn-xs"
-          data-toggle="modal"
-          data-target="#addTestModal">
-          @include('partials.icons.add-icon')
-        </button>
-      @endcan
-      @cannot('Create Test')
-        <button type="button"
-          class="btn btn-default btn-xs"
-          disabled>
-          @include('partials.icons.add-icon')
-        </button>
-      @endcannot
-
-    </div>
-
-  </div> <!-- END OF PANEL -->
-
-  @include('systems.partials.documents_panel')
-
-  <!-- PHOTOS PANEL -->
-
-      <div id="photos" class="panel panel-info">
-        <div class="panel-heading">
-          @include('partials.icons.photo-icon') System Photos ({{ $photos->count() }})
-        </div>
-        <div class="panel-body text-center">
-
-          @if ($photos->count() > 0)
-
-            @foreach ($photos as $photo)
-              <div id="system-photo">
-                <a href="{{ $photo->pathToSystemPhoto() }}">
-                  <img src="{{ config('constants.PHOTO.thumbnail-url') }}{{ $photo->file_name }}.{{ $photo->ext }}">
-                </a>
-                <br>
-                <p>
-                  <small>
-                    {{ $photo->caption }}
-                    <br>
-                    {{ $photo->getFilesize() }}
-                  </small>
-                </p>
-              </div>
-
-            @endforeach
-
-          @endif
-
-        </div>
-
-        <div class="panel-footer text-left">
-
-          @can('Create System Photo')
-            <button
-              type="button"
-              class="btn btn-default btn-xs"
-              data-toggle="modal"
-              data-target="#addSystemPhotoModal">
-              @include('partials.icons.add-icon')
+    <div class="flex min-w-0 flex-col gap-6">
+      @component('ui.card', ['title' => 'Components', 'icon' => 'component', 'count' => $componentCount, 'flush' => true])
+        @slot('actions')
+          @can('Attach Component')
+            <button type="button" class="btn btn-sm" data-toggle="modal" data-target="#attachComponentModal">
+              @include('partials.icon', ['name' => 'plus']) Attach
             </button>
           @endcan
-          @cannot('Create System Photo')
-            <button
-              type="button"
-              class="btn btn-default btn-xs"
-              disabled>
-              @include('partials.icons.add-icon')
+        @endslot
+        <div class="px-4 pt-3 text-xs font-semibold uppercase tracking-wider text-base-content/60">Detection &amp; controls</div>
+        @include('systems.partials.components_table', ['categoryIds' => $detectionCategories])
+        @if ($system->getComponent(5)->count() > 0)
+          <div class="border-t border-base-300 px-4 pt-3 text-xs font-semibold uppercase tracking-wider text-base-content/60">Renewable components</div>
+          @include('systems.partials.components_table', ['categoryIds' => [5]])
+        @endif
+        @if ($system->getComponent(7)->count() > 0)
+          <div class="border-t border-base-300 px-4 pt-3 text-xs font-semibold uppercase tracking-wider text-base-content/60">Agent tanks</div>
+          @include('systems.partials.components_table', ['categoryIds' => [7]])
+        @endif
+      @endcomponent
+
+      @component('ui.card', ['id' => 'tests', 'title' => 'Tests & Inspections', 'icon' => 'clipboard', 'count' => $system->tests()->count(), 'flush' => true])
+        @slot('actions')
+          @can('Create Test')
+            <button type="button" class="btn btn-sm" data-toggle="modal" data-target="#addTestModal">
+              @include('partials.icon', ['name' => 'plus']) Add Test
             </button>
-          @endcannot
-
+          @endcan
+        @endslot
+        <div class="table-wrap">
+          <table class="table table-sm">
+            <thead>
+              <tr><th>Date</th><th>Type</th><th>Result</th><th class="hidden sm:table-cell">Technician</th><th class="hidden md:table-cell">Added by</th></tr>
+            </thead>
+            <tbody>
+              @forelse ($system->tests as $test)
+                <tr class="hover:bg-base-200/60">
+                  <td class="whitespace-nowrap"><a href="{{ $test->path() }}" class="ssi-link font-medium">{{ $test->test_date->format('M j, Y') }}</a></td>
+                  <td>{{ $test->testType->name }}</td>
+                  <td>{{ $test->testResult->name }}</td>
+                  <td class="hidden sm:table-cell">{{ $test->technician->first_name }} {{ $test->technician->last_name }}</td>
+                  <td class="hidden md:table-cell">{{ $test->addedBy->first_name }} {{ $test->addedBy->last_name }}</td>
+                </tr>
+              @empty
+                <tr><td colspan="5" class="text-base-content/60">No tests yet.</td></tr>
+              @endforelse
+            </tbody>
+          </table>
         </div>
+      @endcomponent
 
-      </div> <!-- END OF PANEL -->
+      @include('systems.partials.documents_panel')
 
-</div> <!-- END OF COL-9 -->
-
-
-
-  </div> <!-- END OF MAIN ROW -->
-</div> <!-- END OF CONTAINER -->
+      @component('ui.card', ['id' => 'photos', 'title' => 'Photos', 'icon' => 'camera', 'count' => $photos->count()])
+        @slot('actions')
+          @can('Create System Photo')
+            <button type="button" class="btn btn-sm" data-toggle="modal" data-target="#addSystemPhotoModal">
+              @include('partials.icon', ['name' => 'plus']) Add Photo
+            </button>
+          @endcan
+        @endslot
+        @if ($photos->count())
+          <div class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+            @foreach ($photos as $photo)
+              <a href="{{ $photo->pathToSystemPhoto() }}" class="group flex flex-col gap-1">
+                <span class="block aspect-[4/3] overflow-hidden rounded-lg border border-base-300 bg-base-200">
+                  <img src="{{ config('constants.PHOTO.thumbnail-url') }}{{ $photo->file_name }}.{{ $photo->ext }}"
+                       alt="{{ $photo->caption }}" loading="lazy"
+                       class="h-full w-full object-cover transition-transform group-hover:scale-[1.03]">
+                </span>
+                @if ($photo->caption)
+                  <span class="line-clamp-2 text-xs">{{ $photo->caption }}</span>
+                @endif
+                <span class="text-xs text-base-content/50">{{ $photo->getFilesize() }}</span>
+              </a>
+            @endforeach
+          </div>
+        @else
+          <p class="text-sm text-base-content/60">No photos yet.</p>
+        @endif
+      @endcomponent
+    </div>
+  </div>
+</main>
 
 @if ($system->next_test_date)
   @can('Edit System')
-    @include('partials.modals.edit_next_test_date')
-    @include('partials.modals.nullify_next_test_date')
+    @component('ui.modal', ['id' => 'updateNextTestDateModal', 'title' => 'Next test date'])
+      <form action="/system/{{ $system->id }}/update_next_test_date" method="POST" class="flex flex-col gap-3">
+        {{ csrf_field() }}
+        {{ method_field('PUT') }}
+        @include('partials.tw.field', ['label' => 'Next test date', 'name' => 'next_test_date', 'type' => 'date', 'value' => $system->next_test_date->format('Y-m-d')])
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" class="btn" data-dismiss="modal">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save</button>
+        </div>
+      </form>
+    @endcomponent
+    <dialog id="nullifyNextTestDateModal" class="modal modal-bottom sm:modal-middle">
+      <div class="modal-box text-center" style="padding-bottom: calc(1.5rem + env(safe-area-inset-bottom, 0px));">
+        <h3 class="text-lg font-semibold">Clear the next test date?</h3>
+        <p class="mt-2 text-sm text-base-content/70">This system will no longer show a next test due date.</p>
+        <form action="/system/{{ $system->id }}/nullify_next_test_date" method="POST" class="mt-5 flex justify-center gap-2">
+          {{ csrf_field() }}
+          {{ method_field('PUT') }}
+          <button type="button" class="btn" data-dismiss="modal">Cancel</button>
+          <button type="submit" class="btn btn-error">Clear</button>
+        </form>
+      </div>
+      <form method="dialog" class="modal-backdrop"><button>close</button></form>
+    </dialog>
   @endcan
 @endif
 
 @can('Edit System')
-  @include('partials.modals.edit_system')
+  @include('partials.tw.modals.edit_system')
 @endcan
 @can('Delete System')
-  @include('partials.modals.delete_system')
+  @component('ui.confirm-delete', ['id' => 'deleteSystemModal', 'action' => '/systems/' . $system->id])
+    You can't delete a system that still has tests.
+  @endcomponent
 @endcan
 @can('Attach Component')
-  @include('partials.modals.attach_component')
+  @include('partials.tw.modals.attach_component')
 @endcan
 @can('Create Test')
-  @include('partials.modals.add_test')
+  @include('partials.tw.modals.add_test')
 @endcan
 @can('Create System Photo')
-  @include('partials.modals.add_system_photo')
+  @include('partials.tw.modals.upload', [
+    'id' => 'addSystemPhotoModal', 'title' => 'Add a Photo', 'action' => '/systems/' . $system->id . '/photos',
+    'fileName' => 'image', 'accept' => 'image/*', 'textName' => 'caption', 'textLabel' => 'Caption',
+  ])
 @endcan
 @can('Create System Document')
-  @include('partials.modals.add_system_document')
+  @include('partials.tw.modals.upload', [
+    'id' => 'addSystemDocumentModal', 'title' => 'Add a Document', 'action' => '/systems/' . $system->id . '/document',
+    'fileName' => 'document', 'accept' => '', 'textName' => 'description', 'textLabel' => 'Description',
+  ])
 @endcan
-
 @endsection

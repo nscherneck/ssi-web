@@ -6,7 +6,7 @@
 <main class="page">
   @include('partials.tw.flash')
 
-  @component('components.tw.page-header', [
+  @component('ui.page-header', [
     'title' => 'Sites',
     'subtitle' => $sites->count() . ' ' . str_plural('site', $sites->count()),
     'icon' => 'site',
@@ -20,7 +20,7 @@
     <input type="search" id="site-filter" placeholder="Filter by customer, site or city" autocomplete="off">
   </label>
 
-  @component('components.tw.card', ['flush' => true])
+  @component('ui.card', ['flush' => true])
     <div class="table-wrap">
       <table class="table table-sm">
         <thead>

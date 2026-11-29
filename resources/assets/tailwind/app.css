@@ -13,9 +13,12 @@
 @source "../../views/partials/tw";
 @source "../../views/partials/icon.blade.php";
 @source "../../views/home";
-@source "../../views/components/tw";
+@source "../../views/ui";
 @source "../../views/customers";
 @source "../../views/sites";
+@source "../../views/systems";
+@source "../../views/tests";
+@source "../../../public/js/systems-filter.js";
 @source "../../views/partials/customers_map.blade.php";
 @source "../../views/partials/sites_map.blade.php";
 @source "../../views/partials/sites_index_map.blade.php";

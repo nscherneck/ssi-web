@@ -1,4 +1,4 @@
-@component('components.tw.modal', ['id' => 'addSiteModal', 'title' => 'Add Site', 'wide' => true])
+@component('ui.modal', ['id' => 'addSiteModal', 'title' => 'Add Site', 'wide' => true])
   <form action="/customers/{{ $customer->id }}/sites" method="POST" class="form-grid">
     {{ csrf_field() }}
     @include('partials.tw.modals.site_form_fields')

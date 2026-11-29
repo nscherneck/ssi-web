@@ -6,7 +6,7 @@
 <main class="page">
   @include('partials.tw.flash')
 
-  @component('components.tw.page-header', [
+  @component('ui.page-header', [
     'title' => 'Customers',
     'subtitle' => $customers->count() . ' ' . str_plural('customer', $customers->count()),
     'icon' => 'customer',

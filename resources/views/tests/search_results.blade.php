@@ -1,166 +1,98 @@
-@extends('layout')
+@extends('layouts.tailwind')
 
 @section('title', 'SSI-Extranet | Tests Search Results')
 
 @section('content')
+<main class="page">
+  @include('partials.tw.flash')
 
-<div class="container-fluid">
+  @component('ui.page-header', [
+    'title' => 'Test Search',
+    'subtitle' => $tests->count() . ' ' . str_plural('test', $tests->count()) . ' found',
+    'icon' => 'clipboard',
+  ])
+  @endcomponent
 
-  @include('partials.nav')
+  @component('ui.card', ['title' => 'Filter tests', 'icon' => 'search'])
+    <form action="/tests/search" method="POST" class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+      {{ csrf_field() }}
+      <label class="flex flex-col gap-1">
+        <span class="text-sm font-medium">Customer</span>
+        <select name="customer_id" class="select w-full">
+          <option value="0">Any customer</option>
+          @foreach ($customers as $customer)
+            <option value="{{ $customer->id }}" @if (request('customer_id') == $customer->id) selected @endif>{{ $customer->name }}</option>
+          @endforeach
+        </select>
+      </label>
+      <label class="flex flex-col gap-1">
+        <span class="text-sm font-medium">Result</span>
+        <select name="test_result_id" class="select w-full">
+          <option value="0">Any result</option>
+          @foreach ($testResults as $result)
+            <option value="{{ $result->id }}" @if (request('test_result_id') == $result->id) selected @endif>{{ $result->name }}</option>
+          @endforeach
+        </select>
+      </label>
+      <label class="flex flex-col gap-1">
+        <span class="text-sm font-medium">System type</span>
+        <select name="system_type_id" class="select w-full">
+          <option value="0">Any type</option>
+          @foreach ($systemTypes as $type)
+            <option value="{{ $type->id }}" @if (request('system_type_id') == $type->id) selected @endif>{{ $type->type }}</option>
+          @endforeach
+        </select>
+      </label>
+      @include('partials.tw.field', ['label' => 'From', 'name' => 'start_date', 'type' => 'date', 'value' => request('start_date')])
+      @include('partials.tw.field', ['label' => 'To', 'name' => 'end_date', 'type' => 'date', 'value' => request('end_date')])
+      <label class="flex flex-col gap-1">
+        <span class="text-sm font-medium">Has reports</span>
+        <select name="has_reports" class="select w-full">
+          <option value="">Either</option>
+          <option value="1" @if (request('has_reports') == 1) selected @endif>Yes</option>
+          <option value="2" @if (request('has_reports') == 2) selected @endif>No</option>
+        </select>
+      </label>
+      <div class="flex justify-end sm:col-span-2 lg:col-span-3">
+        <button type="submit" class="btn btn-primary">@include('partials.icon', ['name' => 'search']) Search</button>
+      </div>
+    </form>
+  @endcomponent
 
-</div>
-
-<div class="container-fluid">
-
-  <div class="row">
-
-    <div class="col-lg-8 col-lg-offset-2">
-
-      <div class="panel panel-default panel-info" style="margin-top: 15px">
-
-        <div class="panel-heading">
-        <i class="fa fa-search" aria-hidden="true"></i> Filter Tests
-        </div>
-
-        <div class="panel-body">
-        <div class="form-group">
-
-          <form action="/tests/search" method="POST">
-          <input type="hidden" name="_token" value="{{ csrf_token() }}">
-
-          <div class="row">
-
-            <div class="col-lg-4">
-              <small>Customer:</small>
-              <select name="customer_id" class="form-control">
-              <option value="0">Select Customer</option>
-                @foreach ($customers as $customer)
-                <option value="{{ $customer->id }}">{{ $customer->name }}</option>
-                @endforeach
-              </select>
-            </div>
-
-            <div class="col-lg-4">
-              <small>Test Result:</small>
-              <select name="test_result_id" class="form-control">
-              <option value="0">Select Result</option>
-                @foreach ($testResults as $result)
-                <option value="{{ $result->id }}">{{ $result->name }}</option>
-                @endforeach
-              </select>
-            </div>
-
-            <div class="col-lg-4">
-              <small>System Type:</small>
-              <select name="system_type_id" class="form-control">
-              <option value="0">Select System Type</option>
-                @foreach ($systemTypes as $type)
-                <option value="{{ $type->id }}">{{ $type->type }}</option>
-                @endforeach
-              </select>
-            </div>
-
-           </div> <!-- END OF ROW -->
-
-           <br>
-
-           <div class="row">
-
-             <div class="col-lg-3">
-               <small>Start Date:</small>
-               <input type="date" name="start_date" value="" class="form-control">
-               <br>
-               <small>End Date:</small>
-               <input type="date" name="end_date" value="" class="form-control">
-             </div>
-
-             <div class="col-lg-3">
-               <small>Has Reports:</small>
-               <select name="has_reports" class="form-control">
-                 <option value="">Select</option>
-                 <option value="1">Yes</option>
-                 <option value="2">No</option>
-               </select>
-             </div>
-
-             <div class="col-lg-3">
-             </div>
-
-             <div class="col-lg-3">
-               <button type="submit" class="btn btn-primary pull-right">Search</button>
-               </form>
-             </div>
-
-            </div> <!-- END OF ROW -->
-          </div> <!-- END OF FORM GROUP -->
-          </div> <!-- END OF PANEL BODY -->
-
-        </div> <!-- END OF PANEL -->
-      </div> <!-- END OF COLUMN -->
-    </div> <!-- END OF ROW -->
-
-  <div class="titleBar">
-    <p>Filtered Tests ({{ $tests->count() }})</p>
-  </div>
-
-  <div class="table-responsive">
-
-    <table class="table table-hover table-condensed" style="font-size: 11px">
-      <thead>
-        <tr>
-          <th>Test Date</th>
-          <th>Reports</th>
-          <th>Technician</th>
-          <th>System</th>
-          <th>System Type</th>
-          <th class="text-center">Components</th>
-          <th>Test Type</th>
-          <th>Result</th>
-        </tr>
-      </thead>
-      <tbody>
-        @foreach($tests as $test)
-              <tr {!! $test->setServiceViewRowColor() !!}>
-
-                <td>
-                  <a href="{{ $test->path() }}">
-                  {{ $test->formatted_test_date }}
-                  </a>
-                </td>
-
-                <td>{{ $test->reports->count() }}</td>
-
-                <td>{{ $test->technician->first_name }}</a></td>
-
-                <td>
-                  <a href="{{ $test->system->site->customer->path() }}">
-                    {{ $test->system->site->customer->name }}
-                  </a>
-                    {{ env('ENTITY_SEPARATOR') }}
-                  <a href="{{ $test->system->site->path() }}">
-                    {{ $test->system->site->name }}
-                  </a>
-                    {{ env('ENTITY_SEPARATOR') }}
-                  <a href="{{ $test->system->path() }}">
-                    {{ $test->system->name }}
-                  </a>
-                </td>
-
-                <td>{{ $test->system->systemType->type }}</td>
-
-                <td class="text-center">{{ $test->system->components->sum('pivot.quantity') }}</td>
-
-                <td>{{ $test->testType->name }}</td>
-
-                <td>{{ $test->testResult->name }}</td>
-
-              </tr>
-    @endforeach
-      </tbody>
-    </table>
-
-  </div> <!-- END OF RESPONSIVE TABLE DIV -->
-
-</div> <!-- END OF CONTAINER -->
-
-@stop
+  @component('ui.card', ['flush' => true])
+    <div class="table-wrap">
+      <table class="table table-sm">
+        <thead>
+          <tr>
+            <th>Date</th><th>System</th><th class="hidden md:table-cell">System type</th><th class="hidden lg:table-cell">Test type</th>
+            <th>Result</th><th class="hidden text-center sm:table-cell">Reports</th><th class="hidden lg:table-cell">Technician</th>
+            <th class="hidden text-center xl:table-cell">Components</th>
+          </tr>
+        </thead>
+        <tbody>
+          @forelse ($tests as $test)
+            <tr class="hover:bg-base-200/60 {{ $test->test_result_id == 2 ? 'bg-warning/10' : ($test->test_result_id == 3 ? 'bg-error/10' : '') }}">
+              <td class="whitespace-nowrap"><a href="{{ $test->path() }}" class="ssi-link font-medium">{{ $test->formatted_test_date }}</a></td>
+              <td>
+                <div class="trail">
+                  <a href="{{ $test->system->site->customer->path() }}" class="ssi-link">{{ $test->system->site->customer->name }}</a>
+                  <a href="{{ $test->system->site->path() }}" class="ssi-link">{{ $test->system->site->name }}</a>
+                  <a href="{{ $test->system->path() }}" class="ssi-link font-semibold">{{ $test->system->name }}</a>
+                </div>
+              </td>
+              <td class="hidden md:table-cell">{{ $test->system->systemType->type }}</td>
+              <td class="hidden lg:table-cell">{{ $test->testType->name }}</td>
+              <td>{{ $test->testResult->name }}</td>
+              <td class="num hidden text-center sm:table-cell">{{ $test->reports->count() }}</td>
+              <td class="hidden lg:table-cell">{{ $test->technician->first_name }}</td>
+              <td class="num hidden text-center xl:table-cell">{{ $test->system->components->sum('pivot.quantity') }}</td>
+            </tr>
+          @empty
+            <tr><td colspan="8" class="text-base-content/60">No tests match this search.</td></tr>
+          @endforelse
+        </tbody>
+      </table>
+    </div>
+  @endcomponent
+</main>
+@endsection

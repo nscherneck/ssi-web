@@ -1,4 +1,4 @@
-@component('components.tw.modal', ['id' => 'addSystemModal', 'title' => 'Add System'])
+@component('ui.modal', ['id' => 'addSystemModal', 'title' => 'Add System'])
   <form action="/sites/{{ $site->id }}/systems" method="POST" class="flex flex-col gap-3">
     {{ csrf_field() }}
     @include('partials.tw.field', ['label' => 'System name', 'name' => 'name', 'required' => true])

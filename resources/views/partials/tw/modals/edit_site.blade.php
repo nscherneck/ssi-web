@@ -1,4 +1,4 @@
-@component('components.tw.modal', ['id' => 'updateSiteModal', 'title' => 'Edit Site', 'wide' => true])
+@component('ui.modal', ['id' => 'updateSiteModal', 'title' => 'Edit Site', 'wide' => true])
   <form action="/sites/{{ $site->id }}" method="POST" class="form-grid">
     {{ csrf_field() }}
     {{ method_field('PUT') }}

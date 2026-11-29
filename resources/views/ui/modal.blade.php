@@ -2,7 +2,7 @@
   Dialog for Tailwind pages. Open it with any button that has
   data-toggle="modal" data-target="#{id}" (handled by public/js/tw-ui.js).
   Usage:
-    @component('components.tw.modal', ['id' => 'editSiteModal', 'title' => 'Edit Site'])
+    @component('ui.modal', ['id' => 'editSiteModal', 'title' => 'Edit Site'])
       ...form...
     @endcomponent
   Optional: 'wide' => true for a wider box.
