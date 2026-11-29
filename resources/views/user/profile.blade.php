@@ -43,6 +43,66 @@
       </ul>
     </div>
 
+    <div class="panel panel-default" id="pins">
+      <div class="panel-heading">
+        <span class="glyphicon glyphicon-pushpin" aria-hidden="true"></span>
+        Pinned Links
+        <span class="text-muted small pull-right">{{ count($pins) }} / {{ \App\Pin::MAX_PER_USER }}</span>
+      </div>
+
+      @if (count($pins))
+        <ul class="list-group">
+          @foreach ($pins as $pin)
+            <li class="list-group-item" style="padding: 8px 10px;">
+              <div class="pull-right" style="white-space: nowrap; margin-left: 6px;">
+                @unless ($loop->first)
+                  <form method="POST" action="{{ route('pins.move', $pin) }}" style="display: inline;">
+                    {{ csrf_field() }}
+                    <input type="hidden" name="direction" value="up">
+                    <button type="submit" class="btn btn-default btn-xs" title="Move up">
+                      <span class="glyphicon glyphicon-arrow-up" aria-hidden="true"></span>
+                    </button>
+                  </form>
+                @endunless
+                @unless ($loop->last)
+                  <form method="POST" action="{{ route('pins.move', $pin) }}" style="display: inline;">
+                    {{ csrf_field() }}
+                    <input type="hidden" name="direction" value="down">
+                    <button type="submit" class="btn btn-default btn-xs" title="Move down">
+                      <span class="glyphicon glyphicon-arrow-down" aria-hidden="true"></span>
+                    </button>
+                  </form>
+                @endunless
+                <form method="POST" action="{{ route('pins.destroy', $pin) }}" style="display: inline;">
+                  {{ csrf_field() }}
+                  {{ method_field('DELETE') }}
+                  <button type="submit" class="btn btn-danger btn-xs" title="Unpin">
+                    <span class="glyphicon glyphicon-remove" aria-hidden="true"></span>
+                  </button>
+                </form>
+              </div>
+              <small>
+                <a href="{{ $pin->pinnable->path() }}">{{ $pin->pinnable->name }}</a><br>
+                <span class="text-muted">
+                  {{ ucfirst($pin->type) }}
+                  @if ($pin->type !== 'customer')
+                    &middot; @include('partials.pins.breadcrumb', ['pin' => $pin])
+                  @endif
+                </span>
+              </small>
+            </li>
+          @endforeach
+        </ul>
+      @else
+        <div class="panel-body">
+          <small class="text-muted">
+            Nothing pinned yet. Use the <strong>Pin to activity page</strong> button on any
+            customer, site or system page to add up to {{ \App\Pin::MAX_PER_USER }} links.
+          </small>
+        </div>
+      @endif
+    </div>
+
 		
 	</div> <!-- END OF COLUMN -->
 
