@@ -3,6 +3,7 @@ namespace App\Http\Controllers;
 
 use App\Customer;
 use App\Photo;
+use App\Pin;
 use App\Site;
 use App\System;
 use App\SystemType;
@@ -44,9 +45,11 @@ class PagesController extends Controller
 
         $quickLinkCustomers = $this->quickLinkCustomers();
 
+        $pins = Pin::forUser(Auth::user());
+
         $randomSystemPhoto = $this->randomSystemPhoto();
 
-        return view('home.show', compact('activityItems', 'quickLinkCustomers', 'randomSystemPhoto'));
+        return view('home.show', compact('activityItems', 'quickLinkCustomers', 'pins', 'randomSystemPhoto'));
     }
 
     /**

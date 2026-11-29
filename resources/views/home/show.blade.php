@@ -37,6 +37,40 @@
     </div>
   @endif
 
+  @if(count($pins))
+    <h5>
+      Pinned
+      <small><a href="{{ route('profile') }}#pins">manage</a></small>
+    </h5>
+
+    <div class="row" style="margin-bottom: 10px;">
+      @foreach($pins as $pin)
+        <div class="col-sm-4">
+          <a href="{{ $pin->pinnable->path() }}" class="panel panel-default"
+             style="display: block; text-decoration: none; margin-bottom: 10px;">
+            <div class="panel-body" style="padding: 12px 15px;">
+              @if($pin->type === 'customer')
+                <span class="glyphicon glyphicon-briefcase text-info" aria-hidden="true"></span>
+              @elseif($pin->type === 'site')
+                <span class="glyphicon glyphicon-map-marker text-info" aria-hidden="true"></span>
+              @else
+                <span class="glyphicon glyphicon-cog text-info" aria-hidden="true"></span>
+              @endif
+              <strong style="font-size: 16px; margin-left: 6px;">{{ $pin->pinnable->name }}</strong>
+              <span class="glyphicon glyphicon-pushpin text-muted pull-right" aria-hidden="true"></span>
+              <div class="text-muted small" style="margin-top: 4px;">
+                {{ ucfirst($pin->type) }}
+                @if($pin->type !== 'customer')
+                  &middot; @include('partials.pins.breadcrumb', ['pin' => $pin])
+                @endif
+              </div>
+            </div>
+          </a>
+        </div>
+      @endforeach
+    </div>
+  @endif
+
   @if($randomSystemPhoto)
     @php
       $photoSystem = $randomSystemPhoto->photoable;

@@ -3,6 +3,7 @@ namespace App\Http\Controllers;
 
 use Auth;
 use Hash;
+use App\Pin;
 use App\User;
 use Validator;
 use Illuminate\Http\Request;
@@ -20,8 +21,10 @@ class UsersController extends Controller
             ->take(20)
             ->get();
 
+        $pins = Pin::forUser($user);
+
         Log::info('Showing user profile for ' . $user->full_name);
-        return view('user.profile', compact('activityItems'));
+        return view('user.profile', compact('activityItems', 'pins'));
     }
 
     public function changePasswordView()

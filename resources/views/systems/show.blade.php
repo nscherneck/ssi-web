@@ -31,6 +31,8 @@
       </div>
     </div>
 
+    @include('partials.pins.button', ['item' => $system, 'type' => 'system'])
+
     <div class="panel panel-primary">
       <div class="panel-heading">
         @include('partials.icons.info-icon') System Info

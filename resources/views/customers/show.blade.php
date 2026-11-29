@@ -33,6 +33,8 @@
       </div>
     </div>
 
+    @include('partials.pins.button', ['item' => $customer, 'type' => 'customer'])
+
     <div class="panel panel-primary">
       <div class="panel-heading">
         @include('partials.icons.info-icon') Customer Info
