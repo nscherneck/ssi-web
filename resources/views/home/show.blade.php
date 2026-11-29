@@ -42,8 +42,10 @@
 
   @if (count($pins) || $randomSystemPhoto)
     {{-- Pinned on the left, Random System Pic on the right. On phones the pic goes below Pinned.
-         If only one of them is there it takes the full width. --}}
-    <div class="grid grid-cols-1 items-start gap-7 md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+         If only one of them is there it takes the full width.
+         When both are there, the photo's column is as wide as the photo shown at a fixed height,
+         so a portrait photo gets a narrow column (wider pins) and a landscape one a wide column. --}}
+    <div class="grid grid-cols-1 items-start gap-7 {{ count($pins) && $randomSystemPhoto ? 'md:grid-cols-[minmax(16rem,1fr)_auto]' : '' }}">
       @if (count($pins))
         <section aria-labelledby="h-pinned" class="min-w-0 {{ $randomSystemPhoto ? '' : 'md:col-span-2' }}">
           <h2 id="h-pinned" class="section-title">
@@ -88,7 +90,7 @@
           $photoSite = $photoSystem->site;
           $photoCustomer = $photoSite->customer;
         @endphp
-        <section aria-labelledby="h-photo" class="min-w-0 {{ count($pins) ? '' : 'md:col-span-2' }}">
+        <section aria-labelledby="h-photo" class="min-w-0">
           <h2 id="h-photo" class="section-title">
             Random System Pic
             <a href="{{ url('/') }}" class="aside ssi-link inline-flex items-center gap-1">
@@ -96,12 +98,14 @@
             </a>
           </h2>
           <figure class="overflow-hidden rounded-box border border-base-300 bg-base-100 shadow-xs">
-            <a href="{{ $photoSystem->path() }}" title="{{ $photoSystem->name }}" class="block bg-base-300/40">
+            <a href="{{ $photoSystem->path() }}" title="{{ $photoSystem->name }}" class="block p-3">
               <img src="{{ config('constants.PHOTO.url') }}{{ $randomSystemPhoto->file_name }}.{{ $randomSystemPhoto->ext }}"
                    alt="{{ $randomSystemPhoto->caption ?: $photoSystem->name }}"
-                   class="mx-auto block max-h-[420px] w-auto max-w-full object-contain">
+                   class="mx-auto block max-h-[420px] w-auto max-w-full rounded-lg object-contain
+                          {{ count($pins) ? 'md:h-[22rem] md:max-h-none md:max-w-[min(44rem,55vw)] md:object-cover' : '' }}">
             </a>
-            <figcaption class="flex flex-col gap-1 border-t border-base-300 px-4 py-3">
+            {{-- w-0 min-w-full: the caption wraps to the photo's width instead of widening the column. --}}
+            <figcaption class="flex w-0 min-w-full flex-col gap-1 border-t border-base-300 px-4 py-3">
               <div class="trail text-[0.8125rem]">
                 <a href="{{ $photoCustomer->path() }}" class="ssi-link">{{ $photoCustomer->name }}</a>
                 <a href="{{ $photoSite->path() }}" class="ssi-link">{{ $photoSite->name }}</a>
