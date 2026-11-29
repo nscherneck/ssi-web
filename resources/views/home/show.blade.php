@@ -1,135 +1,126 @@
-@extends('layout')
+@extends('layouts.tailwind')
 
 @section('title', 'SSI-Extranet | Home')
 
 @section('content')
+<main class="mx-auto flex max-w-6xl flex-col gap-7 pb-28 pt-5 md:pb-12"
+      style="padding-left: max(1rem, env(safe-area-inset-left, 0px)); padding-right: max(1rem, env(safe-area-inset-right, 0px));">
 
-@include('partials.nav')
+  @include('partials.tw.flash')
 
-<div class="container">
-
-  @include('partials.flash')
+  <h1 class="text-2xl font-semibold tracking-tight">Hi, {{ Auth::user()->first_name }}</h1>
 
   @can('View Site')
     @include('home.nearest_sites')
   @endcan
 
-  @if(count($quickLinkCustomers))
-    <h5>Quick Links</h5>
-
-    <div class="row" style="margin-bottom: 10px;">
-      @foreach($quickLinkCustomers as $label => $customer)
-        <div class="col-sm-4">
-          <a href="{{ $customer->path() }}" class="panel panel-default"
-             style="display: block; text-decoration: none; margin-bottom: 10px; border-width: 2px;">
-            <div class="panel-body" style="padding: 12px 15px;">
-              @include('partials.icon', ['name' => 'customer', 'iconClass' => 'text-info'])
-              <strong style="font-size: 16px; margin-left: 6px;">{{ $label }}</strong>
-              @include('partials.icon', ['name' => 'chevron-right', 'iconClass' => 'text-muted pull-right'])
-              <div class="text-muted small" style="margin-top: 4px;">
-                {{ $customer->sites_count }} {{ str_plural('site', $customer->sites_count) }}
+  @if (count($quickLinkCustomers))
+    <section aria-labelledby="h-quick">
+      <h2 id="h-quick" class="section-title">Quick Links</h2>
+      <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
+        @foreach ($quickLinkCustomers as $label => $customer)
+          <a href="{{ $customer->path() }}"
+             class="group flex items-center gap-3 rounded-box border-2 border-base-300 bg-base-100 p-4 shadow-xs transition-colors hover:border-info/60">
+            <span class="grid h-10 w-10 flex-none place-items-center rounded-lg bg-info/10 text-info">
+              @include('partials.icon', ['name' => 'customer', 'iconSize' => 20])
+            </span>
+            <span class="min-w-0 flex-1">
+              <span class="block text-lg font-semibold leading-tight">{{ $label }}</span>
+              <span class="mt-0.5 block truncate text-xs text-base-content/60">
+                <span class="num">{{ $customer->sites_count }}</span> {{ str_plural('site', $customer->sites_count) }}
                 &middot;
-                {{ $customer->systems_count }} {{ str_plural('system', $customer->systems_count) }}
-                @if($customer->name !== $label)
-                  &middot; {{ $customer->name }}
-                @endif
-              </div>
-            </div>
+                <span class="num">{{ $customer->systems_count }}</span> {{ str_plural('system', $customer->systems_count) }}
+                @if ($customer->name !== $label) &middot; {{ $customer->name }} @endif
+              </span>
+            </span>
+            @include('partials.icon', ['name' => 'chevron-right', 'iconClass' => 'text-base-content/40 transition-transform group-hover:translate-x-0.5'])
           </a>
-        </div>
-      @endforeach
-    </div>
+        @endforeach
+      </div>
+    </section>
   @endif
 
-  {{-- Pinned items on the left, Random System Pic on the right. On phones they stack,
-       pins first. If only one of them is there it takes the full width. --}}
-  @php
-    $hasPins = count($pins) > 0;
-    $hasPhoto = (bool) $randomSystemPhoto;
-    $sideBySide = $hasPins && $hasPhoto;
-    $pinCardCol = $sideBySide ? 'col-xs-12' : 'col-sm-4';
-  @endphp
-
-  @if($hasPins || $hasPhoto)
-  <div class="row" style="margin-bottom: 10px;">
-    @if($hasPins)
-    <div class="{{ $sideBySide ? 'col-sm-5' : 'col-xs-12' }}">
-        <h5>
-          Pinned
-          <small><a href="{{ route('profile') }}#pins">manage</a></small>
-        </h5>
-
-        <div class="row">
-          @foreach($pins as $pin)
-            <div class="{{ $pinCardCol }}">
-              <div class="panel panel-default" style="margin-bottom: 10px;">
-                <div class="panel-body" style="padding: 12px 15px;">
-                  <form method="POST" action="{{ route('pins.destroy', $pin) }}" class="pull-right" style="margin: -4px -6px 0 6px;">
-                    {{ csrf_field() }}
-                    {{ method_field('DELETE') }}
-                    <button type="submit" class="btn btn-link btn-xs text-muted" title="Unpin {{ $pin->label }}"
-                            aria-label="Unpin {{ $pin->label }}">
-                      @include('partials.icon', ['name' => 'remove'])
-                    </button>
-                  </form>
-                  <a href="{{ $pin->pinnable->path() }}" style="display: block; text-decoration: none;">
-                    @include('partials.icon', ['name' => $pin->type, 'iconClass' => 'text-info'])
-                    <strong style="font-size: 16px; margin-left: 6px;">{{ $pin->label }}</strong>
-                    <div class="text-muted small" style="margin-top: 4px;">
-                      {{ ucfirst($pin->type) }}
-                      @if(! in_array($pin->type, ['customer', 'manufacturer']))
-                        &middot; @include('partials.pins.breadcrumb', ['pin' => $pin])
-                      @endif
-                    </div>
-                  </a>
-                </div>
+  @if (count($pins) || $randomSystemPhoto)
+    {{-- Pinned on the left, Random System Pic on the right. On phones the pic goes below Pinned.
+         If only one of them is there it takes the full width. --}}
+    <div class="grid grid-cols-1 items-start gap-7 md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+      @if (count($pins))
+        <section aria-labelledby="h-pinned" class="min-w-0 {{ $randomSystemPhoto ? '' : 'md:col-span-2' }}">
+          <h2 id="h-pinned" class="section-title">
+            Pinned
+            <span class="aside text-base-content/60">
+              <span class="num">{{ count($pins) }}</span> of 5 &middot;
+              <a href="{{ route('profile') }}#pins" class="ssi-link">manage</a>
+            </span>
+          </h2>
+          <div class="{{ $randomSystemPhoto ? 'flex flex-col gap-2.5' : 'grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3' }}">
+            @foreach ($pins as $pin)
+              <div class="relative flex items-center gap-3 rounded-box border border-base-300 bg-base-100 py-3 pl-4 pr-12 shadow-xs">
+                <span class="grid h-9 w-9 flex-none place-items-center rounded-lg bg-info/10 text-info">
+                  @include('partials.icon', ['name' => $pin->type])
+                </span>
+                <a href="{{ $pin->pinnable->path() }}" class="min-w-0 flex-1">
+                  <span class="block truncate font-semibold">{{ $pin->label }}</span>
+                  <span class="mt-0.5 block truncate text-xs text-base-content/60">
+                    {{ ucfirst($pin->type) }}
+                    @if (! in_array($pin->type, ['customer', 'manufacturer']))
+                      &middot; @include('partials.pins.breadcrumb', ['pin' => $pin])
+                    @endif
+                  </span>
+                </a>
+                <form method="POST" action="{{ route('pins.destroy', $pin) }}" class="absolute right-2 top-1/2 -translate-y-1/2">
+                  {{ csrf_field() }}
+                  {{ method_field('DELETE') }}
+                  <button type="submit" class="btn btn-ghost btn-sm btn-square text-base-content/50"
+                          title="Unpin {{ $pin->label }}" aria-label="Unpin {{ $pin->label }}">
+                    @include('partials.icon', ['name' => 'remove'])
+                  </button>
+                </form>
               </div>
-            </div>
-          @endforeach
-        </div>
-    </div>
-    @endif
+            @endforeach
+          </div>
+        </section>
+      @endif
 
-    @if($hasPhoto)
-    <div class="{{ $sideBySide ? 'col-sm-7' : 'col-xs-12' }}">
+      @if ($randomSystemPhoto)
         @php
           $photoSystem = $randomSystemPhoto->photoable;
           $photoSite = $photoSystem->site;
           $photoCustomer = $photoSite->customer;
         @endphp
-
-        <h5>Random System Pic</h5>
-
-        <div class="panel panel-default" style="margin-bottom: 20px;">
-          <div class="panel-body text-center" style="padding: 10px;">
-            <a href="{{ $photoSystem->path() }}" title="{{ $photoSystem->name }}">
-              <img
-                src="{{ config('constants.PHOTO.url') }}{{ $randomSystemPhoto->file_name }}.{{ $randomSystemPhoto->ext }}"
-                alt="{{ $randomSystemPhoto->caption ?: $photoSystem->name }}"
-                class="img-responsive img-rounded center-block"
-                style="max-height: 400px;"
-              >
+        <section aria-labelledby="h-photo" class="min-w-0 {{ count($pins) ? '' : 'md:col-span-2' }}">
+          <h2 id="h-photo" class="section-title">
+            Random System Pic
+            <a href="{{ url('/') }}" class="aside ssi-link inline-flex items-center gap-1">
+              @include('partials.icon', ['name' => 'refresh', 'iconSize' => 13]) another
             </a>
-          </div>
-          <div class="panel-footer" style="padding: 0;">
-            <ol class="breadcrumb small" style="margin-bottom: 0; background: none;">
-              <li><a href="{{ $photoCustomer->path() }}">{{ $photoCustomer->name }}</a></li>
-              <li><a href="{{ $photoSite->path() }}">{{ $photoSite->name }}</a></li>
-              <li><a href="{{ $photoSystem->path() }}">{{ $photoSystem->name }}</a></li>
-            </ol>
-          </div>
-        </div>
+          </h2>
+          <figure class="overflow-hidden rounded-box border border-base-300 bg-base-100 shadow-xs">
+            <a href="{{ $photoSystem->path() }}" title="{{ $photoSystem->name }}" class="block bg-base-300/40">
+              <img src="{{ config('constants.PHOTO.url') }}{{ $randomSystemPhoto->file_name }}.{{ $randomSystemPhoto->ext }}"
+                   alt="{{ $randomSystemPhoto->caption ?: $photoSystem->name }}"
+                   class="mx-auto block max-h-[420px] w-auto max-w-full object-contain">
+            </a>
+            <figcaption class="flex flex-col gap-1 border-t border-base-300 px-4 py-3">
+              <div class="trail text-[0.8125rem]">
+                <a href="{{ $photoCustomer->path() }}" class="ssi-link">{{ $photoCustomer->name }}</a>
+                <a href="{{ $photoSite->path() }}" class="ssi-link">{{ $photoSite->name }}</a>
+                <a href="{{ $photoSystem->path() }}" class="ssi-link font-medium">{{ $photoSystem->name }}</a>
+              </div>
+              @if ($randomSystemPhoto->caption)
+                <div class="text-xs text-base-content/60">{{ $randomSystemPhoto->caption }}</div>
+              @endif
+            </figcaption>
+          </figure>
+        </section>
+      @endif
     </div>
-    @endif
-  </div>
   @endif
 
-      <h5>Recent Activity</h5>
+  <section aria-labelledby="h-activity" class="min-w-0">
+    <h2 id="h-activity" class="section-title">Recent Activity</h2>
+    @include('home.feed.feed')
+  </section>
 
-      @include('home.activity_feed.feed')
-
-</div> <!-- END OF CONTAINER -->
-
-
-
+</main>
 @stop

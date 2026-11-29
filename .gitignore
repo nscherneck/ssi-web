@@ -12,3 +12,6 @@ server_config
 ssi-extranet.sublime-workspace
 .env
 .styleci.yml
+
+# Tailwind standalone CLI + daisyUI plugin (downloaded by bin/build-css.sh)
+/.tailwind

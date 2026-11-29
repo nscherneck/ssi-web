@@ -1,0 +1,121 @@
+/*
+ * Tailwind + daisyUI styles for pages that use the 'layouts.tailwind' layout.
+ * Build with bin/build-css.sh (writes public/css/tailwind.css, which is committed).
+ *
+ * Pages still on Bootstrap use the old 'layout' and never load this file, so Tailwind's
+ * reset (Preflight) and daisyUI's class names can't clash with Bootstrap. When a page is
+ * converted, switch it to @extends('layouts.tailwind') and add its views to @source below.
+ */
+@import "tailwindcss" source(none);
+
+/* Files Tailwind scans for class names. Add converted views here. */
+@source "../../views/layouts/tailwind.blade.php";
+@source "../../views/partials/tw";
+@source "../../views/partials/icon.blade.php";
+@source "../../views/home";
+@source "../../../public/js/nearest-sites.js";
+@source "../../../public/js/tw-ui.js";
+
+@plugin "../../../.tailwind/daisyui.mjs" {
+  themes: false;
+  logs: false;
+}
+
+/* The font is one setting: the device's own font (SF Pro on iPhone/Mac, Segoe UI on Windows). */
+@theme {
+  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif,
+    "Apple Color Emoji", "Segoe UI Emoji";
+}
+
+/* Light theme (default). "neutral" is the dark top bar. */
+@plugin "../../../.tailwind/daisyui-theme.mjs" {
+  name: "ssi";
+  default: true;
+  prefersdark: false;
+  color-scheme: light;
+  --color-base-100: #ffffff;
+  --color-base-200: #f2f4f7;
+  --color-base-300: #dde2e9;
+  --color-base-content: #18202b;
+  --color-primary: #c0261c;
+  --color-primary-content: #ffffff;
+  --color-secondary: #2a64a8;
+  --color-secondary-content: #ffffff;
+  --color-accent: #2a64a8;
+  --color-accent-content: #ffffff;
+  --color-neutral: #141b25;
+  --color-neutral-content: #e8edf3;
+  --color-info: #2a64a8;
+  --color-info-content: #ffffff;
+  --color-success: #1c7a4b;
+  --color-success-content: #ffffff;
+  --color-warning: #a35f00;
+  --color-warning-content: #ffffff;
+  --color-error: #b42318;
+  --color-error-content: #ffffff;
+  --radius-selector: 1rem;
+  --radius-field: 0.5rem;
+  --radius-box: 0.625rem;
+  --size-selector: 0.25rem;
+  --size-field: 0.25rem;
+  --border: 1px;
+  --depth: 0;
+  --noise: 0;
+}
+
+/* Dark theme. Used when the device is in dark mode, unless the user picked Light. */
+@plugin "../../../.tailwind/daisyui-theme.mjs" {
+  name: "ssi-dark";
+  default: false;
+  prefersdark: true;
+  color-scheme: dark;
+  --color-base-100: #18202b;
+  --color-base-200: #10161e;
+  --color-base-300: #2b3646;
+  --color-base-content: #e6ebf1;
+  --color-primary: #ef5a4c;
+  --color-primary-content: #1a0b09;
+  --color-secondary: #79aee8;
+  --color-secondary-content: #0b1017;
+  --color-accent: #79aee8;
+  --color-accent-content: #0b1017;
+  --color-neutral: #0b1017;
+  --color-neutral-content: #e6ebf1;
+  --color-info: #79aee8;
+  --color-info-content: #0b1017;
+  --color-success: #4cc38a;
+  --color-success-content: #0b1017;
+  --color-warning: #e5a54a;
+  --color-warning-content: #0b1017;
+  --color-error: #f2776b;
+  --color-error-content: #0b1017;
+  --radius-selector: 1rem;
+  --radius-field: 0.5rem;
+  --radius-box: 0.625rem;
+  --size-selector: 0.25rem;
+  --size-field: 0.25rem;
+  --border: 1px;
+  --depth: 0;
+  --noise: 0;
+}
+
+@layer base {
+  body { -webkit-font-smoothing: antialiased; }
+  h1, h2, h3 { text-wrap: balance; }
+  /* The dark top bar runs up under the iPhone status bar. */
+  body::before {
+    content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px);
+    z-index: 60; background: var(--color-neutral);
+  }
+}
+
+@layer components {
+  .section-title {
+    @apply mb-2.5 flex items-baseline gap-2.5 text-xs font-semibold uppercase tracking-[0.09em] text-base-content/60;
+  }
+  .section-title .aside { @apply text-[0.8125rem] font-medium normal-case tracking-normal; }
+  .ssi-link { @apply text-info hover:underline; }
+  .trail { @apply flex flex-wrap items-center gap-x-1.5 gap-y-0.5; }
+  .trail > * + *::before { content: "›"; @apply mr-1.5 text-base-content/50; }
+  .num { font-variant-numeric: tabular-nums; }
+}
