@@ -16,6 +16,9 @@
 @source "../../views/components/tw";
 @source "../../views/customers";
 @source "../../views/sites";
+@source "../../views/systems";
+@source "../../views/tests";
+@source "../../../public/js/systems-filter.js";
 @source "../../views/partials/customers_map.blade.php";
 @source "../../views/partials/sites_map.blade.php";
 @source "../../views/partials/sites_index_map.blade.php";

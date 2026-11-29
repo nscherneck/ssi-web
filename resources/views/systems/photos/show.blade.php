@@ -1,77 +1,61 @@
-@extends('layout')
+@extends('layouts.tailwind')
 
 @section('title', 'SSI-Extranet | System Photo')
 
 @section('content')
+<main class="page">
+  @include('partials.tw.flash')
 
-@include('partials.nav')
-
-<div class="container-fluid">
-
-  @include('partials.flash')
-
-  <br>
-  <ol class="breadcrumb small">
-    <li><a href="/customers">Customers</a></li>
-    <li><a href="{{ $system->site->customer->path() }}">{{ $system->site->customer->name }}</a></li>
-    <li><a href="{{ $system->site->path() }}">{{ $system->site->name }}</a></li>
-    <li><a href="{{ $system->path() }}">{{ $system->name }}</a></li>
-    <li>Photo</li>
-  </ol>
-
-  <div class="text-center">
-
-    <img
-      src="{{ config('constants.PHOTO.url') }}{{ $photo->file_name }}.{{ $photo->ext }}"
-      width="100%"
-      height="auto"
-    >
-
-    <hr>
-
-    <!-- BEGIN CONTROL BUTTONS -->
-    <form
-      class=""
-      action="/systems/photos/{{ $photo->id }}/rotateleft"
-      method="post"
-      style="display: inline">
-      <input type="hidden" name="_token" value="{{ csrf_token() }}">
-      <input type="hidden" name="_method" value="put">
-      <button type="submit" class="btn btn-default btn-xs">
-        @include('partials.icons.rotate-left-icon')
-      </button>
+  @component('components.tw.page-header', [
+    'title' => 'Photo',
+    'subtitle' => $system->name,
+    'icon' => 'camera',
+    'crumbs' => [
+      'Customers' => '/customers',
+      $system->site->customer->name => $system->site->customer->path(),
+      $system->site->name => $system->site->path(),
+      $system->name => $system->path(),
+      'Photo' => null,
+    ],
+  ])
+    <form action="/systems/photos/{{ $photo->id }}/rotateleft" method="POST" class="inline">
+      {{ csrf_field() }} {{ method_field('PUT') }}
+      <button type="submit" class="btn btn-sm btn-square" title="Rotate left" aria-label="Rotate left">@include('partials.icon', ['name' => 'rotate-left'])</button>
     </form>
-
-    <button type="submit" class="btn btn-default btn-xs" data-toggle="modal" data-target="#updateSystemPhotoModal">
-      @include('partials.icons.edit-icon')
-    </button>
-    <button type="button" class="btn btn-default btn-xs" data-toggle="modal" data-target="#deleteSystemPhotoModal">
-      @include('partials.icons.delete-icon')
-    </button>
-
-    <form
-      class=""
-      action="/systems/photos/{{ $photo->id }}/rotateright"
-      method="post"
-      style="display: inline">
-      <input type="hidden" name="_token" value="{{ csrf_token() }}">
-      <input type="hidden" name="_method" value="put">
-      <button type="submit" class="btn btn-default btn-xs">
-        @include('partials.icons.rotate-right-icon')
-      </button>
+    <form action="/systems/photos/{{ $photo->id }}/rotateright" method="POST" class="inline">
+      {{ csrf_field() }} {{ method_field('PUT') }}
+      <button type="submit" class="btn btn-sm btn-square" title="Rotate right" aria-label="Rotate right">@include('partials.icon', ['name' => 'rotate-right'])</button>
     </form>
+    <button type="button" class="btn btn-sm" data-toggle="modal" data-target="#updateSystemPhotoModal">
+      @include('partials.icon', ['name' => 'edit']) Caption
+    </button>
+    <button type="button" class="btn btn-sm text-error" data-toggle="modal" data-target="#deleteSystemPhotoModal">
+      @include('partials.icon', ['name' => 'trash']) Delete
+    </button>
+  @endcomponent
 
-    <hr>
-    <!-- BEGIN PHOTO META -->
-    <p><small>{{ $photo->caption }}</small><br>
-    <small><strong>Added By: </strong>{{ $photo->addedBy->full_name }}<br>
-    <strong>Added: </strong>{{ $photo->formatted_created_at }}<br>
-    <strong>File Size: </strong>{{ $photo->getFilesize() }}<br></p>
+  <figure class="overflow-hidden rounded-box border border-base-300 bg-base-100 shadow-xs">
+    <div class="bg-base-200 p-3">
+      <img src="{{ config('constants.PHOTO.url') }}{{ $photo->file_name }}.{{ $photo->ext }}"
+           alt="{{ $photo->caption ?: $system->name }}"
+           class="mx-auto block max-h-[80vh] w-auto max-w-full rounded-lg object-contain">
+    </div>
+    <figcaption class="flex flex-col gap-2 border-t border-base-300 px-4 py-3">
+      @if ($photo->caption)
+        <p class="text-sm">{{ $photo->caption }}</p>
+      @endif
+      <p class="text-xs text-base-content/60">
+        Added {{ $photo->formatted_created_at }} by {{ $photo->addedBy->full_name }} &middot; {{ $photo->getFilesize() }}
+      </p>
+    </figcaption>
+  </figure>
+</main>
 
-  </div>
-</div> <!-- END CONTAINER -->
-
-@include('partials.modals.edit_system_photo')
-@include('partials.modals.delete_system_photo')
-
-@stop
+@include('partials.tw.modals.edit_text', [
+  'id' => 'updateSystemPhotoModal', 'title' => 'Edit Caption', 'action' => '/systems/photos/' . $photo->id,
+  'name' => 'caption', 'label' => 'Caption', 'value' => $photo->caption,
+])
+@component('components.tw.confirm-delete', ['id' => 'deleteSystemPhotoModal', 'action' => '/systems/photos/' . $photo->id])
+  This permanently deletes the photo.
+@endcomponent
+@endsection
