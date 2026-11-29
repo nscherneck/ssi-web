@@ -69,6 +69,66 @@ class Photo extends Model
     }
 
     /**
+     * Get the url path of a component Photo's page
+     *
+     * @return string
+     */
+    public function pathToComponentPhoto()
+    {
+        return '/components/photos' . '/' . $this->id;
+    }
+
+    /**
+     * Whether this Photo belongs to a Component (otherwise it is a System photo).
+     *
+     * @return bool
+     */
+    public function isComponentPhoto()
+    {
+        return $this->photoable_type === 'App\Component';
+    }
+
+    /**
+     * Get the url path of this Photo's page, for system or component photos.
+     *
+     * @return string
+     */
+    public function pagePath()
+    {
+        return $this->isComponentPhoto() ? $this->pathToComponentPhoto() : $this->pathToSystemPhoto();
+    }
+
+    /**
+     * The full size image url (S3) for this Photo.
+     *
+     * @return string
+     */
+    public function url()
+    {
+        return config($this->photoConfigKey() . '.url') . $this->file_name . '.' . $this->ext;
+    }
+
+    /**
+     * The thumbnail image url (S3) for this Photo.
+     *
+     * @return string
+     */
+    public function thumbnailUrl()
+    {
+        return config($this->photoConfigKey() . '.thumbnail-url') . $this->file_name . '.' . $this->ext;
+    }
+
+    /**
+     * Key in config/constants.php that holds this Photo's base urls.
+     *
+     * @return string
+     */
+    protected function photoConfigKey()
+    {
+        return $this->isComponentPhoto() ? 'constants.COMPONENT_PHOTO' : 'constants.PHOTO';
+    }
+
+    /**
      * Get the file size of the Photo
      *
      * @return string

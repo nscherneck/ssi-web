@@ -23,4 +23,14 @@ return [
             'thumbnailImageWidth'                   => 300,
         ],
 
+        'componentImage' => [
+            'destinationFullSizeImageFolder'        => '/customer-data/component_photos',
+            'destinationThumbnailImageFolder'       => '/customer-data/component_photos/thumbnails/',
+            'fullSizeImagePath'                     => '/customer-data/component_photos/',
+            'thumbnailImagePath'                    => '/customer-data/component_photos/thumbnails/thumb-',
+            'thumbnailImagePrefix'                  => 'thumb-',
+            'thumbnailImageHeight'                  => 300,
+            'thumbnailImageWidth'                   => 300,
+        ],
+
 ];

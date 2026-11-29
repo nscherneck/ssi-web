@@ -6,6 +6,14 @@
 			added
 			@if ($event->subject == null)
 				a photo that has since been deleted
+			@elseif ($event->subject->isComponentPhoto())
+				a photo to component
+				<strong>
+					<a href="{{ $event->subject->photoable->path() }}">
+					{{ $event->subject->photoable->manufacturer ? $event->subject->photoable->manufacturer->name : '' }}
+					{{ $event->subject->photoable->model }}
+					</a>
+				</strong>
 			@else
 				a photo to
 				<strong>
@@ -30,8 +38,8 @@
 	</div>
 	@if ($event->subject != null)
 	<div class="col-lg-4 right-justify">
-		<a href="{{ $event->subject->pathToSystemPhoto() }}">
-			<img src="{{ config('constants.PHOTO.thumbnail-url') }}{{ $event->subject->file_name }}.{{ $event->subject->ext }}"
+		<a href="{{ $event->subject->pagePath() }}">
+			<img src="{{ $event->subject->thumbnailUrl() }}"
 			alt="{{ $event->subject->caption }}"
 			width="150"
 			height="auto"

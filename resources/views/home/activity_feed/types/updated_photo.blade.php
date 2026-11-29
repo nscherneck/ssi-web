@@ -4,6 +4,13 @@
 updated
 @if($event->subject == null)
 	a photo that has since been deleted
+@elseif($event->subject->isComponentPhoto())
+	a <strong><a href="{{ $event->subject->pagePath() }}">Photo</a></strong> for component
+
+	<a href="{{ $event->subject->photoable->path() }}">
+		{{ $event->subject->photoable->manufacturer ? $event->subject->photoable->manufacturer->name : '' }}
+		{{ $event->subject->photoable->model }}
+	</a>
 @else
 	a <strong><a href="{{ $event->subject->pathToSystemPhoto() }}">Photo</a></strong> for
 

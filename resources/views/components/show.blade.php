@@ -21,6 +21,8 @@
     @include('components.partials.documents_panel')
   @endcan
   
+  @include('components.partials.photos_panel')
+
   @if($component->systems->count() > 0)
     @include('components.partials.installed_panel')
   @endif
@@ -33,6 +35,9 @@
   @endcan
   @can('Create Component Document')
     @include('partials.modals.add_component_document')
+  @endcan
+  @can('Edit Component')
+    @include('partials.modals.add_component_photo')
   @endcan
   
 </div> <!-- ./container -->
