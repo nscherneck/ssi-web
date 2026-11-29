@@ -2,6 +2,7 @@
 namespace App\Http\Controllers;
 
 use App\Customer;
+use App\Photo;
 use App\Site;
 use App\System;
 use App\SystemType;
@@ -43,7 +44,39 @@ class PagesController extends Controller
 
         $quickLinkCustomers = $this->quickLinkCustomers();
 
-        return view('home.show', compact('activityItems', 'quickLinkCustomers'));
+        $randomSystemPhoto = $this->randomSystemPhoto();
+
+        return view('home.show', compact('activityItems', 'quickLinkCustomers', 'randomSystemPhoto'));
+    }
+
+    /**
+     * Pick one random photo that belongs to a system, with its site and customer.
+     *
+     * Only photos whose system still exists are considered. Returns null when
+     * there are no system photos, or the photo's site or customer is missing,
+     * so the page can just leave the section out.
+     *
+     * @return \App\Photo|null
+     */
+    protected function randomSystemPhoto()
+    {
+        $photo = Photo::where('photoable_type', 'App\System')
+            ->whereIn('photoable_id', function ($query) {
+                $query->select('id')->from('systems');
+            })
+            ->inRandomOrder()
+            ->with('photoable.site.customer')
+            ->first();
+
+        if (! $photo
+            || ! $photo->photoable
+            || ! $photo->photoable->site
+            || ! $photo->photoable->site->customer
+        ) {
+            return null;
+        }
+
+        return $photo;
     }
 
     /**

@@ -37,6 +37,36 @@
     </div>
   @endif
 
+  @if($randomSystemPhoto)
+    @php
+      $photoSystem = $randomSystemPhoto->photoable;
+      $photoSite = $photoSystem->site;
+      $photoCustomer = $photoSite->customer;
+    @endphp
+
+    <h5>Random System Pic</h5>
+
+    <div class="panel panel-info" style="margin-bottom: 20px;">
+      <div class="panel-body text-center" style="padding: 10px;">
+        <a href="{{ $photoSystem->path() }}" title="{{ $photoSystem->name }}">
+          <img
+            src="{{ config('constants.PHOTO.url') }}{{ $randomSystemPhoto->file_name }}.{{ $randomSystemPhoto->ext }}"
+            alt="{{ $randomSystemPhoto->caption ?: $photoSystem->name }}"
+            class="img-responsive img-rounded center-block"
+            style="max-height: 400px;"
+          >
+        </a>
+      </div>
+      <div class="panel-footer" style="padding: 0;">
+        <ol class="breadcrumb small" style="margin-bottom: 0; background: none;">
+          <li><a href="{{ $photoCustomer->path() }}">{{ $photoCustomer->name }}</a></li>
+          <li><a href="{{ $photoSite->path() }}">{{ $photoSite->name }}</a></li>
+          <li><a href="{{ $photoSystem->path() }}">{{ $photoSystem->name }}</a></li>
+        </ol>
+      </div>
+    </div>
+  @endif
+
       <h5>Recent Activity</h5>
 
       @include('home.activity_feed.feed')
