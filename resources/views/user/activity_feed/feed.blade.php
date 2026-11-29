@@ -8,8 +8,27 @@
 					formatActivityModelName($event->description, $event->subject_type);
 				@endphp
 
-				@if (View::exists($viewName))
-					@include($viewName)
+				{{-- One bad activity item (e.g. its record was deleted) must not break the whole page. --}}
+				@php
+					$itemHtml = null;
+					if (View::exists($viewName)) {
+						try {
+							$itemHtml = view($viewName, ['event' => $event])->render();
+						} catch (\Throwable $e) {
+							Log::warning('Could not show activity item ' . $event->id . ': ' . $e->getMessage());
+						}
+					}
+				@endphp
+
+				@if ($itemHtml !== null)
+					{!! $itemHtml !!}
+				@else
+					<small class="text-muted">
+						{{ $event->created_at->diffForHumans() }} &middot;
+						{{ $event->causer ? $event->causer->first_name : 'Someone' }}
+						{{ $event->description }} a {{ strtolower(str_replace('App\\', '', $event->subject_type)) }}
+						that is no longer available
+					</small>
 				@endif
 
 			</li>

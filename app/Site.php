@@ -2,6 +2,8 @@
 namespace App;
 
 use App\Traits\CreatedUpdatedInfo;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Database\Eloquent\Model;
 use Spatie\Activitylog\Traits\LogsActivity;
 
@@ -140,34 +142,93 @@ class Site extends Model
 
     /**
      * Calculates distance or duration from the Site based on the provided origin coordinates (branch office location)
+     *
+     * Uses the Google Distance Matrix API. Results are cached for a day, so a
+     * page view no longer makes two API calls per branch office. If Google
+     * returns no route (missing coordinates, bad key, quota, no road route),
+     * this returns a dash instead of crashing the page.
+     *
      * @param  string $originLatitude  Latitude for the origination point
      * @param  string $originLongitude Longitude for the origination point
-     * @param  string $type            Type of data desired (Distance or Duration)
-     * @return string                  Distance or duration, based on the data desired
+     * @param  string $type            Type of data desired (distance or duration)
+     * @return string                  Distance in miles, duration text, or a dash when unavailable
      */
     public function travelCalculator($originLatitude, $originLongitude, $type)
     {
-        $mode = 'car';
-        $language = 'en-EN';
-        $units = 'imperial';
-        $key = config('services.google_maps.key');
-        $distanceApiCall = "https://maps.googleapis.com/maps/api/distancematrix/json?origins={$originLatitude},{$originLongitude}&destinations={$this->lat},{$this->lon}&mode={$mode}&language={$language}&units={$units}&key={$key}";
+        $unavailable = '—';
+
+        if (! $originLatitude || ! $originLongitude || ! $this->lat || ! $this->lon) {
+            return $unavailable;
+        }
+
+        $cacheKey = 'travel:' . md5(implode(',', [$originLatitude, $originLongitude, $this->lat, $this->lon]));
+
+        $element = Cache::get($cacheKey);
+
+        if ($element === null) {
+            $element = $this->fetchDistanceMatrixElement($originLatitude, $originLongitude);
+
+            // Cache good answers for a day and failures for 10 minutes,
+            // so a broken key or quota problem doesn't hammer the API.
+            Cache::put($cacheKey, $element ?: false, $element ? 60 * 24 : 10);
+        }
+
+        if (! $element) {
+            return $unavailable;
+        }
+
+        if ($type == 'distance' && isset($element['distance']['value'])) {
+            return number_format($element['distance']['value'] / 1609.344, 1);
+        }
+
+        if ($type == 'duration' && isset($element['duration']['text'])) {
+            return $element['duration']['text'];
+        }
+
+        return $unavailable;
+    }
+
+    /**
+     * Ask Google for the route from the origin to this Site.
+     *
+     * @return array|null The Distance Matrix element, or null if there is no usable answer
+     */
+    protected function fetchDistanceMatrixElement($originLatitude, $originLongitude)
+    {
+        $query = http_build_query([
+            'origins'      => $originLatitude . ',' . $originLongitude,
+            'destinations' => $this->lat . ',' . $this->lon,
+            'mode'         => 'driving',
+            'language'     => 'en-EN',
+            'units'        => 'imperial',
+            'key'          => config('services.google_maps.key'),
+        ]);
 
         $ch = curl_init();
-        curl_setopt($ch, CURLOPT_URL, $distanceApiCall);
+        curl_setopt($ch, CURLOPT_URL, 'https://maps.googleapis.com/maps/api/distancematrix/json?' . $query);
         curl_setopt($ch, CURLOPT_RETURNTRANSFER, 1);
-        $returnedJson = json_decode(curl_exec($ch), true);
-        if (!empty($returnedJson) && $type == 'distance') {
-            $distanceInMeters = $returnedJson['rows'][0]['elements'][0]['distance']['value'];
-            $distanceInMiles = $distanceInMeters / 1609.344;
-            return number_format($distanceInMiles, 1);
+        curl_setopt($ch, CURLOPT_CONNECTTIMEOUT, 3);
+        curl_setopt($ch, CURLOPT_TIMEOUT, 5);
+        $body = curl_exec($ch);
+        curl_close($ch);
+
+        $json = $body ? json_decode($body, true) : null;
+
+        if (! is_array($json) || array_get($json, 'status') !== 'OK') {
+            Log::warning('Distance Matrix lookup failed for site ' . $this->id . ': '
+                . (is_array($json) ? array_get($json, 'status', 'no status') . ' ' . array_get($json, 'error_message', '') : 'no response'));
+            return null;
         }
-        if (!empty($returnedJson) && $type == 'duration') {
-            return $returnedJson['rows'][0]['elements'][0]['duration']['text'];
+
+        $element = array_get($json, 'rows.0.elements.0');
+
+        if (! is_array($element) || array_get($element, 'status') !== 'OK') {
+            return null;
         }
-        return 'error';
+
+        return $element;
     }
-    
+
     public function scopeFilter($query, $filters)
     {
         return $filters->apply($query);
