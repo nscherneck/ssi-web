@@ -70,6 +70,18 @@ class Component extends Model
     {
         return $this->morphMany('App\Document', 'documentable');
     }
+
+    /**
+     * Get the Photos associated with this Component.
+     *
+     * @link https://laravel.com/docs/5.4/eloquent-relationships#polymorphic-relations Laravel documentation.
+     *
+     * @return \Illuminate\Database\Eloquent\Relations\MorphMany
+     */
+    public function photos()
+    {
+        return $this->morphMany('App\Photo', 'photoable');
+    }
     
     /**
      * Get the url path associated with this Component

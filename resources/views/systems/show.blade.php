@@ -229,7 +229,7 @@
 
       <div id="photos" class="panel panel-info">
         <div class="panel-heading">
-          @include('partials.icons.photo-icon') System Photos ({{ count($system->photos) }})
+          @include('partials.icons.photo-icon') System Photos ({{ $photos->count() }})
         </div>
         <div class="panel-body text-center">
 

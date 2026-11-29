@@ -50,6 +50,16 @@ trait ManagesImages
         $this->imageName .= date('Ymd_Gis');
     }
 
+    /**
+     * File name for a component photo: manufacturer_model_timestamp.
+     */
+    private function setComponentFileName($component)
+    {
+        $this->imageName = $this->processString($component->manufacturer ? $component->manufacturer->name : '');
+        $this->imageName .= $this->processString($component->model);
+        $this->imageName .= date('Ymd_Gis');
+    }
+
     private function processString($string)
     {
         // 1. strip special characters

@@ -81,6 +81,10 @@ class SystemPhotosController extends \App\Http\Controllers\Controller
      */
     public function show(Photo $photo)
     {
+        if ($photo->isComponentPhoto()) {
+            return redirect($photo->pathToComponentPhoto());
+        }
+
         $photo = Photo::find($photo->id);
         $system = System::find($photo->photoable_id);
 
@@ -107,6 +111,10 @@ class SystemPhotosController extends \App\Http\Controllers\Controller
      */
     public function update(Request $request, Photo $photo)
     {
+        if ($photo->isComponentPhoto()) {
+            abort(404);
+        }
+
         $photo->caption = $request->caption;
         $photo->save();
 
@@ -123,6 +131,10 @@ class SystemPhotosController extends \App\Http\Controllers\Controller
      */
     public function destroy(Photo $photo)
     {
+        if ($photo->isComponentPhoto()) {
+            abort(404);
+        }
+
         $system = System::find($photo->photoable_id);
 
         $this->deleteExistingImages($photo);
@@ -135,6 +147,10 @@ class SystemPhotosController extends \App\Http\Controllers\Controller
 
     public function rotateLeft(Photo $photo)
     {
+        if ($photo->isComponentPhoto()) {
+            abort(404);
+        }
+
         $system = System::find($photo->photoable_id);
         $this->setFileName($system); // populates $this->imageName with current timestamp
         $this->rotate($photo, 90);
@@ -147,6 +163,10 @@ class SystemPhotosController extends \App\Http\Controllers\Controller
 
     public function rotateRight(Photo $photo)
     {
+        if ($photo->isComponentPhoto()) {
+            abort(404);
+        }
+
         $system = System::find($photo->photoable_id);
         $this->setFileName($system); // populates $this->imageName with current timestamp
         $this->rotate($photo, -90);

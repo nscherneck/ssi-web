@@ -179,6 +179,20 @@ Route::prefix('systems')->group(function () {
 Route::put('systems/photos/{photo}/rotateleft', 'Photos\SystemPhotosController@rotateLeft');
 Route::put('systems/photos/{photo}/rotateright', 'Photos\SystemPhotosController@rotateRight');
 
+// COMPONENT PHOTO ROUTES (stored like system photos, under customer-data/component_photos)
+Route::post('components/{component}/photos', 'Photos\ComponentPhotosController@store')
+    ->middleware('auth', 'permission:Edit Component');
+Route::get('components/photos/{photo}', 'Photos\ComponentPhotosController@show')
+    ->middleware('auth', 'permission:View Component');
+Route::put('components/photos/{photo}', 'Photos\ComponentPhotosController@update')
+    ->middleware('auth', 'permission:Edit Component');
+Route::delete('components/photos/{photo}', 'Photos\ComponentPhotosController@destroy')
+    ->middleware('auth', 'permission:Edit Component');
+Route::put('components/photos/{photo}/rotateleft', 'Photos\ComponentPhotosController@rotateLeft')
+    ->middleware('auth', 'permission:Edit Component');
+Route::put('components/photos/{photo}/rotateright', 'Photos\ComponentPhotosController@rotateRight')
+    ->middleware('auth', 'permission:Edit Component');
+
 // AJAX ROUTES
 Route::post('get_sites', 'WorkOrdersController@getSites');
 

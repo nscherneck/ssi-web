@@ -8,6 +8,7 @@ use App\Manufacturer;
 use DB;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Redirect;
+use Illuminate\Support\Facades\Storage;
 
 class ComponentController extends Controller
 {
@@ -65,6 +66,7 @@ class ComponentController extends Controller
             ->where('documentable_id', $component->id)
             ->where('documentable_type', 'App\Component')
             ->get();
+        $photos = $component->photos()->orderBy('created_at', 'desc')->get();
         $componentCategories = DB::table('component_category')
             ->orderBy('name', 'asc')
             ->get();
@@ -73,6 +75,7 @@ class ComponentController extends Controller
             compact(
                 'component',
                 'documents',
+                'photos',
                 'componentCategories'
             )
         );
@@ -101,6 +104,14 @@ class ComponentController extends Controller
         Document::where('documentable_id', $component->id)
             ->where('documentable_type', 'App\Component')
             ->delete();
+        // Delete this component's photos and their files on S3.
+        foreach ($component->photos as $photo) {
+            Storage::delete([
+                "{$photo->path}/{$photo->file_name}.{$photo->ext}",
+                "{$photo->path}/thumbnails/thumb-{$photo->file_name}.{$photo->ext}",
+            ]);
+            $photo->delete();
+        }
         $manufacturer = $component->manufacturer;
         $component->delete();
         flash('Success!', 'Component deleted.', 'danger');
