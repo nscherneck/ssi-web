@@ -61,7 +61,7 @@ Route::get('profile', 'UsersController@profile')->name('profile');
 Route::get('changepassword', 'UsersController@changePasswordView')->name('change_password');
 Route::post('changepassword', 'UsersController@changePassword');
 
-// PIN ROUTES (pinned customers, sites and systems on the activity page)
+// PIN ROUTES (pinned customers, sites, systems, manufacturers and components on the activity page)
 Route::post('pins', 'PinsController@store')->name('pins.store');
 Route::delete('pins/{pin}', 'PinsController@destroy')->name('pins.destroy');
 Route::post('pins/{pin}/move', 'PinsController@move')->name('pins.move');

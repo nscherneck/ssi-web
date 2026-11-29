@@ -4,7 +4,8 @@ namespace App;
 use Illuminate\Database\Eloquent\Model;
 
 /**
- * A customer, site or system that a user has pinned to their activity page.
+ * A customer, site, system, manufacturer or component that a user has pinned
+ * to their activity page.
  */
 class Pin extends Model
 {
@@ -17,9 +18,11 @@ class Pin extends Model
      * Short names used in forms => model class stored in pinnable_type.
      */
     const TYPES = [
-        'customer' => 'App\Customer',
-        'site'     => 'App\Site',
-        'system'   => 'App\System',
+        'customer'     => 'App\Customer',
+        'site'         => 'App\Site',
+        'system'       => 'App\System',
+        'manufacturer' => 'App\Manufacturer',
+        'component'    => 'App\Component',
     ];
 
     protected $fillable = ['user_id', 'pinnable_type', 'pinnable_id', 'sort_order'];
@@ -35,7 +38,7 @@ class Pin extends Model
     }
 
     /**
-     * The short type name (customer, site or system).
+     * The short type name (customer, site, system, manufacturer or component).
      *
      * @return string
      */
@@ -45,9 +48,35 @@ class Pin extends Model
     }
 
     /**
+     * The text shown for the pinned item. Components have a model number
+     * instead of a name.
+     *
+     * @return string
+     */
+    public function getLabelAttribute()
+    {
+        return static::labelFor($this->pinnable);
+    }
+
+    /**
+     * The display name of a pinnable item.
+     *
+     * @param  \Illuminate\Database\Eloquent\Model|null $item
+     * @return string
+     */
+    public static function labelFor($item)
+    {
+        if (! $item) {
+            return 'This item';
+        }
+
+        return $item->name ?: ($item->model ?: 'This item');
+    }
+
+    /**
      * A user's pins in order, with their items loaded.
      *
-     * Pins whose customer, site or system no longer exists are deleted here,
+     * Pins whose item no longer exists are deleted here,
      * so a removed item simply drops off the list.
      *
      * @param  \App\User $user

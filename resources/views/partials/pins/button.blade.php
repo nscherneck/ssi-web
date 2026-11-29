@@ -1,6 +1,6 @@
 {{--
-  Pin / unpin button for a customer, site or system page.
-  Needs: $item (the model) and $type ('customer', 'site' or 'system').
+  Pin / unpin button for a customer, site, system, manufacturer or component page.
+  Needs: $item (the model) and $type (a key of \App\Pin::TYPES).
 --}}
 @php
   $existingPin = \App\Pin::findFor(Auth::user(), $item);
