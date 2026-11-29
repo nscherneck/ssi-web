@@ -1,69 +1,63 @@
-@extends('layout')
+@extends('layouts.tailwind')
 
-@section('title', 'SSI-Extranet | Manufacturer')
-
-@section('head')
-  <style>
-  body {
-    background: linear-gradient(#FFF, #E8E8E8);
-    background-attachment: fixed;
-  }
-  </style>
-@endsection
+@section('title', 'SSI-Extranet | Manufacturers')
 
 @section('content')
+<main class="page">
+  @include('partials.tw.flash')
 
-@include('partials.nav')
+  @component('ui.page-header', [
+    'title' => 'Manufacturers',
+    'subtitle' => $manufacturers->count() . ' manufacturers',
+    'icon' => 'manufacturer',
+  ])
+    <button type="button" class="btn btn-sm btn-primary" data-toggle="modal" data-target="#addManufacturerModal">
+      @include('partials.icon', ['name' => 'plus']) New Manufacturer
+    </button>
+  @endcomponent
 
-<div class="container">
+  <label class="input w-full sm:max-w-sm">
+    @include('partials.icon', ['name' => 'search'])
+    <input type="search" id="manufacturer-filter" placeholder="Filter manufacturers" autocomplete="off">
+  </label>
 
-  @include('partials.flash')
-
-  <div class="text-center">
-    <h1>Manufacturers <small>{{ $manufacturers->count() }}</small></h1>
-  </div>
-  <hr>
-  @foreach($manufacturers->chunk(2) as $chunk)
-  <div class="row">
-    @foreach($chunk as $manufacturer)
-      <div class="col-lg-6">
-        <a style="display: block" href="/manufacturer/{{ $manufacturer->id }}">
-        <div class="panel panel-primary">
-          <div class="panel-body">
-            <div class="manufacturer-card-left">
-              <h4>
-                {{ $manufacturer->name }}
-              </h4>
-            </div>
-            <div class="manufacturer-card-right text-center">
-              <h1>{{ $manufacturer->components->count() }}</h1>
-              <h6>{{ $manufacturer->pluralized_component }}</h6>
-            </div>
-          </div> <!-- ./panel-body -->
-        </div> <!-- ./panel -->
+  <div id="manufacturer-list" class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+    @foreach ($manufacturers as $manufacturer)
+      @php $count = $manufacturer->components->count(); @endphp
+      <a href="/manufacturer/{{ $manufacturer->id }}" data-name="{{ strtolower($manufacturer->name) }}"
+         class="flex items-center gap-3 rounded-box border border-base-300 bg-base-100 px-4 py-3 shadow-xs transition hover:border-primary/50 hover:shadow-sm">
+        <span class="grid h-10 w-10 flex-none place-items-center rounded-lg bg-info/10 text-info">
+          @include('partials.icon', ['name' => 'manufacturer'])
+        </span>
+        <span class="min-w-0 flex-1 truncate font-medium">{{ $manufacturer->name }}</span>
+        <span class="text-right leading-tight">
+          <span class="num block text-lg font-semibold">{{ $count }}</span>
+          <span class="block text-xs text-base-content/60">{{ $manufacturer->pluralized_component }}</span>
+        </span>
       </a>
-      </div> <!-- ./column -->
     @endforeach
-  </div> <!-- ./row -->
-  @endforeach
+  </div>
+  <p id="manufacturer-empty" class="hidden text-sm text-base-content/60">No manufacturers match.</p>
+</main>
 
-  <hr>
+@include('partials.tw.modals.add_manufacturer')
+@endsection
 
-  <a href="#"
-    class="panel-button"
-    data-toggle="modal"
-    data-target="#addManufacturerModal">
-    <div class="col-lg-2 col-lg-offset-5">
-      <div class="panel panel-primary">
-        <div class="panel-body text-center">
-          <h5>New Manufacturer</h5>
-        </div> <!-- ./panel-body -->
-      </div> <!-- ./panel -->
-    </div>
-  </a>
-
-</div> <!-- END OF CONTAINER -->
-
-@include('partials.modals.add_manufacturer')
-
-@stop
+@push('scripts')
+<script>
+(function () {
+  var box = document.getElementById('manufacturer-filter');
+  var cards = document.querySelectorAll('#manufacturer-list > a');
+  var empty = document.getElementById('manufacturer-empty');
+  box.addEventListener('input', function () {
+    var q = box.value.trim().toLowerCase(), shown = 0;
+    cards.forEach(function (c) {
+      var match = !q || c.getAttribute('data-name').indexOf(q) !== -1;
+      c.classList.toggle('hidden', !match);
+      if (match) shown++;
+    });
+    empty.classList.toggle('hidden', shown > 0);
+  });
+})();
+</script>
+@endpush
