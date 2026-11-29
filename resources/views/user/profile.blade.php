@@ -45,7 +45,7 @@
 
     <div class="panel panel-default" id="pins">
       <div class="panel-heading">
-        <span class="glyphicon glyphicon-pushpin" aria-hidden="true"></span>
+        @include('partials.icon', ['name' => 'pin'])
         Pinned Links
         <span class="text-muted small pull-right">{{ count($pins) }} / {{ \App\Pin::MAX_PER_USER }}</span>
       </div>
@@ -60,7 +60,7 @@
                     {{ csrf_field() }}
                     <input type="hidden" name="direction" value="up">
                     <button type="submit" class="btn btn-default btn-xs" title="Move up">
-                      <span class="glyphicon glyphicon-arrow-up" aria-hidden="true"></span>
+                      @include('partials.icon', ['name' => 'arrow-up'])
                     </button>
                   </form>
                 @endunless
@@ -69,7 +69,7 @@
                     {{ csrf_field() }}
                     <input type="hidden" name="direction" value="down">
                     <button type="submit" class="btn btn-default btn-xs" title="Move down">
-                      <span class="glyphicon glyphicon-arrow-down" aria-hidden="true"></span>
+                      @include('partials.icon', ['name' => 'arrow-down'])
                     </button>
                   </form>
                 @endunless
@@ -77,7 +77,7 @@
                   {{ csrf_field() }}
                   {{ method_field('DELETE') }}
                   <button type="submit" class="btn btn-danger btn-xs" title="Unpin">
-                    <span class="glyphicon glyphicon-remove" aria-hidden="true"></span>
+                    @include('partials.icon', ['name' => 'remove'])
                   </button>
                 </form>
               </div>
