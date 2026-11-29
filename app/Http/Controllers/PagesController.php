@@ -15,6 +15,20 @@ use Spatie\Activitylog\Models\Activity;
 
 class PagesController extends Controller
 {
+    /**
+     * Customers shown as quick links at the top of the activity (home) page.
+     *
+     * Customer IDs only exist in the production database, so each link is
+     * found by name instead. Every label has a list of LIKE patterns to try,
+     * which covers old names (Lumen used to be CenturyLink / Level 3 / Qwest).
+     * When several customers match, the one with the most sites wins.
+     * A label with no match is simply left off the page.
+     */
+    const QUICK_LINK_CUSTOMERS = [
+        'Lumen'   => ['Lumen%', 'CenturyLink%', 'Century Link%', 'Level 3%', 'Level3%', 'Qwest%'],
+        'Verizon' => ['Verizon%'],
+        'AT&T'    => ['AT&T%', 'AT & T%', 'ATT %', 'AT and T%'],
+    ];
     public function __construct()
     {
         $this->middleware('auth');
@@ -27,7 +41,35 @@ class PagesController extends Controller
             ->take(100)
             ->get();
 
-        return view('home.show', compact('activityItems'));
+        $quickLinkCustomers = $this->quickLinkCustomers();
+
+        return view('home.show', compact('activityItems', 'quickLinkCustomers'));
+    }
+
+    /**
+     * Look up the quick link customers by name.
+     *
+     * @return array label => Customer, only for labels that matched a customer
+     */
+    protected function quickLinkCustomers()
+    {
+        $found = [];
+
+        foreach (self::QUICK_LINK_CUSTOMERS as $label => $patterns) {
+            $customer = Customer::where(function ($query) use ($patterns) {
+                foreach ($patterns as $pattern) {
+                    $query->orWhere('name', 'like', $pattern);
+                }
+            })
+                ->orderBy('sites_count', 'desc')
+                ->first();
+
+            if ($customer) {
+                $found[$label] = $customer;
+            }
+        }
+
+        return $found;
     }
 
     public function customer()
