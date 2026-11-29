@@ -1,41 +1,15 @@
 /*
- * Tailwind + daisyUI styles for pages that use the 'layouts.tailwind' layout.
- * Build with bin/build-css.sh (writes public/css/tailwind.css, which is committed).
- *
- * Pages still on Bootstrap use the old 'layout' and never load this file, so Tailwind's
- * reset (Preflight) and daisyUI's class names can't clash with Bootstrap. When a page is
- * converted, switch it to @extends('layouts.tailwind') and add its views to @source below.
+ * Site styles: Tailwind + daisyUI. Every page uses layouts.tailwind (or layouts.guest).
+ * Build with bin/build-css.sh, which writes public/css/tailwind.css. Commit that file:
+ * the server has no Node, so it serves the CSS as built.
  */
 @import "tailwindcss" source(none);
 
-/* Files Tailwind scans for class names. Add converted views here. */
-@source "../../views/layouts/tailwind.blade.php";
-@source "../../views/partials/tw";
-@source "../../views/partials/icon.blade.php";
-@source "../../views/home";
-@source "../../views/ui";
-@source "../../views/customers";
-@source "../../views/sites";
-@source "../../views/systems";
-@source "../../views/tests";
-@source "../../views/manufacturers";
-@source "../../views/components";
-@source "../../views/admin";
-@source "../../views/user";
-@source "../../views/system_types";
-@source "../../views/service";
-@source "../../views/workorders";
-@source "../../views/engineering.blade.php";
-@source "../../views/fleet.blade.php";
-@source "../../views/team.blade.php";
-@source "../../views/docs.blade.php";
-@source "../../views/partials/systems_due_map.blade.php";
-@source "../../../public/js/systems-filter.js";
-@source "../../views/partials/customers_map.blade.php";
-@source "../../views/partials/sites_map.blade.php";
-@source "../../views/partials/sites_index_map.blade.php";
-@source "../../../public/js/nearest-sites.js";
+/* Files Tailwind scans for class names. */
+@source "../../views";
 @source "../../../public/js/tw-ui.js";
+@source "../../../public/js/nearest-sites.js";
+@source "../../../public/js/systems-filter.js";
 
 @plugin "../../../.tailwind/daisyui.mjs" {
   themes: false;

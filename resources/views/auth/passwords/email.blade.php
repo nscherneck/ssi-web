@@ -1,47 +1,19 @@
-@extends('layouts.app')
+@extends('layouts.guest')
 
-<!-- Main Content -->
+@section('title', 'SSI-Extranet | Reset Password')
+@section('heading', 'Reset password')
+
 @section('content')
-<div class="container">
-    <div class="row">
-        <div class="col-md-8 col-md-offset-2">
-            <div class="panel panel-default">
-                <div class="panel-heading">Reset Password</div>
-                <div class="panel-body">
-                    @if (session('status'))
-                        <div class="alert alert-success">
-                            {{ session('status') }}
-                        </div>
-                    @endif
+@if (session('status'))
+  <div role="alert" class="alert alert-success alert-soft mb-4 text-sm">{{ session('status') }}</div>
+@endif
+<form method="POST" action="{{ url('/password/email') }}" class="flex flex-col gap-4">
+  {{ csrf_field() }}
+  @include('partials.tw.field', ['label' => 'Email', 'name' => 'email', 'type' => 'email', 'value' => old('email'), 'required' => true, 'attrs' => 'autocomplete="username" autofocus'])
+  <button type="submit" class="btn btn-primary w-full">Send reset link</button>
+</form>
+@endsection
 
-                    <form class="form-horizontal" role="form" method="POST" action="{{ url('/password/email') }}">
-                        {{ csrf_field() }}
-
-                        <div class="form-group{{ $errors->has('email') ? ' has-error' : '' }}">
-                            <label for="email" class="col-md-4 control-label">E-Mail Address</label>
-
-                            <div class="col-md-6">
-                                <input id="email" type="email" class="form-control" name="email" value="{{ old('email') }}" required>
-
-                                @if ($errors->has('email'))
-                                    <span class="help-block">
-                                        <strong>{{ $errors->first('email') }}</strong>
-                                    </span>
-                                @endif
-                            </div>
-                        </div>
-
-                        <div class="form-group">
-                            <div class="col-md-6 col-md-offset-4">
-                                <button type="submit" class="btn btn-primary">
-                                    Send Password Reset Link
-                                </button>
-                            </div>
-                        </div>
-                    </form>
-                </div>
-            </div>
-        </div>
-    </div>
-</div>
+@section('below')
+<p class="mt-4 text-center text-sm"><a href="{{ url('/login') }}" class="ssi-link">Back to log in</a></p>
 @endsection
