@@ -1,48 +1,15 @@
 <!DOCTYPE html>
-<html>
-    <head>
-        <title>Be right back.</title>
-
-        <link href="https://fonts.googleapis.com/css?family=Lato:100" rel="stylesheet" type="text/css">
-
-        <style>
-            html, body {
-                height: 100%;
-            }
-
-            body {
-                margin: 0;
-                padding: 0;
-                width: 100%;
-                color: #B0BEC5;
-                display: table;
-                font-weight: 100;
-                font-family: 'Lato', sans-serif;
-            }
-
-            .container {
-                text-align: center;
-                display: table-cell;
-                vertical-align: middle;
-            }
-
-            .content {
-                text-align: center;
-                display: inline-block;
-            }
-
-            .title {
-                font-size: 72px;
-                margin-bottom: 40px;
-            }
-        </style>
-    </head>
-    <body>
-        <div class="container">
-            <div class="content">
-                <div class="title">That doesn't exist.</div>
-            </div>
-        </div>
-    </body>
+<html lang="en">
+<head>
+@include('partials.tw.head', ['noCsrf' => true]) {{-- error pages may render without a session --}}
+<title>SSI-Extranet | That page doesn't exist.</title>
+</head>
+<body class="grid min-h-screen place-items-center bg-base-200 px-4 text-center text-base-content">
+  <main>
+    <p class="num text-6xl font-semibold text-base-content/30">404</p>
+    <h1 class="mt-2 text-2xl font-semibold tracking-tight">That page doesn't exist.</h1>
+    <p class="mt-1 text-sm text-base-content/60">The link may be old, or the record may have been deleted.</p>
+    <a href="/" class="btn btn-primary btn-sm mt-6">Go to the activity page</a>
+  </main>
+</body>
 </html>
-

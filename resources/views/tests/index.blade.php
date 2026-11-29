@@ -1,137 +1,101 @@
-@extends('layout')
+@extends('layouts.tailwind')
 
-@section('title', 'SSI-Extranet | Customers Index')
+@section('title', 'SSI-Extranet | Tests')
 
 @section('content')
+@php
+  $dates = request('date_range', []);
+  $selected = function ($key, $id) { return request($key) == $id ? 'selected' : ''; };
+@endphp
+<main class="page">
+  @include('partials.tw.flash')
 
-<div class="container-fluid">
+  @component('ui.page-header', ['title' => 'Tests', 'subtitle' => $tests->count() . ' ' . str_plural('test', $tests->count()), 'icon' => 'check-circle'])
+  @endcomponent
 
-  @include('partials.nav')
-
-  <div class="btn-group btn-group-sm" role="group" aria-label="..." style="margin: 10px 0; text-decoration: none;">
-    <a href="/customers" style="text-decoration: none;" type="button" class="btn btn-default">Customers Index</a>
-    <a href="/sites" style="text-decoration: none;" type="button" class="btn btn-default">Sites Index</a>
-  </div>
-
-</div>
-
-<div class="container-fluid">
-
-<div class="row">
-
-  <div class="col-lg-3">
-
-    <div class="panel panel-info">
-    <div class="panel-heading">Filter Test Records</div>
-    <div class="panel-body">
-
-      <form action="/tests" method="GET">
-
-        <h4>Technician</h4>
-
-          <input type="checkbox" checked="checked"> All<br>
-          @foreach ($technicians as $technician)
-            <input type="checkbox" name="technician" value="{{ $technician->id }}">
-            {{ $technician->first_name }}<br>
-          @endforeach
-
-        <hr>
-
-        <h4>Date Range (Test Date)</h4>
-
-          <div class="row">
-
-            <div class="col-lg-6">
-              <small>Start Date:</small> <input type="date" name="date_range[]" value="2017-01-01" class="form-control" required>
-            </div>
-
-            <div class="col-lg-6">
-              <small>End Date:</small> <input type="date" name="date_range[]" value="@php echo date('Y-m-d') @endphp" class="form-control" required>
-            </div>
-
-          </div> <!-- END OF ROW -->
-
-        <hr>
-
-        <h4>Test Type</h4>
-
-          <input type="checkbox" checked="checked"> All<br>
-          @foreach ($testTypes as $testType)
-            <input type="checkbox" name="test_type" value="{{ $testType->id }}">
-            {{ $testType->name }}<br>
-          @endforeach
-
-        <hr>
-
-        <h4>Test Result</h4>
-
-          <input type="checkbox" checked="checked"> All<br>
-          @foreach ($test_results as $result)
-            <input type="checkbox" name="test_result" value="{{ $result->id }}">
-            {{ $result->name }}<br>
-          @endforeach
-
-        <hr>
-
-    </div> <!-- END OF PANEL BODY -->
-
-    <div class="panel-footer">
-      <button type="submit" class="btn btn-primary">Filter</button>
-    </div> <!-- END OF FOOTER -->
-
-    </form>
-
-    </div> <!-- END OF PANEL -->
-
-  </div> <!-- end of col-3 -->
-
-  <div class="col-lg-9">
-
-    <div class="table-responsive">
-
-      <table class="table table-hover table-condensed" style="font-size: 11px">
-        <thead>
-          <tr>
-            <th>Test Date</th>
-            <th>Reports</th>
-            <th>Technician</th>
-            <th>System</th>
-            <th>System Type</th>
-            <th>Components</th>
-            <th>Test Type</th>
-            <th>Result</th>
-          </tr>
-        </thead>
-        <tbody>
-          @foreach($tests as $test)
-            <tr
-            <?php echo ($test->test_result->name == 'Pass with Deficiencies') ? "class=\"warning\"" : ""; ?>
-            <?php echo ($test->test_result->name == 'Fail with Deficiencies') ? "class=\"danger\"" : ""; ?>
-            >
-            <td><a href="/tests/{{ $test->id }}">{{ $test->test_date->format('F j, Y') }}</a></td>
-            <td>{{ $test->reports->count() }}</td>
-            <td>{{ $test->technician->first_name }}</a></td>
-            <td>
-              <a href="/customer/{{ $test->system->site->customer->id }}">{{ $test->system->site->customer->name }}</a>  -
-                <a href="/site/{{ $test->system->site->id }}">{{ $test->system->site->name }}</a>  -
-                  <a href="/system/{{ $test->system->id }}">{{ $test->system->name }}</a>
-            </td>
-            <td>{{ $test->system->systemType->type }}</td>
-            <td>{{ $test->system->count_components() }}</td>
-            <td>{{ $test->testType->name }}</td>
-            <td>{{ $test->test_result->name }}</td>
-
-          </tr>
-          @endforeach
-        </tbody>
-      </table>
-
+  {{-- GET filters read by App\TestFilters. Empty fields are left out on submit, because a filter
+       given an empty value would be called without its argument. --}}
+  <form id="test-filters" action="/tests" method="GET" class="grid grid-cols-1 gap-3 rounded-box border border-base-300 bg-base-100 p-4 shadow-xs sm:grid-cols-2 lg:grid-cols-[repeat(5,minmax(0,1fr))_auto] lg:items-end">
+    <label class="flex flex-col gap-1">
+      <span class="text-sm font-medium">Technician</span>
+      <select name="technician" class="select select-sm w-full">
+        <option value="">Anyone</option>
+        @foreach ($technicians as $technician)
+          <option value="{{ $technician->id }}" {{ $selected('technician', $technician->id) }}>{{ $technician->first_name }} {{ $technician->last_name }}</option>
+        @endforeach
+      </select>
+    </label>
+    <label class="flex flex-col gap-1">
+      <span class="text-sm font-medium">Test type</span>
+      <select name="test_type" class="select select-sm w-full">
+        <option value="">Any type</option>
+        @foreach ($testTypes as $testType)
+          <option value="{{ $testType->id }}" {{ $selected('test_type', $testType->id) }}>{{ $testType->name }}</option>
+        @endforeach
+      </select>
+    </label>
+    <label class="flex flex-col gap-1">
+      <span class="text-sm font-medium">Result</span>
+      <select name="test_result" class="select select-sm w-full">
+        <option value="">Any result</option>
+        @foreach ($testResults as $result)
+          <option value="{{ $result->id }}" {{ $selected('test_result', $result->id) }}>{{ $result->name }}</option>
+        @endforeach
+      </select>
+    </label>
+    <label class="flex flex-col gap-1">
+      <span class="text-sm font-medium">From</span>
+      <input type="date" name="date_range[]" value="{{ isset($dates[0]) ? $dates[0] : '' }}" class="input input-sm w-full">
+    </label>
+    <label class="flex flex-col gap-1">
+      <span class="text-sm font-medium">To</span>
+      <input type="date" name="date_range[]" value="{{ isset($dates[1]) ? $dates[1] : '' }}" class="input input-sm w-full">
+    </label>
+    <div class="flex gap-2">
+      <button type="submit" class="btn btn-sm btn-primary">Filter</button>
+      <a href="/tests" class="btn btn-sm btn-ghost">Clear</a>
     </div>
+  </form>
 
-  </div> <!-- end of col-9 -->
-</div> <!-- end of row -->
+  @component('ui.card', ['flush' => true])
+    @if ($tests->count())
+      <div class="table-wrap">
+        <table class="table table-sm">
+          <thead><tr><th>Date</th><th>System</th><th>Test</th><th>Result</th><th>Tech</th><th class="text-right">Reports</th></tr></thead>
+          <tbody>
+            @foreach ($tests as $test)
+              <tr class="hover:bg-base-200/60">
+                <td class="whitespace-nowrap"><a href="/tests/{{ $test->id }}" class="ssi-link font-medium">{{ $test->test_date->format('M j, Y') }}</a></td>
+                <td class="min-w-64">
+                  <a href="{{ $test->system->path() }}" class="ssi-link font-medium">{{ $test->system->name }}</a>
+                  <div class="trail text-xs text-base-content/60">
+                    <a href="{{ $test->system->site->customer->path() }}" class="ssi-link">{{ $test->system->site->customer->name }}</a>
+                    <a href="{{ $test->system->site->path() }}" class="ssi-link">{{ $test->system->site->name }}</a>
+                  </div>
+                </td>
+                <td class="whitespace-nowrap">{{ $test->testType->name }}</td>
+                <td>@include('partials.tw.test-result-badge')</td>
+                <td class="whitespace-nowrap">{{ $test->technician->first_name }}</td>
+                <td class="num text-right">{{ $test->reports->count() }}</td>
+              </tr>
+            @endforeach
+          </tbody>
+        </table>
+      </div>
+    @else
+      <p class="p-4 text-sm text-base-content/60">No tests match these filters.</p>
+    @endif
+  @endcomponent
+</main>
+@endsection
 
-
-</div>
-
-@stop
+@push('scripts')
+<script>
+document.getElementById('test-filters').addEventListener('submit', function () {
+  var form = this;
+  form.querySelectorAll('select').forEach(function (s) { if (!s.value) s.disabled = true; });
+  var d = form.querySelectorAll('input[name="date_range[]"]');
+  if (!d[0].value || !d[1].value) { d[0].disabled = true; d[1].disabled = true; }
+});
+</script>
+@endpush

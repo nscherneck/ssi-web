@@ -1,1 +1,0 @@
-<i class="fa fa-building" aria-hidden="true"></i>
