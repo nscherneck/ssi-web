@@ -24,6 +24,8 @@ class TestsController extends Controller
         $technicians = DB::table('users')->get();
         $testResults = DB::table('test_results')->get();
         $testTypes = DB::table('test_types')->get();
+        $customers = Customer::orderBy('name')->get(['id', 'name']);
+        $systemTypes = SystemType::orderBy('type')->get(['id', 'type']);
         // Column sorting from ?sort=&dir= (whitelisted, so safe in orderByRaw). Related
         // names sort through a subquery so the filter wheres stay on the tests table.
         $sorts = [
@@ -56,7 +58,9 @@ class TestsController extends Controller
                 'dir',
                 'technicians',
                 'testResults',
-                'testTypes'
+                'testTypes',
+                'customers',
+                'systemTypes'
             )
         );
     }

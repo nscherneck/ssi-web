@@ -35,7 +35,25 @@
 
   {{-- GET filters read by App\TestFilters. Empty fields are left out on submit, because a filter
        given an empty value would be called without its argument. --}}
-  <form id="test-filters" action="/tests" method="GET" class="grid grid-cols-1 gap-3 rounded-box border border-base-300 bg-base-100 p-4 shadow-xs sm:grid-cols-2 lg:grid-cols-[repeat(5,minmax(0,1fr))_auto] lg:items-end">
+  <form id="test-filters" action="/tests" method="GET" class="grid grid-cols-1 gap-3 rounded-box border border-base-300 bg-base-100 p-4 shadow-xs sm:grid-cols-2 lg:grid-cols-4 lg:items-end">
+    <label class="flex flex-col gap-1">
+      <span class="text-sm font-medium">Customer</span>
+      <select name="customer" class="select select-sm w-full">
+        <option value="">Any customer</option>
+        @foreach ($customers as $customer)
+          <option value="{{ $customer->id }}" {{ $selected('customer', $customer->id) }}>{{ $customer->name }}</option>
+        @endforeach
+      </select>
+    </label>
+    <label class="flex flex-col gap-1">
+      <span class="text-sm font-medium">System type</span>
+      <select name="system_type" class="select select-sm w-full">
+        <option value="">Any system type</option>
+        @foreach ($systemTypes as $systemType)
+          <option value="{{ $systemType->id }}" {{ $selected('system_type', $systemType->id) }}>{{ $systemType->type }}</option>
+        @endforeach
+      </select>
+    </label>
     <label class="flex flex-col gap-1">
       <span class="text-sm font-medium">Technician</span>
       <select name="technician" class="select select-sm w-full">

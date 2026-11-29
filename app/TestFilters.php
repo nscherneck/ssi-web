@@ -23,6 +23,21 @@ class TestFilters extends QueryFilter
         return $this->builder->where('test_result_id', $test_result_id);
     }
 
+    // Through the test's system, so it also works for tests whose own customer_id is empty.
+    public function customer($customer_id)
+    {
+        return $this->builder->whereHas('system.site', function ($site) use ($customer_id) {
+            $site->where('customer_id', $customer_id);
+        });
+    }
+
+    public function system_type($system_type_id)
+    {
+        return $this->builder->whereHas('system', function ($system) use ($system_type_id) {
+            $system->where('system_type_id', $system_type_id);
+        });
+    }
+
     public function added_by($added_by)
     {
         return $this->builder->where('added_by', $added_by);
