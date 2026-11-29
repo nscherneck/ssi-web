@@ -2,6 +2,8 @@
     <div id="map_canvas" class="mapping h-full w-full"></div>
 </div>
 
+<script src="/js/vendor/markerclusterer-2.5.3.min.js"></script>
+<script src="/js/map-markers.js?v=1"></script>
 <script>
 
   jQuery(function($) {
@@ -39,16 +41,14 @@
 
       // Display multiple markers on a map
       var infoWindow = new google.maps.InfoWindow(), marker, i;
+      var mapMarkers = [];
 
       // Loop through our array of markers & place each one on the map
       for( i = 0; i < markers.length; i++ ) {
           var position = new google.maps.LatLng(markers[i][1], markers[i][2]);
           bounds.extend(position);
-          marker = new google.maps.Marker({
-              position: position,
-              map: map,
-              title: markers[i][0]
-          });
+          marker = ssiMaps.marker(position, markers[i][0]);
+          mapMarkers.push(marker);
 
           // Allow each marker to have an info window
           google.maps.event.addListener(marker, 'click', (function(marker, i) {
@@ -61,6 +61,9 @@
           // Automatically center the map fitting all markers on the screen
           map.fitBounds(bounds);
       }
+
+      // Small dots; overlapping sites are grouped into a numbered circle
+      ssiMaps.cluster(map, mapMarkers);
 
       // Override our map zoom level once our fitBounds function runs (Make sure it only runs once)
       var boundsListener = google.maps.event.addListener((map), 'bounds_changed', function(event) {
