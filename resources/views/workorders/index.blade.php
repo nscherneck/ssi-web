@@ -1,103 +1,46 @@
-@extends('layout')
+@extends('layouts.tailwind')
 
 @section('title', 'SSI-Extranet | Work Orders')
 
 @section('content')
+<main class="page">
+  @include('partials.tw.flash')
 
-@include('partials.nav')
+  @component('ui.page-header', ['title' => 'Work Orders', 'subtitle' => $workOrders->count() . ' open and closed', 'icon' => 'clipboard'])
+    <a href="/workorders/create" class="btn btn-sm btn-primary">@include('partials.icon', ['name' => 'plus']) New Work Order</a>
+  @endcomponent
 
-<div class="container-fluid">
-
-  @include('partials.flash')
-
-  <div class="row">
-    <div class="col-lg-10 col-lg-offset-1">
-
-
-
-  	<div class="titleBar" style="margin-top: 015px">
-  	    <p>Work Orders ({{ $workOrders->count() }})</p>
-  	</div>
-
-  	<div class="table-responsive">
-
-  	  <table class="table table-condensed">
-  	  <thead>
-  	    <tr>
-          <th><span class="sort-icon">&#9660; </span><small>WO #</small></th>
-  	      <th><small>Customer</small></th>
-  	      <th><small>Site</small></th>
-  	      <th><small>Work Order Title</small></th>
-          <th><small>Assigned To</small></th>
-  	      <th><small>Type</small></th>
-          <th><small>Status</small></th>
-  	      <th><small>Billing</small></th>
-  	      <th><small>Created</small></th>
-  	      <th><small>Created By</small></th>
-  	    </tr>
-  	  </thead>
-
-  	  <tbody>
-  	    @foreach($workOrders as $workOrder)
-  	      <tr>
-
-            <td><small>
-            <a href="{{ $workOrder->path() }}">
-            {{ $workOrder->work_order_number }}
-            </a>
-            </small></td>
-
-  	        <td><small>
-  	        <a href="{{ $workOrder->site->customer->path() }}">
-  	        {{ $workOrder->site->customer->name }}
-  	        </a>
-  	        </small></td>
-
-  	        <td><small>
-  	        <a href="{{ $workOrder->site->path() }}">
-  	        {{ $workOrder->site->name }}
-  	        </a>
-  	        </small></td>
-
-  	        <td><small>
-  	        {{ $workOrder->title }}
-  	        </small></td>
-
-            <td><small>
-            {{ $workOrder->assignedTechnician->first_name }}
-            </small></td>
-
-  	        <td><small>
-  	        {{ $workOrder->type->name }}
-  	        </small></td>
-
-            <td><small>
-            {{ $workOrder->status->status }}
-            </small></td>
-
-  	        <td><small>
-  	        {{ $workOrder->billingStatus->status }}
-  	        </small></td>
-
-  	        <td><small>
-  	        {{ $workOrder->created_at->diffForHumans() }}
-  	        </small></td>
-
-  	        <td class="text-center"><small>
-  	        {{ $workOrder->createdBy->first_name }}
-  	        </small></td>
-
-  	      </tr>
-  	    @endforeach
-  	  </tbody>
-
-  	  </table>
-  	</div> <!-- END OF RESPONSIVE TABLE -->
-
-    </div>
-  </div>
-
-</div> <!--          END OF CONTAINER         -->
-
-
-@stop
+  @component('ui.card', ['flush' => true])
+    @if ($workOrders->count())
+      <div class="table-wrap">
+        <table class="table table-sm">
+          <thead>
+            <tr><th>WO #</th><th>Title</th><th>Assigned</th><th>Type</th><th>Status</th><th>Billing</th><th>Created</th></tr>
+          </thead>
+          <tbody>
+            @foreach ($workOrders as $workOrder)
+              <tr class="hover:bg-base-200/60">
+                <td class="whitespace-nowrap font-medium"><a href="{{ $workOrder->path() }}" class="ssi-link">{{ $workOrder->work_order_number }}</a></td>
+                <td class="min-w-64">
+                  <div class="font-medium">{{ $workOrder->title }}</div>
+                  <div class="trail text-xs text-base-content/60">
+                    <a href="{{ $workOrder->site->customer->path() }}" class="ssi-link">{{ $workOrder->site->customer->name }}</a>
+                    <a href="{{ $workOrder->site->path() }}" class="ssi-link">{{ $workOrder->site->name }}</a>
+                  </div>
+                </td>
+                <td class="whitespace-nowrap">{{ $workOrder->assignedTechnician->first_name }}</td>
+                <td class="whitespace-nowrap">{{ $workOrder->type->name }}</td>
+                <td><span class="badge badge-ghost badge-sm whitespace-nowrap">{{ $workOrder->status->status }}</span></td>
+                <td class="whitespace-nowrap">{{ $workOrder->billingStatus->status }}</td>
+                <td class="whitespace-nowrap text-xs text-base-content/60">{{ $workOrder->created_at->diffForHumans() }} by {{ $workOrder->createdBy->first_name }}</td>
+              </tr>
+            @endforeach
+          </tbody>
+        </table>
+      </div>
+    @else
+      <p class="p-4 text-sm text-base-content/60">No work orders yet.</p>
+    @endif
+  @endcomponent
+</main>
+@endsection

@@ -20,6 +20,13 @@
 @source "../../views/tests";
 @source "../../views/manufacturers";
 @source "../../views/components";
+@source "../../views/service";
+@source "../../views/workorders";
+@source "../../views/engineering.blade.php";
+@source "../../views/fleet.blade.php";
+@source "../../views/team.blade.php";
+@source "../../views/docs.blade.php";
+@source "../../views/partials/systems_due_map.blade.php";
 @source "../../../public/js/systems-filter.js";
 @source "../../views/partials/customers_map.blade.php";
 @source "../../views/partials/sites_map.blade.php";

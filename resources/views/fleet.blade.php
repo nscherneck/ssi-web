@@ -1,13 +1,7 @@
-@extends('layout')
+@extends('layouts.tailwind')
 
 @section('title', 'SSI-Extranet | Fleet')
 
 @section('content')
-
-@include('partials.nav')
-
-<div class="container-fluid">
-  <h3>Fleet Page</h3>
-</div>
-
-@stop
+  @include('ui.coming-soon', ['title' => 'Fleet', 'icon' => 'car'])
+@endsection

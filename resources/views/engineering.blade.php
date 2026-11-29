@@ -1,13 +1,7 @@
-@extends('layout')
+@extends('layouts.tailwind')
 
 @section('title', 'SSI-Extranet | Engineering')
 
 @section('content')
-
-@include('partials.nav')
-
-<div class="container-fluid">
-  <h3>Engineering Page</h3>
-</div>
-
-@stop
+  @include('ui.coming-soon', ['title' => 'Engineering', 'icon' => 'system'])
+@endsection
