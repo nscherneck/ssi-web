@@ -19,9 +19,9 @@
           <a href="{{ $customer->path() }}" class="panel panel-info"
              style="display: block; text-decoration: none; margin-bottom: 10px;">
             <div class="panel-body" style="padding: 12px 15px;">
-              <span class="glyphicon glyphicon-briefcase text-info" aria-hidden="true"></span>
+              @include('partials.icon', ['name' => 'customer', 'iconClass' => 'text-info'])
               <strong style="font-size: 16px; margin-left: 6px;">{{ $label }}</strong>
-              <span class="glyphicon glyphicon-chevron-right text-muted pull-right" aria-hidden="true"></span>
+              @include('partials.icon', ['name' => 'chevron-right', 'iconClass' => 'text-muted pull-right'])
               <div class="text-muted small" style="margin-top: 4px;">
                 {{ $customer->sites_count }} {{ str_plural('site', $customer->sites_count) }}
                 &middot;
@@ -53,16 +53,16 @@
                 {{ method_field('DELETE') }}
                 <button type="submit" class="btn btn-link btn-xs text-muted" title="Unpin {{ $pin->pinnable->name }}"
                         aria-label="Unpin {{ $pin->pinnable->name }}">
-                  <span class="glyphicon glyphicon-remove" aria-hidden="true"></span>
+                  @include('partials.icon', ['name' => 'remove'])
                 </button>
               </form>
               <a href="{{ $pin->pinnable->path() }}" style="display: block; text-decoration: none;">
                 @if($pin->type === 'customer')
-                  <span class="glyphicon glyphicon-briefcase text-info" aria-hidden="true"></span>
+                  @include('partials.icon', ['name' => 'customer', 'iconClass' => 'text-info'])
                 @elseif($pin->type === 'site')
-                  <span class="glyphicon glyphicon-map-marker text-info" aria-hidden="true"></span>
+                  @include('partials.icon', ['name' => 'site', 'iconClass' => 'text-info'])
                 @else
-                  <span class="glyphicon glyphicon-cog text-info" aria-hidden="true"></span>
+                  @include('partials.icon', ['name' => 'system', 'iconClass' => 'text-info'])
                 @endif
                 <strong style="font-size: 16px; margin-left: 6px;">{{ $pin->pinnable->name }}</strong>
                 <div class="text-muted small" style="margin-top: 4px;">

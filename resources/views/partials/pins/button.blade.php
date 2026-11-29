@@ -12,7 +12,7 @@
       {{ csrf_field() }}
       {{ method_field('DELETE') }}
       <button type="submit" class="btn btn-info btn-xs" title="Remove from the Pinned section of your activity page">
-        <span class="glyphicon glyphicon-pushpin" aria-hidden="true"></span> Pinned &middot; Unpin
+        @include('partials.icon', ['name' => 'pin']) Pinned &middot; Unpin
       </button>
     </form>
   @else
@@ -21,7 +21,7 @@
       <input type="hidden" name="type" value="{{ $type }}">
       <input type="hidden" name="id" value="{{ $item->id }}">
       <button type="submit" class="btn btn-default btn-xs" title="Add to the Pinned section of your activity page (max {{ \App\Pin::MAX_PER_USER }})">
-        <span class="glyphicon glyphicon-pushpin" aria-hidden="true"></span> Pin to activity page
+        @include('partials.icon', ['name' => 'pin']) Pin to activity page
       </button>
     </form>
   @endif
