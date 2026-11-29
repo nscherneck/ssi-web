@@ -40,7 +40,7 @@ class PagesController extends Controller
     {
         $activityItems = Activity::with(['causer', 'subject'])
             ->orderBy('created_at', 'desc')
-            ->take(100)
+            ->take(12)
             ->get();
 
         $quickLinkCustomers = $this->quickLinkCustomers();
@@ -128,7 +128,7 @@ class PagesController extends Controller
 
         $tests = Test::orderBy('test_date', 'desc')
             ->with('system.site.customer')
-            ->take(100)
+            ->take(12)
             ->get();
 
         // systems due for test

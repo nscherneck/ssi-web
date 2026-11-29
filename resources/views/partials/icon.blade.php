@@ -4,6 +4,7 @@
   Icons are from Bootstrap Icons (https://icons.getbootstrap.com), MIT License,
   Copyright (c) 2019-2024 The Bootstrap Authors. Inlined so they don't depend on
   an icon font being deployed (the Glyphicons font files are not in public/fonts).
+  The outline icons in $strokePaths (24x24, drawn for this app) are for navigation.
 --}}
 @php
   $paths = [
@@ -18,8 +19,28 @@
     'arrow-up' => '<path fill-rule="evenodd" d="M8 15a.5.5 0 0 0 .5-.5V2.707l3.146 3.147a.5.5 0 0 0 .708-.708l-4-4a.5.5 0 0 0-.708 0l-4 4a.5.5 0 1 0 .708.708L7.5 2.707V14.5a.5.5 0 0 0 .5.5"/>',
     'arrow-down' => '<path fill-rule="evenodd" d="M8 1a.5.5 0 0 1 .5.5v11.793l3.146-3.147a.5.5 0 0 1 .708.708l-4 4a.5.5 0 0 1-.708 0l-4-4a.5.5 0 0 1 .708-.708L7.5 13.293V1.5A.5.5 0 0 1 8 1"/>',
   ];
+  $strokePaths = [
+    'home' => '<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/>',
+    'menu' => '<path d="M4 7h16M4 12h16M4 17h16"/>',
+    'caret' => '<path d="m6 9 6 6 6-6"/>',
+    'user' => '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>',
+    'shield' => '<path d="M12 3 4 6v6c0 4.5 3.4 8.3 8 9 4.6-.7 8-4.5 8-9V6z"/>',
+    'logout' => '<path d="M15 4h4v16h-4"/><path d="M10 8 6 12l4 4"/><path d="M6 12h10"/>',
+    'refresh' => '<path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/>',
+    'directions' => '<path d="M12 2 22 12 12 22 2 12z"/><path d="M9 14v-3h5"/><path d="m12 8.5 2.5 2.5L12 13.5"/>',
+    'sun' => '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+    'moon' => '<path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/>',
+    'monitor' => '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>',
+  ];
   $iconSize = isset($iconSize) ? $iconSize : 16;
 @endphp
+@if (isset($strokePaths[$name]))
+<svg xmlns="http://www.w3.org/2000/svg" width="{{ $iconSize }}" height="{{ $iconSize }}" viewBox="0 0 24 24"
+     fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+     class="ssi-icon {{ isset($iconClass) ? $iconClass : '' }}" aria-hidden="true" focusable="false"
+     style="display: inline-block; vertical-align: -0.125em; flex: none;">{!! $strokePaths[$name] !!}</svg>
+@else
 <svg xmlns="http://www.w3.org/2000/svg" width="{{ $iconSize }}" height="{{ $iconSize }}" viewBox="0 0 16 16"
      fill="currentColor" class="ssi-icon {{ isset($iconClass) ? $iconClass : '' }}" aria-hidden="true" focusable="false"
      style="display: inline-block; vertical-align: -0.125em;">{!! isset($paths[$name]) ? $paths[$name] : $paths['pin'] !!}</svg>
+@endif

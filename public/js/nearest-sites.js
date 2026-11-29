@@ -3,7 +3,8 @@
  *
  * Gets the browser's location (needs HTTPS), asks the server for the five closest sites
  * (straight-line distance) and lists them with a Directions link that uses
- * public/js/map-chooser.js. If the user has already allowed location for this site it
+ * public/js/map-chooser.js. Rows use Tailwind/daisyUI classes (this file is in
+ * resources/assets/tailwind/app.css @source). If the user has already allowed location for this site it
  * loads straight away; otherwise it waits for the "Find sites near me" button.
  */
 (function () {
@@ -20,19 +21,20 @@
     var list = root.querySelector('.js-nearest-list');
     var footnote = root.querySelector('.js-nearest-footnote');
     var iconTemplate = root.querySelector('.js-nearest-icon');
+    var dirIconTemplate = root.querySelector('.js-nearest-dir-icon');
     var busy = false;
 
-    function siteIcon() {
-        if (!iconTemplate || !iconTemplate.content) { return null; }
-        var svg = iconTemplate.content.querySelector('svg');
+    function cloneIcon(template) {
+        if (!template || !template.content) { return null; }
+        var svg = template.content.querySelector('svg');
         return svg ? svg.cloneNode(true) : null;
     }
 
-    function show(node, on) { node.style.display = on ? '' : 'none'; }
+    function show(node, on) { node.hidden = !on; }
 
     function setStatus(text, isError) {
         status.textContent = text || '';
-        status.className = 'js-nearest-status small ' + (isError ? 'text-danger' : 'text-muted');
+        status.className = 'js-nearest-status text-sm ' + (isError ? 'text-error' : 'text-base-content/60');
         show(status, !!text);
     }
 
@@ -57,46 +59,48 @@
             show(list, false);
         } else {
             setStatus('');
-            sites.forEach(function (site) {
-                var item = el('div', 'list-group-item');
-                item.style.padding = '10px 15px';
+            sites.forEach(function (site, i) {
+                var row = el('div', 'flex items-center gap-3 px-4 py-3' + (i ? ' border-t border-base-300' : ''));
 
-                var right = el('div', 'pull-right text-right');
-                right.style.marginLeft = '10px';
-                right.appendChild(el('strong', null, formatDistance(site.distance)));
-                right.appendChild(document.createElement('br'));
-                var dir = el('a', 'js-map-chooser small', 'Directions');
+                var badge = el('span', 'grid h-9 w-9 flex-none place-items-center rounded-full bg-info/10 text-info');
+                var icon = cloneIcon(iconTemplate);
+                if (icon) { badge.appendChild(icon); }
+                row.appendChild(badge);
+
+                var text = el('div', 'min-w-0 flex-1');
+                var name = el('a', 'block truncate font-semibold', site.name);
+                name.href = site.path;
+                text.appendChild(name);
+                var sub = el('div', 'truncate text-xs text-base-content/60');
+                if (site.customer) {
+                    var c = el('a', 'hover:underline', site.customer);
+                    c.href = site.customer_path;
+                    sub.appendChild(c);
+                }
+                var place = [site.city, site.state].filter(Boolean).join(', ');
+                if (place) { sub.appendChild(document.createTextNode((site.customer ? ' · ' : '') + place)); }
+                text.appendChild(sub);
+                row.appendChild(text);
+
+                var dist = formatDistance(site.distance);
+                row.appendChild(el('div', 'num hidden flex-none text-sm font-medium sm:block', dist));
+
+                // Directions: opens the Apple / Google / Waze chooser (public/js/map-chooser.js).
+                var dir = el('a', 'btn btn-sm flex-none js-map-chooser' + (i === 0 ? ' btn-primary' : ''));
                 dir.href = 'https://www.google.com/maps/dir/?api=1&destination=' +
                     encodeURIComponent(site.lat) + ',' + encodeURIComponent(site.lon);
                 dir.target = '_blank';
                 dir.rel = 'noopener';
                 dir.setAttribute('data-lat', site.lat);
                 dir.setAttribute('data-lon', site.lon);
-                right.appendChild(dir);
-                item.appendChild(right);
+                dir.setAttribute('aria-label', 'Directions to ' + site.name);
+                var dirIcon = cloneIcon(dirIconTemplate);
+                if (dirIcon) { dir.appendChild(dirIcon); }
+                dir.appendChild(el('span', 'num sm:hidden', dist));
+                dir.appendChild(el('span', 'hidden sm:inline', 'Directions'));
+                row.appendChild(dir);
 
-                var crumb = el('div');
-                var icon = siteIcon();
-                if (icon) {
-                    icon.style.marginRight = '6px';
-                    crumb.appendChild(icon);
-                }
-                if (site.customer) {
-                    var c = el('a', null, site.customer);
-                    c.href = site.customer_path;
-                    crumb.appendChild(c);
-                    crumb.appendChild(el('span', 'text-muted', ' › '));
-                }
-                var s = el('a', null, site.name);
-                s.href = site.path;
-                s.style.fontWeight = '600';
-                crumb.appendChild(s);
-                item.appendChild(crumb);
-
-                var place = [site.city, site.state].filter(Boolean).join(', ');
-                if (place) { item.appendChild(el('div', 'text-muted small', place)); }
-
-                list.appendChild(item);
+                list.appendChild(row);
             });
             show(list, true);
         }
