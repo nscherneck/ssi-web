@@ -79,6 +79,8 @@ Route::delete('customers/{customer}', 'CustomerController@destroy')
     ->middleware('auth', 'permission:Delete Customer');
 
 // SITE ROUTES
+Route::get('sites/nearest', 'SiteController@nearest')->middleware('auth', 'permission:View Site')
+    ->name('sites.nearest');
 Route::get('sites/{site}', 'SiteController@show')->middleware('auth', 'permission:View Site');
 Route::get('sites', 'SiteController@index')->middleware('auth', 'permission:View Site')
     ->name('sites.index');

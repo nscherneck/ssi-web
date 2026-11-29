@@ -37,6 +37,51 @@ class SiteController extends Controller
         ));
     }
 
+    /**
+     * The sites closest to a point (the user's current location), as JSON for the
+     * "Nearest Sites" panel on the activity page. Distance is straight-line (haversine),
+     * in miles, computed in MySQL from the sites' lat/lon columns.
+     */
+    public function nearest(Request $request)
+    {
+        $this->validate($request, [
+            'lat' => 'required|numeric|between:-90,90',
+            'lon' => 'required|numeric|between:-180,180',
+        ]);
+
+        $lat = (float) $request->input('lat');
+        $lon = (float) $request->input('lon');
+
+        // Earth radius 3958.8 miles. LEAST() keeps rounding from pushing ACOS past 1.
+        $distance = '3958.8 * ACOS(LEAST(1, '
+            . 'COS(RADIANS(?)) * COS(RADIANS(sites.lat)) * COS(RADIANS(sites.lon) - RADIANS(?))'
+            . ' + SIN(RADIANS(?)) * SIN(RADIANS(sites.lat))))';
+
+        $sites = Site::hasCoordinates()
+            ->select('sites.*')
+            ->selectRaw($distance . ' AS distance_miles', [$lat, $lon, $lat])
+            ->orderBy('distance_miles')
+            ->take(5)
+            ->get();
+
+        return response()->json([
+            'sites' => $sites->map(function ($site) {
+                return [
+                    'name'          => $site->name,
+                    'path'          => $site->path(),
+                    'city'          => $site->city,
+                    'state'         => $site->state ? $site->state->abbreviated : null,
+                    'customer'      => $site->customer ? $site->customer->name : null,
+                    'customer_path' => $site->customer ? $site->customer->path() : null,
+                    'lat'           => trim($site->lat),
+                    'lon'           => trim($site->lon),
+                    'distance'      => round((float) $site->distance_miles, 1),
+                ];
+            })->values(),
+            'missing_coordinates' => Site::count() - Site::hasCoordinates()->count(),
+        ]);
+    }
+
     public function store(Request $request, Customer $customer)
     {
         $this->validate($request, [
