@@ -70,8 +70,12 @@
             @endforeach
           @endforeach
         </div>
-        @include('partials.tw.modals.add_customer')
-        @include('partials.tw.modals.add_manufacturer')
+        {{-- Blade still runs this default block when a child page replaces it, and only the
+             dashboard's controller passes $states, so guard the dialogs that need it. --}}
+        @if (isset($states))
+          @include('partials.tw.modals.add_customer')
+          @include('partials.tw.modals.add_manufacturer')
+        @endif
       @show
     </div>
   </div>
