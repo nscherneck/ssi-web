@@ -24,9 +24,13 @@ class TestsController extends Controller
         $technicians = DB::table('users')->get();
         $testResults = DB::table('test_results')->get();
         $testTypes = DB::table('test_types')->get();
+        // Paginated with relations eager-loaded: loading every test and then each one's
+        // system/site/customer one query at a time made this page hang.
         $tests = Test::filter($filters)
+            ->with(['system.site.customer', 'testType', 'testResult', 'technician', 'reports'])
             ->orderBy('test_date', 'desc')
-            ->get();
+            ->paginate(50)
+            ->appends(request()->except('page'));
 
         return view(
             'tests.index',

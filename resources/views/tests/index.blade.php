@@ -10,7 +10,7 @@
 <main class="page">
   @include('partials.tw.flash')
 
-  @component('ui.page-header', ['title' => 'Tests', 'subtitle' => $tests->count() . ' ' . str_plural('test', $tests->count()), 'icon' => 'check-circle'])
+  @component('ui.page-header', ['title' => 'Tests', 'subtitle' => number_format($tests->total()) . ' ' . str_plural('test', $tests->total()), 'icon' => 'check-circle'])
   @endcomponent
 
   {{-- GET filters read by App\TestFilters. Empty fields are left out on submit, because a filter
@@ -86,6 +86,19 @@
       <p class="p-4 text-sm text-base-content/60">No tests match these filters.</p>
     @endif
   @endcomponent
+
+  @if ($tests->lastPage() > 1)
+    <nav class="flex items-center justify-between gap-3 text-sm" aria-label="Pages">
+      <span class="text-base-content/60">
+        {{ $tests->firstItem() }}–{{ $tests->lastItem() }} of {{ number_format($tests->total()) }}
+      </span>
+      <div class="join">
+        <a href="{{ $tests->previousPageUrl() ?: '#' }}" class="btn btn-sm join-item {{ $tests->onFirstPage() ? 'btn-disabled' : '' }}">Newer</a>
+        <span class="btn btn-sm join-item pointer-events-none">Page {{ $tests->currentPage() }} of {{ $tests->lastPage() }}</span>
+        <a href="{{ $tests->nextPageUrl() ?: '#' }}" class="btn btn-sm join-item {{ $tests->hasMorePages() ? '' : 'btn-disabled' }}">Older</a>
+      </div>
+    </nav>
+  @endif
 </main>
 @endsection
 
