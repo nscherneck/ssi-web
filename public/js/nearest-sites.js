@@ -19,7 +19,14 @@
     var status = root.querySelector('.js-nearest-status');
     var list = root.querySelector('.js-nearest-list');
     var footnote = root.querySelector('.js-nearest-footnote');
+    var iconTemplate = root.querySelector('.js-nearest-icon');
     var busy = false;
+
+    function siteIcon() {
+        if (!iconTemplate || !iconTemplate.content) { return null; }
+        var svg = iconTemplate.content.querySelector('svg');
+        return svg ? svg.cloneNode(true) : null;
+    }
 
     function show(node, on) { node.style.display = on ? '' : 'none'; }
 
@@ -69,6 +76,11 @@
                 item.appendChild(right);
 
                 var crumb = el('div');
+                var icon = siteIcon();
+                if (icon) {
+                    icon.style.marginRight = '6px';
+                    crumb.appendChild(icon);
+                }
                 if (site.customer) {
                     var c = el('a', null, site.customer);
                     c.href = site.customer_path;
