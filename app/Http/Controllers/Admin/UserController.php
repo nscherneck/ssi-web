@@ -73,6 +73,34 @@ class UserController extends Controller
     }
 
     /**
+     * Set a new password for a user. Not allowed when the target user is
+     * also an admin; admins change their own password from their profile.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @param  int  $id
+     * @return \Illuminate\Http\Response
+     */
+    public function updatePassword(Request $request, $id)
+    {
+        $user = User::findOrFail($id);
+
+        if ($user->isAdmin()) {
+            flash('Not allowed.', 'You cannot change the password of another admin.', 'danger');
+            return back();
+        }
+
+        $this->validate($request, [
+            'password' => 'required|min:6|confirmed',
+        ]);
+
+        $user->password = bcrypt($request['password']);
+        $user->save();
+
+        flash('Success!', 'Password updated for ' . $user->full_name . '.', 'success');
+        return back();
+    }
+
+    /**
      * Show the form for editing the specified resource.
      *
      * @param  int  $id

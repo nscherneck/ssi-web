@@ -44,6 +44,7 @@ Route::get('/tests/report/{test}', function (Test $test) {
 Route::middleware('permission:Admin Dashboard')->group(function () {
 Route::resource('admin/branchoffices', 'Admin\BranchOfficeController');
 Route::resource('admin/users', 'Admin\UserController');
+Route::patch('admin/users/{user}/password', 'Admin\UserController@updatePassword')->name('admin.users.password');
 Route::resource('admin/roles', 'Admin\RoleController');
 Route::post('admin/roleuser/{role}', 'Admin\RoleUserController@store');
 Route::post('admin/permissionrole/{role}', 'Admin\PermissionRoleController@store');
