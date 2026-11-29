@@ -1,197 +1,95 @@
-@extends('layout')
+@extends('layouts.tailwind')
 
 @section('title', 'SSI-Extranet | Customer Record')
 
-@section('head')
-@stop
-
 @section('content')
+<main class="page">
+  @include('partials.tw.flash')
 
-@include('partials.nav')
+  @component('components.tw.page-header', [
+    'title' => $customer->name,
+    'icon' => 'customer',
+    'crumbs' => ['Customers' => '/customers', $customer->name => null],
+  ])
+    @include('partials.tw.pin-button', ['item' => $customer, 'type' => 'customer'])
+    @include('partials.tw.edit-delete-buttons', [
+      'editPermission' => 'Edit Customer', 'editTarget' => 'updateCustomerModal',
+      'deletePermission' => 'Delete Customer', 'deleteTarget' => 'deleteCustomerModal',
+    ])
+  @endcomponent
 
-<div class="container-fluid">
-
-  @include('partials.flash')
-
-  <br>
-
-  <ol class="breadcrumb small">
-    <li><a href="/customers">Customers</a></li>
-    <li>{{ $customer->name }}</li>
-  </ol>
-
-<!--          LEFT SIDE CONTENT         -->
-
-<div class="row">
-
-  <div class="col-lg-3 no-gutter-right">
-
-    <div class="panel panel-primary text-center">
-      <div class="panel-heading page-heading">
-        @include('partials.icons.customer-icon')
-        <h4>{{ $customer->name }}</h4>
-      </div>
-    </div>
-
-    @include('partials.pins.button', ['item' => $customer, 'type' => 'customer'])
-
-    <div class="panel panel-primary">
-      <div class="panel-heading">
-        @include('partials.icons.info-icon') Customer Info
-      </div>
-      <div class="panel-body">
-        <small>
+  <div class="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
+    <div class="flex min-w-0 flex-col gap-6">
+      @component('components.tw.card', ['title' => 'Customer Info', 'icon' => 'tag'])
+        <address class="text-sm not-italic leading-relaxed">
           {{ $customer->address1 }}<br>
-          @if ($customer->address2)
-            {{ $customer->address2 }}<br>
-          @endif
-          @if ($customer->address3)
-            {{ $customer->address3 }}<br>
-          @endif
-          {{ $customer->city }}, {{ $customer->state->state }}  {{ $customer->zip }}<br>
-          <a href="{{ $customer->web }}" target="blank">{{ $customer->web }}</a>
-        </small>
-      </div>
+          @if ($customer->address2) {{ $customer->address2 }}<br> @endif
+          @if ($customer->address3) {{ $customer->address3 }}<br> @endif
+          {{ $customer->city }}, {{ $customer->state->state }} {{ $customer->zip }}
+        </address>
+        @if ($customer->phone || $customer->email || $customer->web)
+          <dl class="mt-3 grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 border-t border-base-300 pt-3 text-sm">
+            @if ($customer->phone) <dt class="text-base-content/60">Phone</dt><dd>{{ $customer->phone }}</dd> @endif
+            @if ($customer->email) <dt class="text-base-content/60">Email</dt><dd class="break-all">{{ $customer->email }}</dd> @endif
+            @if ($customer->web)
+              <dt class="text-base-content/60">Web</dt>
+              <dd class="break-all"><a href="{{ $customer->web }}" target="_blank" rel="noopener" class="ssi-link">{{ $customer->web }}</a></dd>
+            @endif
+          </dl>
+        @endif
+        <div class="mt-3 border-t border-base-300 pt-3">@include('partials.tw.meta', ['model' => $customer])</div>
+      @endcomponent
+
+      @include('partials.tw.notes', ['model' => $customer])
     </div>
 
-    @include('partials.meta_panel', ['color' => 'primary', 'model' => 'customer'])
+    <div class="flex min-w-0 flex-col gap-6">
+      @include('partials.customers_map')
 
-    @include('partials.notes_panel', ['color' => 'primary', 'model' => 'customer'])
-
-
-  <div class="text-center">
-    @can('Edit Customer')
-      <button type="button"
-        class="btn btn-default btn-xs"
-        data-toggle="modal"
-        data-target="#updateCustomerModal">
-        @include('partials.icons.edit-icon')
-      </button>
-    @endcan
-    @cannot('Edit Customer')
-      <button type="button"
-        class="btn btn-default btn-xs"
-        disabled>
-        @include('partials.icons.edit-icon')
-      </button>
-    @endcannot
-
-    @can('Delete Customer')
-      <button type="button"
-        class="btn btn-default btn-xs"
-        data-toggle="modal"
-        data-target="#deleteCustomerModal">
-        @include('partials.icons.delete-icon')
-      </button>
-    @endcan
-    @cannot('Delete Customer')
-      <button type="button"
-        class="btn btn-default btn-xs"
-        disabled>
-        @include('partials.icons.delete-icon')
-      </button>
-    @endcannot
-    <br><br>
-  </div>
-
-  </div> <!-- ./column -->
-
-<!--          RIGHT SIDE CONTENT         -->
-
-  <div class="col-lg-9">
-
-    @include('partials.customers_map')
-
-    <div class="panel panel-primary"> <!-- START SITES PANEL -->
-      <div class="panel-heading">
-        @include('partials.icons.site-icon') Sites ({{ $customer->sites_count }})
-      </div>
-        <table class="table table-condensed">
-          <thead>
-            <tr>
-              <th><small>Site Name</small></th>
-              <th><small>Address</small></th>
-              <th><small>City</small></th>
-              <th><small>State</small></th>
-              <th><small>Map</small></th>
-            </tr>
-          </thead>
-          <tbody>
-            @foreach($customer->sites as $site)
-              <tr>
-
-              <td><small>
-              <a href="{{ $site->path() }}/">
-              {{ $site->name }}
-              </a>
-              </small></td>
-
-              <td><small>
-              {{ $site->address1 }}
-              </small></td>
-
-              <td><small>
-              {{ $site->city }}
-              </small></td>
-
-              <td><small>
-              {{ $site->state->abbreviated }}
-              </small></td>
-
-              <td>
-                <small>
-                  @component('sites.partials.google-map-link')
-                    @slot('latitude')
-                      {{ $site->lat }}
-                    @endslot
-                    @slot('longitude')
-                      {{ $site->lon }}
-                    @endslot
-                  @endcomponent
-                </small>
-              </td>
-
-            </tr>
-            @endforeach
-          </tbody>
-        </table>
-
-        <div class="panel-footer">
+      @component('components.tw.card', ['title' => 'Sites', 'icon' => 'site', 'count' => $customer->sites_count, 'flush' => true])
+        @slot('actions')
           @can('Create Site')
-            <button type="button"
-              class="btn btn-default btn-xs"
-              data-toggle="modal"
-              data-target="#addSiteModal">
-              @include('partials.icons.add-icon')
+            <button type="button" class="btn btn-sm" data-toggle="modal" data-target="#addSiteModal">
+              @include('partials.icon', ['name' => 'plus']) Add Site
             </button>
           @endcan
-          @cannot('Create Site')
-            <button type="button"
-              class="btn btn-default btn-xs"
-              disabled>
-              @include('partials.icons.add-icon')
-            </button>
-          @endcannot
-          <br>
-
+        @endslot
+        <div class="table-wrap">
+          <table class="table table-sm">
+            <thead>
+              <tr><th>Site</th><th class="hidden md:table-cell">Address</th><th>City</th><th class="hidden sm:table-cell">State</th><th></th></tr>
+            </thead>
+            <tbody>
+              @forelse ($customer->sites as $site)
+                <tr class="hover:bg-base-200/60">
+                  <td><a href="{{ $site->path() }}" class="ssi-link font-medium">{{ $site->name }}</a></td>
+                  <td class="hidden md:table-cell">{{ $site->address1 }}</td>
+                  <td>{{ $site->city }}</td>
+                  <td class="hidden sm:table-cell">{{ $site->state->abbreviated }}</td>
+                  <td class="text-right">
+                    @include('sites.partials.google-map-link', ['latitude' => $site->lat, 'longitude' => $site->lon, 'linkClass' => 'btn btn-xs'])
+                  </td>
+                </tr>
+              @empty
+                <tr><td colspan="5" class="text-base-content/60">No sites yet.</td></tr>
+              @endforelse
+            </tbody>
+          </table>
         </div>
+      @endcomponent
+    </div>
+  </div>
+</main>
 
-    </div> <!-- END SITES PANEL -->
-
-  </div> <!-- END COL-9 -->
-
-  </div> <!-- END ROW -->
-
-  </div> <!-- END CONTAINER -->
-
-  @can('Edit Customer', $customer)
-    @include('partials.modals.edit_customer')
-  @endcan
-  @can('Delete Customer', $customer)
-    @include('partials.modals.delete_customer')
-  @endcan
-  @can('Create Site')
-    @include('partials.modals.add_site')
-  @endcan
-
+@can('Edit Customer', $customer)
+  @include('partials.tw.modals.edit_customer')
+@endcan
+@can('Delete Customer', $customer)
+  @component('components.tw.confirm-delete', ['id' => 'deleteCustomerModal', 'action' => '/customers/' . $customer->id])
+    You can't delete a customer that still has sites.
+  @endcomponent
+@endcan
+@can('Create Site')
+  @include('partials.tw.modals.add_site')
+@endcan
 @endsection

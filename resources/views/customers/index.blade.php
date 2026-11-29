@@ -1,77 +1,70 @@
-@extends('layout')
+@extends('layouts.tailwind')
 
 @section('title', 'SSI-Extranet | Customers Lookup')
 
-@section('head')
-  <style>
-  body {
-    background: linear-gradient(#FFF, #E8E8E8);
-    background-attachment: fixed;
-  }
-  </style>
-@endsection
-
 @section('content')
+<main class="page">
+  @include('partials.tw.flash')
 
-@include('partials.nav')
+  @component('components.tw.page-header', [
+    'title' => 'Customers',
+    'subtitle' => $customers->count() . ' ' . str_plural('customer', $customers->count()),
+    'icon' => 'customer',
+  ])
+    @can('Create Customer')
+      <button type="button" class="btn btn-primary btn-sm" data-toggle="modal" data-target="#addCustomerModal">
+        @include('partials.icon', ['name' => 'plus']) New Customer
+      </button>
+    @endcan
+  @endcomponent
 
-<div class="container">
+  <label class="input w-full sm:max-w-sm">
+    @include('partials.icon', ['name' => 'search', 'iconClass' => 'opacity-50'])
+    <input type="search" id="customer-filter" placeholder="Filter customers" autocomplete="off">
+  </label>
 
-  @include('partials.flash')
-  <br>
-  <div class="text-center">
-    <h1>Customers <small>{{ $customers->count() }}</small></h1>
-  </div>
-  <hr>
-  @foreach($customers->chunk(4) as $chunk)
-  <div class="row">
-    @foreach($chunk as $customer)
-      <div class="col-lg-3">
-        <a class="customer-card" href="{{ $customer->path() }}">
-          <div class="panel panel-primary">
-            <div class="panel-body text-center">
-              <h4 class="customer-card-title text-center">
-                @include('partials.icons.customer-icon')
-                {{ $customer->name }}
-              </h4>
-              <hr class="customer-card">
-              <div class="customer-card-bottom-container">
-                <div class="customer-card-left">
-                  <h4>{{ $customer->sites_count }}</h4>
-                  Sites
-                </div>
-                <div class="customer-card-right">
-                  <h4>{{ $customer->systems_count }}</h4>
-                  Systems
-                </div>
-              </div>
-            </div> <!-- ./panel-body -->
-          </div> <!-- ./panel -->
-        </a>
-      </div> <!-- ./column -->
+  <div id="customer-cards" class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+    @foreach ($customers as $customer)
+      <a href="{{ $customer->path() }}" data-name="{{ strtolower($customer->name) }}"
+         class="group flex items-center gap-3 rounded-box border border-base-300 bg-base-100 p-4 shadow-xs transition-colors hover:border-info/60">
+        <span class="grid h-10 w-10 flex-none place-items-center rounded-lg bg-info/10 text-info">
+          @include('partials.icon', ['name' => 'customer', 'iconSize' => 20])
+        </span>
+        <span class="min-w-0 flex-1">
+          <span class="block truncate font-semibold">{{ $customer->name }}</span>
+          <span class="mt-0.5 block text-xs text-base-content/60">
+            <span class="num">{{ $customer->sites_count }}</span> {{ str_plural('site', $customer->sites_count) }}
+            &middot;
+            <span class="num">{{ $customer->systems_count }}</span> {{ str_plural('system', $customer->systems_count) }}
+          </span>
+        </span>
+        @include('partials.icon', ['name' => 'chevron-right', 'iconClass' => 'text-base-content/40'])
+      </a>
     @endforeach
-  </div> <!-- ./row -->
-  @endforeach
+  </div>
+  <p id="customer-none" class="text-sm text-base-content/60" hidden>No customers match that filter.</p>
+</main>
 
-  <hr>
-
-  @can('Create Customer')
-    <a href="#"
-      class="panel-button"
-      data-toggle="modal"
-      data-target="#addCustomerModal">
-      <div class="col-lg-2 col-lg-offset-5">
-        <div class="panel panel-primary">
-          <div class="panel-body text-center">
-            <h5>New Customer</h5>
-          </div> <!-- ./panel-body -->
-        </div> <!-- ./panel -->
-      </div>
-    </a>
-  @endcan
-
-</div> <!-- ./container -->
-
-@include('partials.modals.add_customer')
-
+@can('Create Customer')
+  @include('partials.tw.modals.add_customer')
+@endcan
 @endsection
+
+@push('scripts')
+<script>
+  (function () {
+    var input = document.getElementById('customer-filter');
+    var cards = document.querySelectorAll('#customer-cards > a');
+    var none = document.getElementById('customer-none');
+    input.addEventListener('input', function () {
+      var q = input.value.trim().toLowerCase(), shown = 0;
+      for (var i = 0; i < cards.length; i++) {
+        var match = !q || cards[i].getAttribute('data-name').indexOf(q) !== -1;
+        cards[i].hidden = !match;
+        if (match) { shown++; }
+      }
+      none.hidden = shown > 0;
+    });
+  })();
+</script>
+@endpush
