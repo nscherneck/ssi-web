@@ -48,37 +48,6 @@
             </li>
             <li class="dropdown">
                 <a href="#" class="dropdown-toggle" data-toggle="dropdown" role="button" aria-expanded="false">
-                    Jobs <span class="caret"></span>
-                </a>
-                <ul class="dropdown-menu" role="menu">
-                    <li>
-                        <a href="/jobs">
-                            Jobs Home
-                        </a>
-                        <form id="profile-form" method="GET" style="display: none;">
-                            {{ csrf_field() }}
-                        </form>
-                    </li>
-                    <li>
-                        <a href="#">
-                            Jobs Metrics
-                        </a>
-                        <form id="profile-form" method="GET" style="display: none;">
-                            {{ csrf_field() }}
-                        </form>
-                    </li>
-                    <li>
-                        <a href="#">
-                            New Job
-                        </a>
-                        <form id="profile-form" method="GET" style="display: none;">
-                            {{ csrf_field() }}
-                        </form>
-                    </li>
-                </ul>
-            </li>
-            <li class="dropdown">
-                <a href="#" class="dropdown-toggle" data-toggle="dropdown" role="button" aria-expanded="false">
                     Service <span class="caret"></span>
                 </a>
 

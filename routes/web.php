@@ -24,7 +24,6 @@ Route::get('/', 'PagesController@home')->name('home');
 Route::get('customer', 'PagesController@customer')->name('customer');
 Route::get('sales', 'PagesController@sales')->name('sales');
 Route::get('engineering', 'PagesController@engineering')->name('engineering');
-Route::get('jobs', 'PagesController@jobs')->name('jobs');
 Route::get('service/home', 'PagesController@serviceHome')->name('service');
 Route::get('service/metrics', 'PagesController@serviceMetrics')->name('servicemetrics');
 Route::get('docs', 'PagesController@docs')->name('docs');
