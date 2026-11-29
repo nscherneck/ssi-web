@@ -24,11 +24,27 @@ class TestsController extends Controller
         $technicians = DB::table('users')->get();
         $testResults = DB::table('test_results')->get();
         $testTypes = DB::table('test_types')->get();
+        // Column sorting from ?sort=&dir= (whitelisted, so safe in orderByRaw). Related
+        // names sort through a subquery so the filter wheres stay on the tests table.
+        $sorts = [
+            'date' => 'tests.test_date',
+            'system' => '(select name from systems where systems.id = tests.system_id)',
+            'type' => '(select name from test_types where test_types.id = tests.test_type_id)',
+            'result' => '(select name from test_results where test_results.id = tests.test_result_id)',
+            'tech' => '(select first_name from users where users.id = tests.technician_id)',
+            'reports' => 'reports_count',
+        ];
+        $sort = array_key_exists(request('sort'), $sorts) ? request('sort') : 'date';
+        $dir = request('dir') === 'asc' ? 'asc' : 'desc';
+
         // Paginated with relations eager-loaded: loading every test and then each one's
         // system/site/customer one query at a time made this page hang.
         $tests = Test::filter($filters)
+            ->select('tests.*')
             ->with(['system.site.customer', 'testType', 'testResult', 'technician', 'reports'])
-            ->orderBy('test_date', 'desc')
+            ->withCount('reports')
+            ->orderByRaw($sorts[$sort] . ' ' . $dir)
+            ->orderBy('tests.id', $dir)
             ->paginate(50)
             ->appends(request()->except('page'));
 
@@ -36,6 +52,8 @@ class TestsController extends Controller
             'tests.index',
             compact(
                 'tests',
+                'sort',
+                'dir',
                 'technicians',
                 'testResults',
                 'testTypes'

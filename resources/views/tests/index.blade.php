@@ -1,16 +1,36 @@
 @extends('layouts.tailwind')
 
-@section('title', 'SSI-Extranet | Tests')
+@section('title', 'SSI-Extranet | ITM')
 
 @section('content')
 @php
   $dates = request('date_range', []);
   $selected = function ($key, $id) { return request($key) == $id ? 'selected' : ''; };
+  // Header link for a sortable column: first click uses the column's natural order
+  // (newest / most first for dates and counts, A-Z for names), the next click flips it.
+  $sortUrl = function ($key, $firstDir) use ($sort, $dir) {
+      $next = $sort === $key ? ($dir === 'asc' ? 'desc' : 'asc') : $firstDir;
+      $query = array_merge(request()->except(['page', 'sort', 'dir']), ['sort' => $key, 'dir' => $next]);
+      return url('/tests') . '?' . http_build_query($query);
+  };
+  $columns = [
+      ['date', 'Date', 'desc', ''],
+      ['system', 'System', 'asc', ''],
+      ['type', 'Test', 'asc', ''],
+      ['result', 'Result', 'asc', ''],
+      ['tech', 'Tech', 'asc', ''],
+      ['reports', 'Reports', 'desc', 'text-right'],
+  ];
 @endphp
 <main class="page">
   @include('partials.tw.flash')
 
-  @component('ui.page-header', ['title' => 'Tests', 'subtitle' => number_format($tests->total()) . ' ' . str_plural('test', $tests->total()), 'icon' => 'check-circle'])
+  @component('ui.page-header', [
+    'title' => 'ITM',
+    'subtitle' => 'Inspection, Tests & Maintenance · ' . number_format($tests->total()) . ' ' . str_plural('record', $tests->total()),
+    'icon' => 'check-circle',
+    'crumbs' => ['Service' => '/service/home', 'ITM' => null],
+  ])
   @endcomponent
 
   {{-- GET filters read by App\TestFilters. Empty fields are left out on submit, because a filter
@@ -52,6 +72,8 @@
       <input type="date" name="date_range[]" value="{{ isset($dates[1]) ? $dates[1] : '' }}" class="input input-sm w-full">
     </label>
     <div class="flex gap-2">
+      <input type="hidden" name="sort" value="{{ $sort }}">
+      <input type="hidden" name="dir" value="{{ $dir }}">
       <button type="submit" class="btn btn-sm btn-primary">Filter</button>
       <a href="/tests" class="btn btn-sm btn-ghost">Clear</a>
     </div>
@@ -61,7 +83,25 @@
     @if ($tests->count())
       <div class="table-wrap">
         <table class="table table-sm">
-          <thead><tr><th>Date</th><th>System</th><th>Test</th><th>Result</th><th>Tech</th><th class="text-right">Reports</th></tr></thead>
+          <thead>
+            <tr>
+              @foreach ($columns as $col)
+                @php $active = $sort === $col[0]; @endphp
+                <th class="{{ $col[3] }}" @if ($active) aria-sort="{{ $dir === 'asc' ? 'ascending' : 'descending' }}" @endif>
+                  <a href="{{ $sortUrl($col[0], $col[2]) }}"
+                     class="inline-flex items-center gap-1 whitespace-nowrap hover:text-base-content {{ $active ? 'text-base-content' : '' }}"
+                     title="Sort by {{ strtolower($col[1]) }}">
+                    {{ $col[1] }}
+                    @if ($active)
+                      @include('partials.icon', ['name' => $dir === 'asc' ? 'arrow-up' : 'arrow-down', 'iconSize' => 12])
+                    @else
+                      <span class="opacity-0">@include('partials.icon', ['name' => 'arrow-down', 'iconSize' => 12])</span>
+                    @endif
+                  </a>
+                </th>
+              @endforeach
+            </tr>
+          </thead>
           <tbody>
             @foreach ($tests as $test)
               <tr class="hover:bg-base-200/60">
@@ -76,7 +116,7 @@
                 <td class="whitespace-nowrap">{{ $test->testType->name }}</td>
                 <td>@include('partials.tw.test-result-badge')</td>
                 <td class="whitespace-nowrap">{{ $test->technician->first_name }}</td>
-                <td class="num text-right">{{ $test->reports->count() }}</td>
+                <td class="num text-right">{{ $test->reports_count }}</td>
               </tr>
             @endforeach
           </tbody>
@@ -93,9 +133,9 @@
         {{ $tests->firstItem() }}–{{ $tests->lastItem() }} of {{ number_format($tests->total()) }}
       </span>
       <div class="join">
-        <a href="{{ $tests->previousPageUrl() ?: '#' }}" class="btn btn-sm join-item {{ $tests->onFirstPage() ? 'btn-disabled' : '' }}">Newer</a>
+        <a href="{{ $tests->previousPageUrl() ?: '#' }}" class="btn btn-sm join-item {{ $tests->onFirstPage() ? 'btn-disabled' : '' }}">Previous</a>
         <span class="btn btn-sm join-item pointer-events-none">Page {{ $tests->currentPage() }} of {{ $tests->lastPage() }}</span>
-        <a href="{{ $tests->nextPageUrl() ?: '#' }}" class="btn btn-sm join-item {{ $tests->hasMorePages() ? '' : 'btn-disabled' }}">Older</a>
+        <a href="{{ $tests->nextPageUrl() ?: '#' }}" class="btn btn-sm join-item {{ $tests->hasMorePages() ? '' : 'btn-disabled' }}">Next</a>
       </div>
     </nav>
   @endif

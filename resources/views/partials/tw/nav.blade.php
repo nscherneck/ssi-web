@@ -9,6 +9,7 @@
     'Service' => [
       ['Service Home', '/service/home', null],
       ['Service Metrics', '/service/metrics', null],
+      ['ITM', '/tests', 'check-circle', 'Inspection, Tests & Maintenance'],
       ['Work Order Queue', null, null],
       ['New Work Order', null, null],
     ],
@@ -46,7 +47,7 @@
                   @if ($item[1])
                     <a href="{{ $item[1] }}">
                       @if ($item[2]) @include('partials.icon', ['name' => $item[2], 'iconClass' => 'text-info']) @endif
-                      {{ $item[0] }}
+                      <span>{{ $item[0] }}@if (!empty($item[3])) <span class="block text-xs text-base-content/60">{{ $item[3] }}</span>@endif</span>
                     </a>
                   @else
                     <span class="pointer-events-none text-base-content/50">
@@ -133,7 +134,7 @@
               @if ($item[1])
                 <a href="{{ $item[1] }}" class="py-3">
                   @if ($item[2]) @include('partials.icon', ['name' => $item[2], 'iconClass' => 'text-info']) @endif
-                  {{ $item[0] }}
+                  <span>{{ $item[0] }}@if (!empty($item[3])) <span class="block text-xs text-base-content/60">{{ $item[3] }}</span>@endif</span>
                 </a>
               @else
                 <span class="pointer-events-none py-3 text-base-content/50">{{ $item[0] }} <span class="badge badge-ghost badge-sm ml-auto">soon</span></span>
