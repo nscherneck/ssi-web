@@ -74,7 +74,8 @@
                   <td><small>{{ $branchOffice->name }}</small></td>
                   <td>
                     <small>
-                      {{ $site->travelCalculator($branchOffice->latitude, $branchOffice->longitude, 'distance') }} miles
+                      @php $distance = $site->travelCalculator($branchOffice->latitude, $branchOffice->longitude, 'distance'); @endphp
+                      {{ $distance }}@if (is_numeric(str_replace(',', '', $distance))) miles @endif
                     </small>
                   </td>
                   <td>
