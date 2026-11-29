@@ -1,5 +1,5 @@
 {{-- One-textarea add dialog (deficiency, note). Needs: $id, $title, $action, $name, $label. --}}
-@component('components.tw.modal', ['id' => $id, 'title' => $title])
+@component('ui.modal', ['id' => $id, 'title' => $title])
   <form action="{{ $action }}" method="POST" class="flex flex-col gap-3">
     {{ csrf_field() }}
     <label class="flex flex-col gap-1">

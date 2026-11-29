@@ -13,7 +13,7 @@
 @source "../../views/partials/tw";
 @source "../../views/partials/icon.blade.php";
 @source "../../views/home";
-@source "../../views/components/tw";
+@source "../../views/ui";
 @source "../../views/customers";
 @source "../../views/sites";
 @source "../../views/systems";

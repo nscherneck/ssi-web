@@ -10,7 +10,7 @@
 <main class="page">
   @include('partials.tw.flash')
 
-  @component('components.tw.page-header', [
+  @component('ui.page-header', [
     'title' => $system->name,
     'subtitle' => $system->systemType->type,
     'icon' => 'system',
@@ -47,7 +47,7 @@
         </section>
       @endif
 
-      @component('components.tw.card', ['title' => 'System Info', 'icon' => 'tag'])
+      @component('ui.card', ['title' => 'System Info', 'icon' => 'tag'])
         <dl class="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-sm">
           <dt class="text-base-content/60">Type</dt><dd>{{ $system->systemType->type }}</dd>
           <dt class="text-base-content/60">Installed</dt><dd>{{ $system->install_date->format('F j, Y') }}</dd>
@@ -69,7 +69,7 @@
     </div>
 
     <div class="flex min-w-0 flex-col gap-6">
-      @component('components.tw.card', ['title' => 'Components', 'icon' => 'component', 'count' => $componentCount, 'flush' => true])
+      @component('ui.card', ['title' => 'Components', 'icon' => 'component', 'count' => $componentCount, 'flush' => true])
         @slot('actions')
           @can('Attach Component')
             <button type="button" class="btn btn-sm" data-toggle="modal" data-target="#attachComponentModal">
@@ -89,7 +89,7 @@
         @endif
       @endcomponent
 
-      @component('components.tw.card', ['id' => 'tests', 'title' => 'Tests & Inspections', 'icon' => 'clipboard', 'count' => $system->tests()->count(), 'flush' => true])
+      @component('ui.card', ['id' => 'tests', 'title' => 'Tests & Inspections', 'icon' => 'clipboard', 'count' => $system->tests()->count(), 'flush' => true])
         @slot('actions')
           @can('Create Test')
             <button type="button" class="btn btn-sm" data-toggle="modal" data-target="#addTestModal">
@@ -121,7 +121,7 @@
 
       @include('systems.partials.documents_panel')
 
-      @component('components.tw.card', ['id' => 'photos', 'title' => 'Photos', 'icon' => 'camera', 'count' => $photos->count()])
+      @component('ui.card', ['id' => 'photos', 'title' => 'Photos', 'icon' => 'camera', 'count' => $photos->count()])
         @slot('actions')
           @can('Create System Photo')
             <button type="button" class="btn btn-sm" data-toggle="modal" data-target="#addSystemPhotoModal">
@@ -155,7 +155,7 @@
 
 @if ($system->next_test_date)
   @can('Edit System')
-    @component('components.tw.modal', ['id' => 'updateNextTestDateModal', 'title' => 'Next test date'])
+    @component('ui.modal', ['id' => 'updateNextTestDateModal', 'title' => 'Next test date'])
       <form action="/system/{{ $system->id }}/update_next_test_date" method="POST" class="flex flex-col gap-3">
         {{ csrf_field() }}
         {{ method_field('PUT') }}
@@ -186,7 +186,7 @@
   @include('partials.tw.modals.edit_system')
 @endcan
 @can('Delete System')
-  @component('components.tw.confirm-delete', ['id' => 'deleteSystemModal', 'action' => '/systems/' . $system->id])
+  @component('ui.confirm-delete', ['id' => 'deleteSystemModal', 'action' => '/systems/' . $system->id])
     You can't delete a system that still has tests.
   @endcomponent
 @endcan

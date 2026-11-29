@@ -1,4 +1,4 @@
-@component('components.tw.modal', ['id' => 'updateSystemModal', 'title' => 'Edit System'])
+@component('ui.modal', ['id' => 'updateSystemModal', 'title' => 'Edit System'])
   <form action="/systems/{{ $system->id }}" method="POST" class="flex flex-col gap-3">
     {{ csrf_field() }}
     {{ method_field('PUT') }}

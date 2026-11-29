@@ -1,6 +1,6 @@
 {{-- Attach a component to $system. Picking a manufacturer loads its models from
      POST /update_component_form (no CSRF check on that route) and shows the model's description. --}}
-@component('components.tw.modal', ['id' => 'attachComponentModal', 'title' => 'Attach Component'])
+@component('ui.modal', ['id' => 'attachComponentModal', 'title' => 'Attach Component'])
   <form action="/systems/{{ $system->id }}/component/attach" method="POST" class="flex flex-col gap-3">
     {{ csrf_field() }}
     <label class="flex flex-col gap-1">

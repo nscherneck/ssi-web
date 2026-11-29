@@ -1,4 +1,4 @@
-@component('components.tw.modal', ['id' => 'updateCustomerModal', 'title' => 'Edit Customer', 'wide' => true])
+@component('ui.modal', ['id' => 'updateCustomerModal', 'title' => 'Edit Customer', 'wide' => true])
   <form action="/customers/{{ $customer->id }}" method="POST" class="form-grid">
     {{ csrf_field() }}
     {{ method_field('PUT') }}

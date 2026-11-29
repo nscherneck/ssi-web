@@ -1,4 +1,4 @@
-@component('components.tw.modal', ['id' => 'addTestModal', 'title' => 'Add Test'])
+@component('ui.modal', ['id' => 'addTestModal', 'title' => 'Add Test'])
   <form action="/system/{{ $system->id }}/tests/store" method="POST" class="flex flex-col gap-3">
     {{ csrf_field() }}
     @include('partials.tw.field', ['label' => 'Test date', 'name' => 'test_date', 'type' => 'date', 'value' => $now, 'required' => true])

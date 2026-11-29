@@ -1,4 +1,4 @@
-@component('components.tw.card', ['id' => 'documents', 'title' => 'Documents', 'icon' => 'folder', 'count' => count($documents), 'flush' => true])
+@component('ui.card', ['id' => 'documents', 'title' => 'Documents', 'icon' => 'folder', 'count' => count($documents), 'flush' => true])
   @slot('actions')
     @can('Create System Document')
       <button type="button" class="btn btn-sm" data-toggle="modal" data-target="#addSystemDocumentModal">
@@ -37,7 +37,7 @@
     'action' => '/systems/document/' . $document->id, 'name' => 'description', 'label' => 'Description',
     'value' => $document->description,
   ])
-  @component('components.tw.confirm-delete', ['id' => 'delete' . $document->id . 'SystemDocumentModal', 'action' => '/systems/document/' . $document->id])
+  @component('ui.confirm-delete', ['id' => 'delete' . $document->id . 'SystemDocumentModal', 'action' => '/systems/document/' . $document->id])
     This deletes {{ $document->fullDocumentName }}.
   @endcomponent
 @endforeach

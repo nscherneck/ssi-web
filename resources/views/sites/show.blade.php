@@ -6,7 +6,7 @@
 <main class="page">
   @include('partials.tw.flash')
 
-  @component('components.tw.page-header', [
+  @component('ui.page-header', [
     'title' => $site->name,
     'subtitle' => $site->customer->name,
     'icon' => 'site',
@@ -22,7 +22,7 @@
 
   <div class="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]">
     <div class="flex min-w-0 flex-col gap-6">
-      @component('components.tw.card', ['title' => 'Site Info', 'icon' => 'tag'])
+      @component('ui.card', ['title' => 'Site Info', 'icon' => 'tag'])
         <address class="text-sm not-italic leading-relaxed">
           {{ $site->address1 }}<br>
           @if ($site->address2) {{ $site->address2 }}<br> @endif
@@ -36,7 +36,7 @@
         <div class="mt-3 border-t border-base-300 pt-3">@include('partials.tw.meta', ['model' => $site])</div>
       @endcomponent
 
-      @component('components.tw.card', ['title' => 'Travel', 'icon' => 'car', 'flush' => true])
+      @component('ui.card', ['title' => 'Travel', 'icon' => 'car', 'flush' => true])
         <div class="table-wrap">
           <table class="table table-sm">
             <thead><tr><th>Branch office</th><th>Distance</th><th>Drive time</th></tr></thead>
@@ -63,7 +63,7 @@
       <script> var myLatLng = {lat: {{ $site->lat }}, lng: {{ $site->lon }}}; </script>
       @include('partials.sites_map')
 
-      @component('components.tw.card', ['title' => 'Systems', 'icon' => 'system', 'count' => $site->systems()->count(), 'flush' => true])
+      @component('ui.card', ['title' => 'Systems', 'icon' => 'system', 'count' => $site->systems()->count(), 'flush' => true])
         @slot('actions')
           @can('Create System')
             <button type="button" class="btn btn-sm" data-toggle="modal" data-target="#addSystemModal">
@@ -109,7 +109,7 @@
   @include('partials.tw.modals.edit_site')
 @endcan
 @can('Delete Site')
-  @component('components.tw.confirm-delete', ['id' => 'deleteSiteModal', 'action' => '/sites/' . $site->id])
+  @component('ui.confirm-delete', ['id' => 'deleteSiteModal', 'action' => '/sites/' . $site->id])
     You can't delete a site that still has systems.
   @endcomponent
 @endcan

@@ -12,7 +12,7 @@
 <main class="page">
   @include('partials.tw.flash')
 
-  @component('components.tw.page-header', [
+  @component('ui.page-header', [
     'title' => $test->testType->name,
     'subtitle' => $test->test_date->format('F j, Y') . ' · ' . $test->system->name,
     'icon' => 'clipboard',
@@ -82,7 +82,7 @@
   ])
 @endcan
 @can('Edit Test')
-  @component('components.tw.modal', ['id' => 'updateTestModal', 'title' => 'Edit Test'])
+  @component('ui.modal', ['id' => 'updateTestModal', 'title' => 'Edit Test'])
     <form action="/tests/{{ $test->id }}/update" method="POST" class="flex flex-col gap-3">
       {{ csrf_field() }}
       {{ method_field('PUT') }}
@@ -109,7 +109,7 @@
   @endcomponent
 @endcan
 @can('Delete Test')
-  @component('components.tw.confirm-delete', ['id' => 'deleteTestModal', 'action' => '/tests/' . $test->id . '/delete'])
+  @component('ui.confirm-delete', ['id' => 'deleteTestModal', 'action' => '/tests/' . $test->id . '/delete'])
     This deletes the test record.
   @endcomponent
 @endcan

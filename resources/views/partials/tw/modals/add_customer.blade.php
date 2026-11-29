@@ -1,4 +1,4 @@
-@component('components.tw.modal', ['id' => 'addCustomerModal', 'title' => 'Add Customer', 'wide' => true])
+@component('ui.modal', ['id' => 'addCustomerModal', 'title' => 'Add Customer', 'wide' => true])
   <form action="/customers" method="POST" class="form-grid">
     {{ csrf_field() }}
     <div class="full">@include('partials.tw.field', ['label' => 'Customer name', 'name' => 'name', 'required' => true])</div>

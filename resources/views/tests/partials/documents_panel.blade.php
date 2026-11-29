@@ -1,4 +1,4 @@
-@component('components.tw.card', ['title' => 'Reports', 'icon' => 'folder', 'count' => count($test->reports), 'flush' => true])
+@component('ui.card', ['title' => 'Reports', 'icon' => 'folder', 'count' => count($test->reports), 'flush' => true])
   @slot('actions')
     @can('Create Test Document')
       <button type="button" class="btn btn-sm" data-toggle="modal" data-target="#addReportModal">
@@ -43,7 +43,7 @@
     ])
   @endcan
   @can('Delete Test Document')
-    @component('components.tw.confirm-delete', ['id' => 'delete' . $report->id . 'ReportModal', 'action' => '/tests/document/' . $report->id])
+    @component('ui.confirm-delete', ['id' => 'delete' . $report->id . 'ReportModal', 'action' => '/tests/document/' . $report->id])
       This deletes the report file.
     @endcomponent
   @endcan

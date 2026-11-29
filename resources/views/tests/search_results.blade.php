@@ -6,14 +6,14 @@
 <main class="page">
   @include('partials.tw.flash')
 
-  @component('components.tw.page-header', [
+  @component('ui.page-header', [
     'title' => 'Test Search',
     'subtitle' => $tests->count() . ' ' . str_plural('test', $tests->count()) . ' found',
     'icon' => 'clipboard',
   ])
   @endcomponent
 
-  @component('components.tw.card', ['title' => 'Filter tests', 'icon' => 'search'])
+  @component('ui.card', ['title' => 'Filter tests', 'icon' => 'search'])
     <form action="/tests/search" method="POST" class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
       {{ csrf_field() }}
       <label class="flex flex-col gap-1">
@@ -59,7 +59,7 @@
     </form>
   @endcomponent
 
-  @component('components.tw.card', ['flush' => true])
+  @component('ui.card', ['flush' => true])
     <div class="table-wrap">
       <table class="table table-sm">
         <thead>

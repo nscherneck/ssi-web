@@ -1,6 +1,6 @@
 {{--
   Titled card (replaces Bootstrap's panel). Usage:
-    @component('components.tw.card', ['title' => 'Systems', 'icon' => 'system', 'count' => 4])
+    @component('ui.card', ['title' => 'Systems', 'icon' => 'system', 'count' => 4])
       @slot('actions') ...buttons... @endslot   (optional, top right)
       ...body...
     @endcomponent

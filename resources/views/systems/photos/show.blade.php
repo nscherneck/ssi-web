@@ -6,7 +6,7 @@
 <main class="page">
   @include('partials.tw.flash')
 
-  @component('components.tw.page-header', [
+  @component('ui.page-header', [
     'title' => 'Photo',
     'subtitle' => $system->name,
     'icon' => 'camera',
@@ -55,7 +55,7 @@
   'id' => 'updateSystemPhotoModal', 'title' => 'Edit Caption', 'action' => '/systems/photos/' . $photo->id,
   'name' => 'caption', 'label' => 'Caption', 'value' => $photo->caption,
 ])
-@component('components.tw.confirm-delete', ['id' => 'deleteSystemPhotoModal', 'action' => '/systems/photos/' . $photo->id])
+@component('ui.confirm-delete', ['id' => 'deleteSystemPhotoModal', 'action' => '/systems/photos/' . $photo->id])
   This permanently deletes the photo.
 @endcomponent
 @endsection

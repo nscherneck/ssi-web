@@ -1,7 +1,7 @@
 {{--
   Breadcrumbs + page title. Needs: $title. Optional: $crumbs ([label => url or null, ...]),
   $icon (partials.icon name), $subtitle. Anything between the tags shows as buttons beside the title:
-    @component('components.tw.page-header', ['title' => 'Customers', 'icon' => 'customer'])
+    @component('ui.page-header', ['title' => 'Customers', 'icon' => 'customer'])
       <button ...>New Customer</button>
     @endcomponent
 --}}

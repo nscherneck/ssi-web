@@ -1,6 +1,6 @@
 {{-- One-textarea edit dialog (photo caption, document description). Needs: $id, $title,
      $action, $name, $label, $value. Sends PUT. --}}
-@component('components.tw.modal', ['id' => $id, 'title' => $title])
+@component('ui.modal', ['id' => $id, 'title' => $title])
   <form action="{{ $action }}" method="POST" class="flex flex-col gap-3">
     {{ csrf_field() }}
     {{ method_field('PUT') }}

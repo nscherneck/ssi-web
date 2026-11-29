@@ -1,6 +1,6 @@
 {{-- File upload dialog (photo or document). Needs: $id, $title, $action, $fileName, $accept,
      $textName and $textLabel (the caption / description box). --}}
-@component('components.tw.modal', ['id' => $id, 'title' => $title])
+@component('ui.modal', ['id' => $id, 'title' => $title])
   <form action="{{ $action }}" method="POST" enctype="multipart/form-data" class="flex flex-col gap-3">
     {{ csrf_field() }}
     <label class="flex flex-col gap-1">

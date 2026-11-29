@@ -1,6 +1,6 @@
 {{--
   "Are you sure?" dialog that sends a DELETE to $action.
-  Usage: @component('components.tw.confirm-delete', ['id' => 'deleteSiteModal', 'action' => '/sites/1'])
+  Usage: @component('ui.confirm-delete', ['id' => 'deleteSiteModal', 'action' => '/sites/1'])
            Note: You won't be able to delete a Site that contains Systems.
          @endcomponent
 --}}

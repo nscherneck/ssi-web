@@ -6,7 +6,7 @@
 <main class="page">
   @include('partials.tw.flash')
 
-  @component('components.tw.page-header', ['title' => 'Systems', 'icon' => 'system'])
+  @component('ui.page-header', ['title' => 'Systems', 'icon' => 'system'])
     <span class="text-sm text-base-content/60"><span id="systems-count" class="num">{{ count($systems) }}</span> shown</span>
   @endcomponent
 
@@ -77,7 +77,7 @@
       </form>
     </details>
 
-    @component('components.tw.card', ['flush' => true])
+    @component('ui.card', ['flush' => true])
       <div class="table-wrap">
         <table class="table table-sm">
           <thead>

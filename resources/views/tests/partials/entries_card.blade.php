@@ -1,7 +1,7 @@
 {{-- Deficiencies or notes on a test. Needs: $title, $icon, $items, $field (text column),
      $kind ('Deficiency' or 'testNote', used in dialog ids), $base (URL prefix for the item, e.g.
      /tests/1/deficiencies), $perm (permission noun, e.g. 'Test Deficiency'), $addTarget, $empty. --}}
-@component('components.tw.card', ['title' => $title, 'icon' => $icon, 'count' => count($items), 'flush' => true])
+@component('ui.card', ['title' => $title, 'icon' => $icon, 'count' => count($items), 'flush' => true])
   @slot('actions')
     @can('Create ' . $perm)
       <button type="button" class="btn btn-sm" data-toggle="modal" data-target="#{{ $addTarget }}">
@@ -43,7 +43,7 @@
     ])
   @endcan
   @can('Delete ' . $perm)
-    @component('components.tw.confirm-delete', ['id' => 'delete' . $item->id . $kind . 'Modal', 'action' => $base . '/' . $item->id . '/delete'])
+    @component('ui.confirm-delete', ['id' => 'delete' . $item->id . $kind . 'Modal', 'action' => $base . '/' . $item->id . '/delete'])
       This can't be undone.
     @endcomponent
   @endcan
