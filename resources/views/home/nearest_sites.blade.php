@@ -20,6 +20,9 @@
 
   <div class="list-group js-nearest-list" style="display: none; margin-bottom: 6px;"></div>
 
+  {{-- Site icon, cloned into each row by the script. --}}
+  <template class="js-nearest-icon">@include('partials.icon', ['name' => 'site', 'iconClass' => 'text-info'])</template>
+
   <div class="js-nearest-footnote text-muted small" style="display: none; margin-bottom: 10px;"></div>
 </div>
-<script src="/js/nearest-sites.js?v=1"></script>
+<script src="/js/nearest-sites.js?v=2"></script>

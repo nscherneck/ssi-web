@@ -20,8 +20,8 @@
     <div class="row" style="margin-bottom: 10px;">
       @foreach($quickLinkCustomers as $label => $customer)
         <div class="col-sm-4">
-          <a href="{{ $customer->path() }}" class="panel panel-info"
-             style="display: block; text-decoration: none; margin-bottom: 10px;">
+          <a href="{{ $customer->path() }}" class="panel panel-default"
+             style="display: block; text-decoration: none; margin-bottom: 10px; border-width: 2px;">
             <div class="panel-body" style="padding: 12px 15px;">
               @include('partials.icon', ['name' => 'customer', 'iconClass' => 'text-info'])
               <strong style="font-size: 16px; margin-left: 6px;">{{ $label }}</strong>
@@ -86,7 +86,7 @@
 
     <h5>Random System Pic</h5>
 
-    <div class="panel panel-info" style="margin-bottom: 20px;">
+    <div class="panel panel-default" style="margin-bottom: 20px;">
       <div class="panel-body text-center" style="padding: 10px;">
         <a href="{{ $photoSystem->path() }}" title="{{ $photoSystem->name }}">
           <img
