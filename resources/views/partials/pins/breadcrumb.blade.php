@@ -4,4 +4,6 @@
   {{ $pinItem->customer->name }}
 @elseif ($pin->type === 'system' && $pinItem->site)
   {{ $pinItem->site->customer ? $pinItem->site->customer->name . ' / ' : '' }}{{ $pinItem->site->name }}
+@elseif ($pin->type === 'component' && $pinItem->manufacturer)
+  {{ $pinItem->manufacturer->name }}
 @endif

@@ -82,10 +82,11 @@
                 </form>
               </div>
               <small>
-                <a href="{{ $pin->pinnable->path() }}">{{ $pin->pinnable->name }}</a><br>
+                @include('partials.icon', ['name' => $pin->type, 'iconClass' => 'text-info'])
+                <a href="{{ $pin->pinnable->path() }}">{{ $pin->label }}</a><br>
                 <span class="text-muted">
                   {{ ucfirst($pin->type) }}
-                  @if ($pin->type !== 'customer')
+                  @if (! in_array($pin->type, ['customer', 'manufacturer']))
                     &middot; @include('partials.pins.breadcrumb', ['pin' => $pin])
                   @endif
                 </span>
@@ -97,7 +98,7 @@
         <div class="panel-body">
           <small class="text-muted">
             Nothing pinned yet. Use the <strong>Pin to activity page</strong> button on any
-            customer, site or system page to add up to {{ \App\Pin::MAX_PER_USER }} links.
+            customer, site, system, manufacturer or component page to add up to {{ \App\Pin::MAX_PER_USER }} links.
           </small>
         </div>
       @endif

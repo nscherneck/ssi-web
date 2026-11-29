@@ -12,6 +12,7 @@
 
   @include('components.partials.breadcrumbs')
   @include('components.partials.content_heading')
+  @include('partials.pins.button', ['item' => $component, 'type' => 'component'])
   @include('components.partials.content')
   @include('components.partials.buttons')
   

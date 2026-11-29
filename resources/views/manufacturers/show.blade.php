@@ -17,6 +17,8 @@
     <hr>
   </div>
 
+  @include('partials.pins.button', ['item' => $manufacturer, 'type' => 'manufacturer'])
+
   <div class="row">
 
     <div class="col-lg-3">

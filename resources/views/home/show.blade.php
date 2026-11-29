@@ -51,23 +51,17 @@
               <form method="POST" action="{{ route('pins.destroy', $pin) }}" class="pull-right" style="margin: -4px -6px 0 6px;">
                 {{ csrf_field() }}
                 {{ method_field('DELETE') }}
-                <button type="submit" class="btn btn-link btn-xs text-muted" title="Unpin {{ $pin->pinnable->name }}"
-                        aria-label="Unpin {{ $pin->pinnable->name }}">
+                <button type="submit" class="btn btn-link btn-xs text-muted" title="Unpin {{ $pin->label }}"
+                        aria-label="Unpin {{ $pin->label }}">
                   @include('partials.icon', ['name' => 'remove'])
                 </button>
               </form>
               <a href="{{ $pin->pinnable->path() }}" style="display: block; text-decoration: none;">
-                @if($pin->type === 'customer')
-                  @include('partials.icon', ['name' => 'customer', 'iconClass' => 'text-info'])
-                @elseif($pin->type === 'site')
-                  @include('partials.icon', ['name' => 'site', 'iconClass' => 'text-info'])
-                @else
-                  @include('partials.icon', ['name' => 'system', 'iconClass' => 'text-info'])
-                @endif
-                <strong style="font-size: 16px; margin-left: 6px;">{{ $pin->pinnable->name }}</strong>
+                @include('partials.icon', ['name' => $pin->type, 'iconClass' => 'text-info'])
+                <strong style="font-size: 16px; margin-left: 6px;">{{ $pin->label }}</strong>
                 <div class="text-muted small" style="margin-top: 4px;">
                   {{ ucfirst($pin->type) }}
-                  @if($pin->type !== 'customer')
+                  @if(! in_array($pin->type, ['customer', 'manufacturer']))
                     &middot; @include('partials.pins.breadcrumb', ['pin' => $pin])
                   @endif
                 </div>

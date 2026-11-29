@@ -6,7 +6,8 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
 /**
- * Lets each user pin up to five customers, sites or systems to their
+ * Lets each user pin up to five customers, sites, systems, manufacturers or
+ * components to their
  * activity page, and remove or reorder them from their profile page.
  */
 class PinsController extends Controller
@@ -17,7 +18,7 @@ class PinsController extends Controller
     }
 
     /**
-     * Pin a customer, site or system for the current user.
+     * Pin a customer, site, system, manufacturer or component for the current user.
      */
     public function store(Request $request)
     {
@@ -133,6 +134,6 @@ class PinsController extends Controller
 
     protected function itemName($item)
     {
-        return $item->name ?: 'This item';
+        return Pin::labelFor($item);
     }
 }
