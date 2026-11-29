@@ -25,7 +25,10 @@
 					{{ $event->subject->photoable->name }}
 					</a>
 				</strong>
+			@endif
+			</small>
 	</div>
+	@if ($event->subject != null)
 	<div class="col-lg-4 right-justify">
 		<a href="{{ $event->subject->pathToSystemPhoto() }}">
 			<img src="{{ config('constants.PHOTO.thumbnail-url') }}{{ $event->subject->file_name }}.{{ $event->subject->ext }}"
@@ -35,6 +38,5 @@
 			/>
 		</a>
 	</div>
-			@endif
-			</small>
+	@endif
 </div>

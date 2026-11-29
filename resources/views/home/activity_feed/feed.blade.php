@@ -7,7 +7,9 @@
 					formatActivityModelName($event->description, $event->subject_type);
 				@endphp
 
-				@include($viewName)
+				@if (View::exists($viewName))
+					@include($viewName)
+				@endif
 
 			</li>
 		@endforeach
