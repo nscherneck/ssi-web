@@ -22,14 +22,36 @@ class SystemController extends Controller
 {
     public function index(SystemFilter $filters)
     {
-        $customers = Customer::orderBy('name')->get();
-        $systemTypes = SystemType::orderBy('type')->get();
+        $customers = Customer::orderBy('name')->get(['id', 'name']);
+        $systemTypes = SystemType::orderBy('type')->get(['id', 'type']);
         $panels = Component::orderBy('manufacturer_id')->where('component_category_id', 1)->with('manufacturer')->get();
         $branchOffices = BranchOffice::orderBy('name')->get();
+
+        // Column sorting from ?sort=&dir= (whitelisted, so safe in orderByRaw). Related
+        // names sort through subqueries so the filter wheres stay on the systems table.
+        $sorts = [
+            'system' => 'systems.name',
+            'customer' => '(select customers.name from sites join customers on customers.id = sites.customer_id where sites.id = systems.site_id)',
+            'type' => '(select system_types.type from system_types where system_types.id = systems.system_type_id)',
+            'next_test' => 'systems.next_test_date is null, systems.next_test_date', // undated last
+            'components' => 'components_qty',
+        ];
+        $sort = array_key_exists(request('sort'), $sorts) ? request('sort') : 'customer';
+        $dir = request('dir') === 'desc' ? 'desc' : 'asc';
+
+        // System eager-loads every test and component by default; this list only needs the
+        // site, customer and type, and gets the component total from one subquery.
         $systems = $this->getSystems($filters)
-            // ->with('latestTest')
-            ->get();
-        return view('systems.index', compact('systems', 'customers', 'systemTypes', 'panels', 'branchOffices'));
+            ->setEagerLoads([])
+            ->with(['site.customer', 'systemType'])
+            ->select('systems.*')
+            ->selectRaw(SystemFilter::COMPONENTS_SQL . ' as components_qty')
+            ->orderByRaw($sorts[$sort] . ' ' . $dir)
+            ->orderBy('systems.name', $dir)
+            ->paginate(50)
+            ->appends(request()->except('page'));
+
+        return view('systems.index', compact('systems', 'sort', 'dir', 'customers', 'systemTypes', 'panels', 'branchOffices'));
     }
 
     public function show(System $system)

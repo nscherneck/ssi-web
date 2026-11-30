@@ -1,0 +1,139 @@
+/*
+ * Live filters for server-rendered, sortable tables (ITM at /tests, Systems Lookup at /systems).
+ *
+ * The page has one <form data-live-filter> (a normal GET form, so it still works without JS)
+ * and one or more [data-live-region] elements with ids. When a filter changes, this fetches
+ * the same page with the new query string, swaps in the regions from the response, and puts
+ * the query in the address bar, so the URL can be shared or bookmarked and Back works.
+ *
+ *   - selects and dates reload at once, text and number fields after a short pause
+ *   - a[data-live-link] (sort headers, Previous/Next) load in place and add a history entry
+ *   - a[data-live-clear] empties the filters but keeps the sort
+ *   - empty fields are left out of the URL, and so are hidden fields still at data-default
+ */
+(function () {
+    'use strict';
+
+    var form = document.querySelector('form[data-live-filter]');
+    if (!form || !window.fetch || !window.URLSearchParams || !window.history.pushState) { return; }
+
+    var timer = null;
+    var seq = 0;
+    var current = location.pathname + location.search;
+
+    function regions() {
+        return document.querySelectorAll('[data-live-region]');
+    }
+
+    function busy(on) {
+        Array.prototype.forEach.call(regions(), function (el) {
+            el.style.transition = 'opacity 120ms';
+            el.style.opacity = on ? '0.55' : '';
+            if (on) { el.setAttribute('aria-busy', 'true'); } else { el.removeAttribute('aria-busy'); }
+        });
+    }
+
+    function urlFromForm() {
+        var p = new URLSearchParams();
+        Array.prototype.forEach.call(form.elements, function (field) {
+            if (!field.name || field.disabled) { return; }
+            if ((field.type === 'checkbox' || field.type === 'radio') && !field.checked) { return; }
+            var value = (field.value || '').trim();
+            if (value === '' || value === field.getAttribute('data-default')) { return; }
+            p.append(field.name, value);
+        });
+        var qs = p.toString();
+        return form.getAttribute('action').split('?')[0] + (qs ? '?' + qs : '');
+    }
+
+    // Put the form back in step with a URL (after Back/Forward, or a sort link).
+    function syncForm(url) {
+        var p = new URL(url, location.href).searchParams;
+        Array.prototype.forEach.call(form.elements, function (field) {
+            if (!field.name || field.type === 'submit' || field.type === 'button') { return; }
+            var value = p.get(field.name);
+            if (value === null) { value = field.getAttribute('data-default') || ''; }
+            if (field.type === 'checkbox' || field.type === 'radio') {
+                field.checked = p.getAll(field.name).indexOf(field.value) !== -1;
+            } else {
+                field.value = value;
+            }
+        });
+    }
+
+    // history: 'push' adds an entry, 'replace' swaps the current one, null leaves it.
+    function load(url, history) {
+        if (url === current && history !== null) { return; }
+        var id = ++seq;
+        clearTimeout(timer);
+        busy(true);
+        fetch(url, {
+            credentials: 'same-origin',
+            headers: { 'Accept': 'text/html', 'X-Requested-With': 'XMLHttpRequest' }
+        })
+            .then(function (r) {
+                // A redirect elsewhere (signed out, say) or an error: let the browser show it.
+                if (!r.ok || new URL(r.url).pathname !== new URL(url, location.href).pathname) {
+                    throw new Error('reload');
+                }
+                return r.text();
+            })
+            .then(function (html) {
+                if (id !== seq) { return; }
+                var doc = new DOMParser().parseFromString(html, 'text/html');
+                Array.prototype.forEach.call(regions(), function (el) {
+                    var fresh = doc.getElementById(el.id);
+                    if (fresh) { el.innerHTML = fresh.innerHTML; }
+                });
+                current = url;
+                if (history === 'push') { window.history.pushState({ liveFilter: true }, '', url); }
+                if (history === 'replace') { window.history.replaceState({ liveFilter: true }, '', url); }
+                busy(false);
+            })
+            .catch(function () {
+                if (id === seq) { window.location.href = url; }
+            });
+    }
+
+    function refresh() {
+        // Filters change in place (no history entry per keystroke); paging starts over.
+        load(urlFromForm(), 'replace');
+    }
+
+    function later() {
+        clearTimeout(timer);
+        timer = setTimeout(refresh, 350);
+    }
+
+    function isTyped(field) {
+        return field.tagName === 'INPUT' && /^(text|search|number)$/.test(field.type);
+    }
+
+    form.addEventListener('input', function (e) { if (isTyped(e.target)) { later(); } });
+    form.addEventListener('change', refresh); // typed fields too, on blur (a no-op if already loaded)
+    form.addEventListener('submit', function (e) { e.preventDefault(); refresh(); });
+
+    document.addEventListener('click', function (e) {
+        if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) { return; }
+        var a = e.target.closest ? e.target.closest('a[data-live-link], a[data-live-clear]') : null;
+        if (!a) { return; }
+        e.preventDefault();
+        if (a.hasAttribute('data-live-clear')) {
+            Array.prototype.forEach.call(form.elements, function (field) {
+                if (!field.name || field.type === 'hidden' || field.type === 'submit') { return; }
+                if (field.type === 'checkbox' || field.type === 'radio') { field.checked = false; } else { field.value = ''; }
+            });
+            load(urlFromForm(), 'push');
+            return;
+        }
+        var url = new URL(a.href, location.href);
+        syncForm(url.href);
+        load(url.pathname + url.search, 'push');
+    });
+
+    window.addEventListener('popstate', function () {
+        var url = location.pathname + location.search;
+        syncForm(location.href);
+        load(url, null);
+    });
+})();

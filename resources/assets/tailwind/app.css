@@ -9,7 +9,7 @@
 @source "../../views";
 @source "../../../public/js/tw-ui.js";
 @source "../../../public/js/nearest-sites.js";
-@source "../../../public/js/systems-filter.js";
+@source "../../../public/js/live-filter.js";
 
 @plugin "../../../.tailwind/daisyui.mjs" {
   themes: false;
