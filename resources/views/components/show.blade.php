@@ -33,9 +33,20 @@
     <div class="flex min-w-0 flex-col gap-6">
       @component('ui.card', ['title' => 'Description', 'icon' => 'notes'])
         <div class="text-sm leading-relaxed">{!! nl2br(e($component->description)) !!}</div>
+      @endcomponent
+
+      @component('ui.card', ['id' => 'notes', 'title' => 'Notes', 'icon' => 'notes'])
+        @slot('actions')
+          @can('Edit Component')
+            <button type="button" class="btn btn-sm" data-toggle="modal" data-target="#updateComponentModal">
+              @include('partials.icon', ['name' => 'edit']) Edit
+            </button>
+          @endcan
+        @endslot
         @if ($component->notes)
-          <h3 class="mt-4 text-xs font-semibold uppercase tracking-wider text-base-content/60">Notes</h3>
-          <div class="mt-1 text-sm leading-relaxed">{!! nl2br(e($component->notes)) !!}</div>
+          <div class="text-sm leading-relaxed">{!! nl2br(e($component->notes)) !!}</div>
+        @else
+          <p class="text-sm text-base-content/60">No notes yet.</p>
         @endif
       @endcomponent
 
