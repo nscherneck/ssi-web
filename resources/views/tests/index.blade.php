@@ -4,15 +4,12 @@
 
 @section('content')
 @php
-  $dates = request('date_range', []);
   $selected = function ($key, $id) { return request($key) == $id ? 'selected' : ''; };
-  // Header link for a sortable column: first click uses the column's natural order
-  // (newest / most first for dates and counts, A-Z for names), the next click flips it.
-  $sortUrl = function ($key, $firstDir) use ($sort, $dir) {
-      $next = $sort === $key ? ($dir === 'asc' ? 'desc' : 'asc') : $firstDir;
-      $query = array_merge(request()->except(['page', 'sort', 'dir']), ['sort' => $key, 'dir' => $next]);
-      return url('/tests') . '?' . http_build_query($query);
-  };
+  // Older links may still carry ?date_range[]=from&date_range[]=to.
+  $dates = request('date_range', []);
+  $dateFrom = request('date_from', isset($dates[0]) ? $dates[0] : '');
+  $dateTo = request('date_to', isset($dates[1]) ? $dates[1] : '');
+  // [sort key, label, first-click direction, th class]
   $columns = [
       ['date', 'Date', 'desc', ''],
       ['system', 'System', 'asc', ''],
@@ -25,6 +22,7 @@
 <main class="page">
   @include('partials.tw.flash')
 
+  <div id="tests-header" data-live-region>
   @component('ui.page-header', [
     'title' => 'ITM',
     'subtitle' => 'Inspection, Tests & Maintenance · ' . number_format($tests->total()) . ' ' . str_plural('record', $tests->total()),
@@ -32,10 +30,11 @@
     'crumbs' => ['Service' => '/service/home', 'ITM' => null],
   ])
   @endcomponent
+  </div>
 
-  {{-- GET filters read by App\TestFilters. Empty fields are left out on submit, because a filter
-       given an empty value would be called without its argument. --}}
-  <form id="test-filters" action="/tests" method="GET" class="grid grid-cols-1 gap-3 rounded-box border border-base-300 bg-base-100 p-4 shadow-xs sm:grid-cols-2 lg:grid-cols-4 lg:items-end">
+  {{-- GET filters read by App\TestFilters. public/js/live-filter.js reloads the table as they
+       change and keeps them in the URL; without JS the Filter button submits the form. --}}
+  <form id="test-filters" action="/tests" method="GET" data-live-filter class="grid grid-cols-1 gap-3 rounded-box border border-base-300 bg-base-100 p-4 shadow-xs sm:grid-cols-2 lg:grid-cols-4 lg:items-end">
     <label class="flex flex-col gap-1">
       <span class="text-sm font-medium">Customer</span>
       <select name="customer" class="select select-sm w-full">
@@ -83,20 +82,21 @@
     </label>
     <label class="flex flex-col gap-1">
       <span class="text-sm font-medium">From</span>
-      <input type="date" name="date_range[]" value="{{ isset($dates[0]) ? $dates[0] : '' }}" class="input input-sm w-full">
+      <input type="date" name="date_from" value="{{ $dateFrom }}" class="input input-sm w-full">
     </label>
     <label class="flex flex-col gap-1">
       <span class="text-sm font-medium">To</span>
-      <input type="date" name="date_range[]" value="{{ isset($dates[1]) ? $dates[1] : '' }}" class="input input-sm w-full">
+      <input type="date" name="date_to" value="{{ $dateTo }}" class="input input-sm w-full">
     </label>
     <div class="flex gap-2">
-      <input type="hidden" name="sort" value="{{ $sort }}">
-      <input type="hidden" name="dir" value="{{ $dir }}">
-      <button type="submit" class="btn btn-sm btn-primary">Filter</button>
-      <a href="/tests" class="btn btn-sm btn-ghost">Clear</a>
+      <input type="hidden" name="sort" value="{{ $sort }}" data-default="date">
+      <input type="hidden" name="dir" value="{{ $dir }}" data-default="desc">
+      <noscript><button type="submit" class="btn btn-sm btn-primary">Filter</button></noscript>
+      <a href="/tests" class="btn btn-sm btn-ghost" data-live-clear>Clear filters</a>
     </div>
   </form>
 
+  <div id="tests-results" data-live-region class="flex flex-col gap-6">
   @component('ui.card', ['flush' => true])
     @if ($tests->count())
       <div class="table-wrap">
@@ -104,19 +104,7 @@
           <thead>
             <tr>
               @foreach ($columns as $col)
-                @php $active = $sort === $col[0]; @endphp
-                <th class="{{ $col[3] }}" @if ($active) aria-sort="{{ $dir === 'asc' ? 'ascending' : 'descending' }}" @endif>
-                  <a href="{{ $sortUrl($col[0], $col[2]) }}"
-                     class="inline-flex items-center gap-1 whitespace-nowrap hover:text-base-content {{ $active ? 'text-base-content' : '' }}"
-                     title="Sort by {{ strtolower($col[1]) }}">
-                    {{ $col[1] }}
-                    @if ($active)
-                      @include('partials.icon', ['name' => $dir === 'asc' ? 'arrow-up' : 'arrow-down', 'iconSize' => 12])
-                    @else
-                      <span class="opacity-0">@include('partials.icon', ['name' => 'arrow-down', 'iconSize' => 12])</span>
-                    @endif
-                  </a>
-                </th>
+                @include('partials.tw.sort-th', ['sortKey' => $col[0], 'sortLabel' => $col[1], 'sortFirst' => $col[2], 'sortClass' => $col[3]])
               @endforeach
             </tr>
           </thead>
@@ -145,28 +133,11 @@
     @endif
   @endcomponent
 
-  @if ($tests->lastPage() > 1)
-    <nav class="flex items-center justify-between gap-3 text-sm" aria-label="Pages">
-      <span class="text-base-content/60">
-        {{ $tests->firstItem() }}–{{ $tests->lastItem() }} of {{ number_format($tests->total()) }}
-      </span>
-      <div class="join">
-        <a href="{{ $tests->previousPageUrl() ?: '#' }}" class="btn btn-sm join-item {{ $tests->onFirstPage() ? 'btn-disabled' : '' }}">Previous</a>
-        <span class="btn btn-sm join-item pointer-events-none">Page {{ $tests->currentPage() }} of {{ $tests->lastPage() }}</span>
-        <a href="{{ $tests->nextPageUrl() ?: '#' }}" class="btn btn-sm join-item {{ $tests->hasMorePages() ? '' : 'btn-disabled' }}">Next</a>
-      </div>
-    </nav>
-  @endif
+  @include('partials.tw.pager', ['paginator' => $tests])
+  </div>
 </main>
 @endsection
 
 @push('scripts')
-<script>
-document.getElementById('test-filters').addEventListener('submit', function () {
-  var form = this;
-  form.querySelectorAll('select').forEach(function (s) { if (!s.value) s.disabled = true; });
-  var d = form.querySelectorAll('input[name="date_range[]"]');
-  if (!d[0].value || !d[1].value) { d[0].disabled = true; d[1].disabled = true; }
-});
-</script>
+  <script src="/js/live-filter.js?v=1"></script>
 @endpush

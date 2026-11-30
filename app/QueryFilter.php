@@ -19,7 +19,8 @@ abstract class QueryFilter
         $this->builder = $builder;
 
         foreach ($this->filters() as $name => $value) {
-            if (! method_exists($this, $name)) {
+            // Skip unknown keys and empty fields (a filter called with no argument would error).
+            if (! method_exists($this, $name) || $value === null || $value === '' || $value === []) {
                 continue;
             }
             if ($value) {

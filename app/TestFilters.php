@@ -3,9 +3,24 @@ namespace App;
 
 class TestFilters extends QueryFilter
 {
+    // Older links use ?date_range[]=from&date_range[]=to.
     public function date_range($dates)
     {
+        if (empty($dates[0]) || empty($dates[1])) {
+            return $this->builder;
+        }
         return $this->builder->whereBetween('test_date', [$dates[0], $dates[1]]);
+    }
+
+    // The ITM page sends each end on its own, so either one can be left blank.
+    public function date_from($date)
+    {
+        return $this->builder->whereDate('test_date', '>=', $date);
+    }
+
+    public function date_to($date)
+    {
+        return $this->builder->whereDate('test_date', '<=', $date);
     }
 
     public function technician($technician_id)

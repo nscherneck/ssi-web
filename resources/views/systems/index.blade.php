@@ -3,97 +3,155 @@
 @section('title', 'SSI-Extranet | Systems Lookup')
 
 @section('content')
+@php
+  $selected = function ($key, $id) { return (string) request($key) === (string) $id ? 'selected' : ''; };
+  // [sort key, label, first-click direction, th class]
+  $columns = [
+      ['customer', 'Customer / site', 'asc', ''],
+      ['system', 'System', 'asc', ''],
+      ['type', 'Type', 'asc', 'hidden sm:table-cell'],
+      ['next_test', 'Next test', 'asc', ''],
+      ['components', 'Components', 'desc', 'hidden text-right md:table-cell'],
+  ];
+  $yesNo = [
+      ['active', 'Status', 'Any status', 'Active', 'Inactive'],
+      ['ssi_test_account', 'Tested by', 'Anyone', 'SSI', 'Others'],
+      ['ssi_install', 'Installed by', 'Anyone', 'SSI', 'Others'],
+  ];
+  $ranges = [
+      ['next_from', 'next_to', 'Next test between', 'date'],
+      ['tested_from', 'tested_to', 'Tested between', 'date'],
+      ['components_min', 'components_max', 'Component count', 'number'],
+  ];
+@endphp
 <main class="page">
   @include('partials.tw.flash')
 
-  @component('ui.page-header', ['title' => 'Systems', 'icon' => 'system'])
-    <span class="text-sm text-base-content/60"><span id="systems-count" class="num">{{ count($systems) }}</span> shown</span>
+  <div id="systems-header" data-live-region>
+  @component('ui.page-header', [
+    'title' => 'Systems',
+    'subtitle' => number_format($systems->total()) . ' ' . str_plural('system', $systems->total()),
+    'icon' => 'system',
+  ])
   @endcomponent
+  </div>
 
-  <div class="grid grid-cols-1 items-start gap-6 lg:grid-cols-[18rem_minmax(0,1fr)]">
-    {{-- Filters. Sent to GET /api/systems as the old Vue filter did (public/js/systems-filter.js). --}}
-    <details class="group rounded-box border border-base-300 bg-base-100 shadow-xs lg:sticky lg:top-20" open id="systems-filter-box">
-      <summary class="flex cursor-pointer list-none items-center gap-2 px-4 py-3 font-semibold lg:pointer-events-none">
-        @include('partials.icon', ['name' => 'search']) Filter
-        <span class="ml-auto text-base-content/50 group-open:rotate-180 lg:hidden">@include('partials.icon', ['name' => 'caret'])</span>
-      </summary>
-      <form id="systems-filter" class="flex flex-col gap-3 border-t border-base-300 p-4" onsubmit="return false">
-        @include('partials.tw.field', ['label' => 'Name', 'name' => 'name', 'placeholder' => 'Server Room Novec'])
-
-        <fieldset class="flex flex-col gap-1">
-          <legend class="text-sm font-medium">Component count</legend>
-          <div class="grid grid-cols-2 gap-2">
-            <input type="number" name="components_min" placeholder="min" class="input input-sm w-full" min="0">
-            <input type="number" name="components_max" placeholder="max" class="input input-sm w-full" min="0">
-          </div>
-        </fieldset>
-        <fieldset class="flex flex-col gap-1">
-          <legend class="text-sm font-medium">Tested between</legend>
-          <div class="grid grid-cols-2 gap-2">
-            <input type="date" name="test_range_min" class="input input-sm w-full">
-            <input type="date" name="test_range_max" class="input input-sm w-full">
-          </div>
-        </fieldset>
-        <fieldset class="flex flex-col gap-1">
-          <legend class="text-sm font-medium">Next test between</legend>
-          <div class="grid grid-cols-2 gap-2">
-            <input type="date" name="next_test_min" class="input input-sm w-full">
-            <input type="date" name="next_test_max" class="input input-sm w-full">
-          </div>
-        </fieldset>
-
-        @foreach ([
-          ['branch_office', 'Servicing branch office', $branchOffices, 'name', [1, 2]],
-          ['customer', 'Customer', $customers, 'name', []],
-          ['type', 'System type', $systemTypes, 'type', []],
-        ] as $multi)
-          <label class="flex flex-col gap-1">
-            <span class="text-sm font-medium">{{ $multi[1] }}</span>
-            <select name="{{ $multi[0] }}" multiple size="4" class="w-full rounded-field border border-base-300 bg-base-100 p-1 text-sm">
-              @foreach ($multi[2] as $option)
-                <option value="{{ $option->id }}" @if (in_array($option->id, $multi[4])) selected @endif>{{ $option->{$multi[3]} }}</option>
-              @endforeach
-            </select>
-          </label>
+  {{-- GET filters read by App\Filters\SystemFilter. public/js/live-filter.js reloads the table
+       as they change and keeps them in the URL; without JS the Filter button submits the form. --}}
+  <form id="systems-filters" action="/systems" method="GET" data-live-filter class="grid grid-cols-1 gap-3 rounded-box border border-base-300 bg-base-100 p-4 shadow-xs sm:grid-cols-2 lg:grid-cols-4 lg:items-end">
+    <label class="flex flex-col gap-1">
+      <span class="text-sm font-medium">Name</span>
+      <input type="search" name="name" value="{{ request('name') }}" placeholder="Server Room Novec" class="input input-sm w-full" autocomplete="off">
+    </label>
+    <label class="flex flex-col gap-1">
+      <span class="text-sm font-medium">Customer</span>
+      <select name="customer" class="select select-sm w-full">
+        <option value="">Any customer</option>
+        @foreach ($customers as $customer)
+          <option value="{{ $customer->id }}" {{ $selected('customer', $customer->id) }}>{{ $customer->name }}</option>
         @endforeach
-        <label class="flex flex-col gap-1">
-          <span class="text-sm font-medium">Panel model</span>
-          <select name="panel" multiple size="4" class="w-full rounded-field border border-base-300 bg-base-100 p-1 text-sm">
-            @foreach ($panels as $panel)
-              <option value="{{ $panel->id }}">{{ $panel->manufacturer->name }} {{ $panel->description }}</option>
-            @endforeach
-          </select>
-        </label>
-        <p class="-mt-1 text-xs text-base-content/50">Ctrl/Cmd-click to pick more than one.</p>
-
-        @foreach ([['active', 'Active', 'Inactive'], ['ssi_test_account', 'Tests by SSI', 'Tests by others'], ['ssi_install', 'Installed by SSI', 'Installed by others']] as $pair)
-          <div class="flex flex-wrap gap-x-4 gap-y-1 border-t border-base-300 pt-3 text-sm">
-            <label class="flex items-center gap-2"><input type="checkbox" class="checkbox checkbox-sm" name="{{ $pair[0] }}" value="1" checked> {{ $pair[1] }}</label>
-            <label class="flex items-center gap-2"><input type="checkbox" class="checkbox checkbox-sm" name="{{ $pair[0] }}" value="0" checked> {{ $pair[2] }}</label>
-          </div>
+      </select>
+    </label>
+    <label class="flex flex-col gap-1">
+      <span class="text-sm font-medium">System type</span>
+      <select name="type" class="select select-sm w-full">
+        <option value="">Any system type</option>
+        @foreach ($systemTypes as $systemType)
+          <option value="{{ $systemType->id }}" {{ $selected('type', $systemType->id) }}>{{ $systemType->type }}</option>
         @endforeach
+      </select>
+    </label>
+    <label class="flex flex-col gap-1">
+      <span class="text-sm font-medium">Panel model</span>
+      <select name="panel" class="select select-sm w-full">
+        <option value="">Any panel</option>
+        @foreach ($panels as $panel)
+          <option value="{{ $panel->id }}" {{ $selected('panel', $panel->id) }}>{{ $panel->manufacturer->name }} {{ $panel->description }}</option>
+        @endforeach
+      </select>
+    </label>
+    <label class="flex flex-col gap-1">
+      <span class="text-sm font-medium">Servicing branch</span>
+      <select name="branch_office" class="select select-sm w-full">
+        <option value="">Any branch</option>
+        @foreach ($branchOffices as $office)
+          <option value="{{ $office->id }}" {{ $selected('branch_office', $office->id) }}>{{ $office->name }}</option>
+        @endforeach
+      </select>
+    </label>
+    @foreach ($yesNo as $flag)
+      <label class="flex flex-col gap-1">
+        <span class="text-sm font-medium">{{ $flag[1] }}</span>
+        <select name="{{ $flag[0] }}" class="select select-sm w-full">
+          <option value="">{{ $flag[2] }}</option>
+          <option value="yes" {{ $selected($flag[0], 'yes') }}>{{ $flag[3] }}</option>
+          <option value="no" {{ $selected($flag[0], 'no') }}>{{ $flag[4] }}</option>
+        </select>
+      </label>
+    @endforeach
+    @foreach ($ranges as $range)
+      <fieldset class="flex flex-col gap-1">
+        <legend class="mb-1 text-sm font-medium">{{ $range[2] }}</legend>
+        <div class="grid grid-cols-2 gap-2">
+          <input type="{{ $range[3] }}" name="{{ $range[0] }}" value="{{ request($range[0]) }}" aria-label="{{ $range[2] }}, from"
+                 class="input input-sm w-full" @if ($range[3] === 'number') min="0" placeholder="min" @endif>
+          <input type="{{ $range[3] }}" name="{{ $range[1] }}" value="{{ request($range[1]) }}" aria-label="{{ $range[2] }}, to"
+                 class="input input-sm w-full" @if ($range[3] === 'number') min="0" placeholder="max" @endif>
+        </div>
+      </fieldset>
+    @endforeach
+    <div class="flex gap-2">
+      <input type="hidden" name="sort" value="{{ $sort }}" data-default="customer">
+      <input type="hidden" name="dir" value="{{ $dir }}" data-default="asc">
+      <noscript><button type="submit" class="btn btn-sm btn-primary">Filter</button></noscript>
+      <a href="/systems" class="btn btn-sm btn-ghost" data-live-clear>Clear filters</a>
+    </div>
+  </form>
 
-        <button type="reset" class="btn btn-sm">Clear filters</button>
-      </form>
-    </details>
-
-    @component('ui.card', ['flush' => true])
+  <div id="systems-results" data-live-region class="flex flex-col gap-6">
+  @component('ui.card', ['flush' => true])
+    @if ($systems->count())
       <div class="table-wrap">
         <table class="table table-sm">
           <thead>
-            <tr><th>System</th><th class="hidden sm:table-cell">Type</th><th>Next test</th><th class="hidden text-center md:table-cell">Components</th></tr>
+            <tr>
+              @foreach ($columns as $col)
+                @include('partials.tw.sort-th', ['sortKey' => $col[0], 'sortLabel' => $col[1], 'sortFirst' => $col[2], 'sortClass' => $col[3]])
+              @endforeach
+            </tr>
           </thead>
-          <tbody id="systems-rows"></tbody>
+          <tbody>
+            @foreach ($systems as $system)
+              <tr class="hover:bg-base-200/60">
+                <td class="min-w-48">
+                  @if ($system->site)
+                    <div class="trail text-sm">
+                      @if ($system->site->customer)
+                        <a href="{{ $system->site->customer->path() }}" class="ssi-link">{{ $system->site->customer->name }}</a>
+                      @endif
+                      <a href="{{ $system->site->path() }}" class="ssi-link">{{ $system->site->name }}</a>
+                    </div>
+                  @endif
+                </td>
+                <td class="min-w-40"><a href="{{ $system->path() }}" class="ssi-link font-semibold">{{ $system->name }}</a></td>
+                <td class="hidden whitespace-nowrap sm:table-cell">{{ $system->systemType ? $system->systemType->type : '' }}</td>
+                <td class="whitespace-nowrap">{{ $system->next_test_date ? date('F Y', strtotime($system->next_test_date)) : '' }}</td>
+                <td class="num hidden text-right md:table-cell">{{ $system->components_qty }}</td>
+              </tr>
+            @endforeach
+          </tbody>
         </table>
       </div>
-      <p id="systems-status" class="p-4 text-sm text-base-content/60" hidden></p>
-    @endcomponent
+    @else
+      <p class="p-4 text-sm text-base-content/60">No systems match these filters.</p>
+    @endif
+  @endcomponent
+
+  @include('partials.tw.pager', ['paginator' => $systems])
   </div>
 </main>
-
-<script type="application/json" id="systems-data">{!! json_encode($systems, JSON_HEX_TAG | JSON_HEX_AMP) !!}</script>
 @endsection
 
 @push('scripts')
-  <script src="/js/systems-filter.js?v=1"></script>
+  <script src="/js/live-filter.js?v=1"></script>
 @endpush
