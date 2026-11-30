@@ -55,7 +55,7 @@ class ManufacturersController extends Controller
 
     public function show(Request $request, Manufacturer $manufacturer)
     {
-        if ($request->has('sort')) {
+        if ($request->filled('sort')) {
             $components = Component::orderBy($request->sort)
                 ->where('manufacturer_id', $manufacturer->id)
                 ->get();

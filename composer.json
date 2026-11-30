@@ -1,33 +1,32 @@
 {
     "name": "laravel/laravel",
     "description": "The Laravel Framework.",
-    "keywords": ["framework", "laravel"],
+    "keywords": [
+        "framework",
+        "laravel"
+    ],
     "license": "MIT",
     "type": "project",
     "require": {
-        "php": ">=5.6.4",
-        "laravel/framework": "5.4.*",
-        "nesbot/carbon": "^1.21",
+        "php": ">=7.0.0",
+        "laravel/framework": "5.5.*",
+        "nesbot/carbon": "^1.22",
         "league/flysystem-aws-s3-v3": "^1.0",
         "intervention/image": "^2.3",
-        "spatie/laravel-activitylog": "^1.12",
+        "spatie/laravel-activitylog": "^2.0",
         "aws/aws-sdk-php": "~3.0",
         "laravel/tinker": "^1.0",
-        "spatie/laravel-backup": "^4.12",
-        "sentry/sentry-laravel": "^0.7.0",
-        "barryvdh/laravel-snappy": "^0.3.3",
+        "spatie/laravel-backup": "^5.0",
+        "sentry/sentry-laravel": "^0.8",
+        "barryvdh/laravel-snappy": "^0.4",
         "spatie/laravel-permission": "^2.7"
     },
     "require-dev": {
         "fzaninotto/faker": "~1.4",
-        "mockery/mockery": "0.9.*",
-        "phpunit/phpunit": "~5.7",
-        "symfony/css-selector": "3.1.*",
-        "symfony/dom-crawler": "3.1.*",
-        "filp/whoops": "^2.1",
-        "barryvdh/laravel-debugbar": "^2.3",
-        "laravel/dusk": "^1.1",
-        "xethron/migrations-generator": "^2.0"
+        "mockery/mockery": "~1.0",
+        "phpunit/phpunit": "~6.0",
+        "filp/whoops": "~2.0",
+        "barryvdh/laravel-debugbar": "^3.0"
     },
     "autoload": {
         "classmap": [
@@ -47,25 +46,38 @@
         "psr-4": {
             "Tests\\": "tests/"
         },
-        "files": ["tests/utilities/functions.php"]
+        "files": [
+            "tests/utilities/functions.php"
+        ]
     },
     "scripts": {
         "post-root-package-install": [
-            "php -r \"file_exists('.env') || copy('.env.example', '.env');\""
+            "@php -r \"file_exists('.env') || copy('.env.example', '.env');\""
         ],
         "post-create-project-cmd": [
-            "php artisan key:generate"
+            "@php artisan key:generate"
         ],
-        "post-install-cmd": [
-            "Illuminate\\Foundation\\ComposerScripts::postInstall",
-            "php artisan optimize"
-        ],
-        "post-update-cmd": [
-            "Illuminate\\Foundation\\ComposerScripts::postUpdate",
-            "php artisan optimize"
+        "post-autoload-dump": [
+            "Illuminate\\Foundation\\ComposerScripts::postAutoloadDump",
+            "@php artisan package:discover"
         ]
     },
     "config": {
-        "preferred-install": "dist"
+        "preferred-install": "dist",
+        "sort-packages": true,
+        "optimize-autoloader": true,
+        "platform": {
+            "php": "7.0.33"
+        },
+        "allow-plugins": {
+            "kylekatarnls/update-helper": false
+        }
+    },
+    "extra": {
+        "laravel": {
+            "dont-discover": [
+                "barryvdh/laravel-debugbar"
+            ]
+        }
     }
 }
