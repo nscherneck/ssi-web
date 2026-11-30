@@ -2,7 +2,6 @@
 namespace App\Http\Controllers;
 
 use App\Site;
-use App\Photo;
 use App\State;
 use App\Customer;
 use App\SystemType;
@@ -21,21 +20,7 @@ class SiteController extends Controller
             ->orderBy('id', 'desc')
             ->get();
 
-        // Newest photo of any system at each site, for the map pop-up: [site_id => Photo].
-        $sitePhotos = Photo::select('photos.*', 'systems.site_id as photo_site_id')
-            ->join('systems', 'systems.id', '=', 'photos.photoable_id')
-            ->whereIn('photos.id', function ($query) use ($sites) {
-                $query->selectRaw('max(p.id)')
-                    ->from('photos as p')
-                    ->join('systems as s', 's.id', '=', 'p.photoable_id')
-                    ->where('p.photoable_type', 'App\\System')
-                    ->whereIn('s.site_id', $sites->pluck('id')->all() ?: [0])
-                    ->groupBy('s.site_id');
-            })
-            ->get()
-            ->keyBy('photo_site_id');
-
-        return view('sites.index', compact('sites', 'sitePhotos'));
+        return view('sites.index', compact('sites'));
     }
 
     public function show(Site $site)

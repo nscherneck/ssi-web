@@ -2,11 +2,13 @@
     <div id="map_canvas" class="mapping h-full w-full"></div>
 </div>
 
-{{-- Google's info window wraps content in .gm-style-iw-d, which shows scroll bars even when
-     the content fits. The pop-up has a fixed size, so turn scrolling off there. --}}
+{{-- The site pop-up is one line, Customer › Site, in Google's header row beside the close X.
+     The body below it is left empty, so hide it and trim Google's padding. --}}
 <style>
-  .gm-style-iw-d:has(.ssi-map-popup) { overflow: hidden !important; max-height: none !important; }
-  .gm-style-iw-c:has(.ssi-map-popup) { max-height: none !important; }
+  .gm-style-iw-c:has(.ssi-map-popup) { padding: 0 0 0 12px !important; max-height: none !important; }
+  .gm-style-iw-c:has(.ssi-map-popup) .gm-style-iw-ch { padding-top: 0 !important; align-self: center; }
+  .gm-style-iw-c:has(.ssi-map-popup) .gm-style-iw-d { display: none !important; }
+  .gm-style-iw-c:has(.ssi-map-popup) .gm-style-iw-chr { align-items: center; }
 </style>
 
 <script src="/js/vendor/markerclusterer-2.5.3.min.js"></script>
@@ -32,8 +34,7 @@
       map.setTilt(45);
 
       // One entry per site, in the same order as the table rows (data-index).
-      var markers = {!! json_encode($sites->map(function ($site) use ($sitePhotos) {
-          $photo = $sitePhotos->get($site->id);
+      var markers = {!! json_encode($sites->map(function ($site) {
           return [
               'lat' => (float) $site->lat,
               'lon' => (float) $site->lon,
@@ -41,7 +42,6 @@
               'customerUrl' => $site->customer->path(),
               'site' => $site->name,
               'siteUrl' => $site->path(),
-              'photo' => $photo ? ['thumb' => $photo->thumbnailUrl(), 'full' => $photo->url(), 'url' => $photo->pagePath()] : null,
           ];
       })->values(), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) !!};
 
@@ -57,24 +57,13 @@
           a.href = href;
           return a;
       }
-      // Two columns: the site's photo (when it has one) on the left, Customer › Site on the right.
+      // One line: Customer › Site. It goes in the info window's header, beside the close X.
       function popup(s) {
-          var box = el('div', 'ssi-map-popup flex items-center gap-3 font-sans text-sm text-neutral-800 ' + (s.photo ? 'w-72' : 'max-w-64'));
-          if (s.photo) {
-              var pic = link(s.photo.url, '', 'block h-20 w-28 flex-none overflow-hidden rounded-md bg-neutral-100');
-              var img = el('img', 'h-full w-full object-cover');
-              img.src = s.photo.thumb;
-              img.alt = s.site;
-              img.onerror = function () { img.onerror = null; img.src = s.photo.full; };
-              pic.appendChild(img);
-              box.appendChild(pic);
-          }
-          var text = el('div', 'min-w-0 flex-1 leading-snug');
-          text.appendChild(link(s.customerUrl, s.customer, 'text-neutral-500 hover:underline'));
-          text.appendChild(el('span', 'px-1 text-neutral-400', '\u203a'));
-          text.appendChild(link(s.siteUrl, s.site, 'font-semibold text-blue-700 hover:underline'));
-          box.appendChild(text);
-          return box;
+          var line = el('div', 'ssi-map-popup py-2 pr-1 font-sans text-sm leading-snug text-neutral-800');
+          line.appendChild(link(s.customerUrl, s.customer, 'text-neutral-500 hover:underline'));
+          line.appendChild(el('span', 'px-1 text-neutral-400', '\u203a'));
+          line.appendChild(link(s.siteUrl, s.site, 'font-semibold text-blue-700 hover:underline'));
+          return line;
       }
 
       // Display multiple markers on a map
@@ -91,7 +80,12 @@
           // Allow each marker to have an info window
           google.maps.event.addListener(marker, 'click', (function(marker, i) {
               return function() {
-                  infoWindow.setContent(popup(markers[i]));
+                  if (infoWindow.setHeaderContent) {
+                      infoWindow.setHeaderContent(popup(markers[i]));
+                      infoWindow.setContent(el('span'));
+                  } else {
+                      infoWindow.setContent(popup(markers[i])); // older Maps API: no header slot
+                  }
                   infoWindow.open(map, marker);
               }
           })(marker, i));
