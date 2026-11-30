@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 use App\System;
 use App\Component;
 use App\Document;
+use App\Photo;
 use App\Manufacturer;
 use DB;
 use Illuminate\Http\Request;
@@ -67,6 +68,17 @@ class ComponentController extends Controller
             ->where('documentable_type', 'App\Component')
             ->get();
         $photos = $component->photos()->orderBy('created_at', 'desc')->get();
+
+        // System photos from every system this component is installed in,
+        // kept separate from the component's own photos. Paginated because
+        // a common part can be in many systems.
+        $installedSystemIds = $component->systems()->pluck('systems.id')->unique()->values()->all();
+        $installedPhotos = Photo::where('photoable_type', 'App\System')
+            ->whereIn('photoable_id', $installedSystemIds ?: [0])
+            ->with('photoable.site.customer')
+            ->orderBy('created_at', 'desc')
+            ->paginate(24, ['*'], 'installed_page')
+            ->fragment('installed-photos');
         $componentCategories = DB::table('component_category')
             ->orderBy('name', 'asc')
             ->get();
@@ -76,6 +88,7 @@ class ComponentController extends Controller
                 'component',
                 'documents',
                 'photos',
+                'installedPhotos',
                 'componentCategories'
             )
         );
