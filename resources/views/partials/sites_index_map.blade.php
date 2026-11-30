@@ -24,54 +24,85 @@
       map = new google.maps.Map(document.getElementById("map_canvas"), mapOptions);
       map.setTilt(45);
 
-      // Multiple Markers
-      var markers = [
-          @foreach($sites as $site)
-            ['{{ $site->customer->name }} | {{ $site->name }}', {{ $site->lat }}, {{ $site->lon }}],
-          @endforeach
-      ];
+      // One entry per site, in the same order as the table rows (data-index).
+      var markers = {!! json_encode($sites->map(function ($site) use ($sitePhotos) {
+          $photo = $sitePhotos->get($site->id);
+          return [
+              'lat' => (float) $site->lat,
+              'lon' => (float) $site->lon,
+              'customer' => $site->customer->name,
+              'customerUrl' => $site->customer->path(),
+              'site' => $site->name,
+              'siteUrl' => $site->path(),
+              'place' => trim($site->address1 . ', ' . $site->city . ($site->state ? ', ' . $site->state->abbreviated : ''), ', '),
+              'photo' => $photo ? ['thumb' => $photo->thumbnailUrl(), 'full' => $photo->url(), 'url' => $photo->pagePath()] : null,
+              'systems' => $site->systems->map(function ($system) {
+                  return ['name' => $system->name, 'url' => $system->path(), 'type' => $system->systemType ? $system->systemType->type : ''];
+              })->values(),
+          ];
+      })->values(), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) !!};
 
-      // Info Window Content
-      var infoWindowContent = [
-          @foreach($sites as $site)
-            ['<div class="info_content">' +
-            '<h5><a href="{{ $site->customer->path() }}" target="blank">{{ $site->customer->name }}</a> {{ config('constants.SEPARATOR') }} <a href="{{ $site->path() }}" target="blank">{{ $site->name }}</a></h5>' +
-            '<p><small><strong>' +
-            @foreach($site->systems as $system)
-                '<a href="{{ $system->path() }}" target="blank">{{ $system->name }}</a><br>' +
-                @if($system->next_test_date)'&nbsp;&nbsp;&nbsp;&nbsp;Next Test Due By: {{ $system->formatted_next_test_date }}<br>' + @endif
-                @foreach($system->tests as $test)
-                  '&nbsp;&nbsp;&nbsp;&nbsp;<a href="{{ $test->path() }}" target="blank">{{ $test->formatted_test_date }} {{ config('constants.SEPARATOR') }} {{ $test->testType->name }}</a><br>' +
-                @endforeach
-                '<br>' +
-            @endforeach
-            '</small></p>' +
-            '</div>'],
-          @endforeach
-      ];
+      // Pop-up content, built as elements so names never need HTML escaping.
+      function el(tag, className, text) {
+          var node = document.createElement(tag);
+          if (className) { node.className = className; }
+          if (text) { node.textContent = text; }
+          return node;
+      }
+      function link(href, text, className) {
+          var a = el('a', className, text);
+          a.href = href;
+          return a;
+      }
+      function popup(s) {
+          var box = el('div', 'flex w-64 max-w-full flex-col gap-2 font-sans text-sm text-neutral-800');
+          if (s.photo) {
+              var pic = link(s.photo.url, '', 'block overflow-hidden rounded-md bg-neutral-100');
+              var img = el('img', 'h-36 w-full object-cover');
+              img.src = s.photo.thumb;
+              img.alt = s.site;
+              img.onerror = function () { img.onerror = null; img.src = s.photo.full; };
+              pic.appendChild(img);
+              box.appendChild(pic);
+          }
+          var head = el('div');
+          head.appendChild(link(s.customerUrl, s.customer, 'block text-xs text-neutral-500 hover:underline'));
+          head.appendChild(link(s.siteUrl, s.site, 'block text-base font-semibold leading-snug text-blue-700 hover:underline'));
+          if (s.place) { head.appendChild(el('div', 'text-xs text-neutral-500', s.place)); }
+          box.appendChild(head);
+          if (s.systems.length) {
+              var list = el('ul', 'flex flex-col gap-1 border-t border-neutral-200 pt-2');
+              s.systems.forEach(function (sys) {
+                  var li = el('li', 'flex items-baseline justify-between gap-3');
+                  li.appendChild(link(sys.url, sys.name, 'font-medium text-blue-700 hover:underline'));
+                  if (sys.type) { li.appendChild(el('span', 'shrink-0 text-xs text-neutral-500', sys.type)); }
+                  list.appendChild(li);
+              });
+              box.appendChild(list);
+          }
+          return box;
+      }
 
       // Display multiple markers on a map
-      var infoWindow = new google.maps.InfoWindow(), marker, i;
+      var infoWindow = new google.maps.InfoWindow({ maxWidth: 300 }), marker, i;
       var mapMarkers = [];
 
       // Loop through our array of markers & place each one on the map
       for( i = 0; i < markers.length; i++ ) {
-          var position = new google.maps.LatLng(markers[i][1], markers[i][2]);
+          var position = new google.maps.LatLng(markers[i].lat, markers[i].lon);
           bounds.extend(position);
-          marker = ssiMaps.marker(position, markers[i][0]);
+          marker = ssiMaps.marker(position, markers[i].customer + ' | ' + markers[i].site);
           mapMarkers.push(marker);
 
           // Allow each marker to have an info window
           google.maps.event.addListener(marker, 'click', (function(marker, i) {
               return function() {
-                  infoWindow.setContent(infoWindowContent[i][0]);
+                  infoWindow.setContent(popup(markers[i]));
                   infoWindow.open(map, marker);
               }
           })(marker, i));
-
-          // Automatically center the map fitting all markers on the screen
-          map.fitBounds(bounds);
       }
+      map.fitBounds(bounds);
 
       // Small dots; overlapping sites are grouped into a numbered circle
       var clusterer = ssiMaps.cluster(map, mapMarkers);
