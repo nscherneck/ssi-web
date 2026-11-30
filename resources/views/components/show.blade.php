@@ -129,6 +129,10 @@
       @endcomponent
     </div>
   </div>
+
+  @if ($installedPhotos->total() > 0)
+    @include('components.partials.installed_photos')
+  @endif
 </main>
 
 @can('Edit Component')
