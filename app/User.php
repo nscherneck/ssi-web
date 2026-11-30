@@ -25,9 +25,11 @@ class User extends Authenticatable
         'remember_token',
         ];
 
-    protected $dates = [
-        'last_login'
-        ];
+    protected $casts = [
+
+        'last_login' => 'datetime',
+
+    ];
 
     /**
      * Whether this user is an administrator: holds a role named "admin"

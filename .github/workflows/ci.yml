@@ -11,7 +11,8 @@ jobs:
 
     services:
       mysql:
-        image: mysql:5.7
+        # Laravel Cloud's managed MySQL is 8.x.
+        image: mysql:8.0
         env:
           MYSQL_ROOT_PASSWORD: root
           MYSQL_DATABASE: ssiweb_test
@@ -32,9 +33,9 @@ jobs:
 
       - uses: shivammathur/setup-php@v2
         with:
-          php-version: '7.0'
-          extensions: mbstring, pdo_mysql, gd, exif
-          tools: composer:v2.2
+          php-version: '8.4'
+          extensions: mbstring, pdo_mysql, gd, exif, zip, bcmath
+          tools: composer:v2
           coverage: none
 
       - name: Install dependencies
@@ -45,16 +46,18 @@ jobs:
           cp .env.example .env
           php artisan key:generate
 
-      - name: Load production schema baseline
-        run: mysql -h 127.0.0.1 -u root -proot ssiweb_test < database/schema/mysql-schema.sql
+      # On an empty database Laravel loads database/schema/mysql-schema.sql (the
+      # production structure) and then runs the newer migrations, exactly like a
+      # fresh Laravel Cloud database would.
+      - name: Migrate (schema baseline + new migrations)
+        run: php artisan migrate --force
 
-      - name: Run pending migrations (must only create new things)
+      - name: Check config, routes and every Blade view compile
         run: |
-          php artisan migrate --pretend --force
-          php artisan migrate --force
-
-      - name: Check routes load
-        run: php artisan route:list > /dev/null
+          php artisan config:cache
+          php artisan route:cache
+          php artisan view:cache
+          php artisan optimize:clear
 
       - name: Run tests
         run: vendor/bin/phpunit

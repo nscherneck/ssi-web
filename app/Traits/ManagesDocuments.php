@@ -2,7 +2,6 @@
 
 namespace App\Traits;
 
-use Illuminate\Support\Facades\Input;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Storage;
 
@@ -39,25 +38,12 @@ trait ManagesDocuments
 
     private function getShortTermAccessToFileFromS3($document)
     {
-        $disk = Storage::disk('s3');
         $fileName = "{$document->file_name}.{$document->ext}";
         $filePath = "{$document->path}/{$document->file_name}.{$document->ext}";
 
-        $command = $disk->getDriver()
-            ->getAdapter()
-            ->getClient()
-            ->getCommand('GetObject', [
-                'Bucket' => config('filesystems.disks.s3.bucket'),
-                'Key' => $filePath,
-                'ResponseContentDisposition' => 'inline; filename="' . $this->convertFilenameForSafeS3Response($fileName) . '"',
-            ]);
-
-        $request = $disk->getDriver()
-            ->getAdapter()
-            ->getClient()
-            ->createPresignedRequest($command, '+5 minutes');
-
-        return (string) $request->getUri();
+        return Storage::disk('s3')->temporaryUrl($filePath, now()->addMinutes(5), [
+            'ResponseContentDisposition' => 'inline; filename="' . $this->convertFilenameForSafeS3Response($fileName) . '"',
+        ]);
     }
 
     private function convertFilenameForSafeS3Response($fileName)

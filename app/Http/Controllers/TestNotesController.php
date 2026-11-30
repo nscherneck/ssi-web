@@ -23,7 +23,7 @@ class TestNotesController extends Controller
 
         flash('Success!', 'Note added.');
 
-        return redirect()->route('test_show', ['id' => $test->id]);
+        return redirect()->route('test_show', [$test->id]);
     }
 
     public function update(Request $request, Test $test, TestNote $testNote)
@@ -33,7 +33,7 @@ class TestNotesController extends Controller
 
         flash('Success!', 'Note updated.', 'success');
 
-        return redirect()->route('test_show', ['id' => $test->id]);
+        return redirect()->route('test_show', [$test->id]);
     }
 
     public function destroy(Test $test, TestNote $testNote)
@@ -42,6 +42,6 @@ class TestNotesController extends Controller
 
         flash('Success!', 'Note deleted.', 'danger');
 
-        return redirect()->route('test_show', ['id' => $test->id]);
+        return redirect()->route('test_show', [$test->id]);
     }
 }

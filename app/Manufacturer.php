@@ -45,7 +45,7 @@ class Manufacturer extends Model
     public function getAbbreviatedWebAttribute()
     {
         if (strlen($this->web) > 50) {
-            return str_limit($this->web, 50);
+            return \Illuminate\Support\Str::limit($this->web, 50);
         }
 
         return $this->web;
@@ -53,6 +53,6 @@ class Manufacturer extends Model
     
     public function getPluralizedComponentAttribute()
     {
-        return str_plural('Component', $this->components()->count());
+        return \Illuminate\Support\Str::plural('Component', $this->components()->count());
     }
 }

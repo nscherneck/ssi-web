@@ -30,7 +30,7 @@
   <div id="systems-header" data-live-region>
   @component('ui.page-header', [
     'title' => 'Systems',
-    'subtitle' => number_format($systems->total()) . ' ' . str_plural('system', $systems->total()),
+    'subtitle' => number_format($systems->total()) . ' ' . \Illuminate\Support\Str::plural('system', $systems->total()),
     'icon' => 'system',
   ])
   @endcomponent

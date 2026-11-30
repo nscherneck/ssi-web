@@ -23,7 +23,7 @@ class TestDeficienciesController extends Controller
 
         flash('Success!', 'Deficiency added.');
 
-        return redirect()->route('test_show', ['id' => $test->id]);
+        return redirect()->route('test_show', [$test->id]);
     }
 
     public function update(Request $request, Test $test, testDeficiency $testDeficiency)
@@ -33,7 +33,7 @@ class TestDeficienciesController extends Controller
 
         flash('Success!', 'Deficiency updated.', 'success');
 
-        return redirect()->route('test_show', ['id' => $test->id]);
+        return redirect()->route('test_show', [$test->id]);
     }
 
     public function destroy(Test $test, TestDeficiency $testDeficiency)
@@ -42,6 +42,6 @@ class TestDeficienciesController extends Controller
 
         flash('Success!', 'Deficiency deleted.', 'danger');
 
-        return redirect()->route('test_show', ['id' => $test->id]);
+        return redirect()->route('test_show', [$test->id]);
     }
 }

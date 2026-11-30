@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use Tests\TestCase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * Loads the main pages as a logged-in admin and checks that each one renders.
@@ -35,7 +36,7 @@ class SmokeTest extends TestCase
     protected $user;
     protected $ids = [];
 
-    public function setUp()
+    protected function setUp(): void
     {
         parent::setUp();
         $this->seedSampleData();
@@ -45,7 +46,7 @@ class SmokeTest extends TestCase
     /**
      * Every GET page that takes no special input, with ids filled in from the sample data.
      */
-    public function pageProvider()
+    public static function pageProvider(): array
     {
         // Not listed: /customer, /sales, /fleet and /team. Those routes were already
         // broken before the upgrade (missing view or controller method) and nothing links to them.
@@ -82,9 +83,7 @@ class SmokeTest extends TestCase
         ];
     }
 
-    /**
-     * @dataProvider pageProvider
-     */
+    #[DataProvider('pageProvider')]
     public function test_page_renders($path)
     {
         $url = preg_replace_callback('/\{(\w+)\}/', function ($m) {
@@ -110,6 +109,115 @@ class SmokeTest extends TestCase
         $this->withExceptionHandling()->get('/')->assertRedirect('/login');
     }
 
+    public function test_login_with_correct_password_works()
+    {
+        auth()->logout();
+
+        $this->post('/login', ['email' => 'smoke-test@example.com', 'password' => 'secret'])
+            ->assertRedirect('/home');
+
+        $this->assertAuthenticatedAs($this->user);
+        $this->assertNotNull($this->user->fresh()->last_login, 'login listener should set last_login');
+    }
+
+    public function test_login_with_wrong_password_fails()
+    {
+        auth()->logout();
+
+        $this->withExceptionHandling()
+            ->post('/login', ['email' => 'smoke-test@example.com', 'password' => 'wrong'])
+            ->assertSessionHasErrors('email');
+
+        $this->assertGuest();
+    }
+
+    public function test_test_report_pdf_downloads()
+    {
+        $response = $this->get('/tests/report/' . $this->ids['test']);
+
+        $response->assertStatus(200);
+        $this->assertStringStartsWith('%PDF', $response->getContent());
+    }
+
+    public function test_weekly_update_email_renders()
+    {
+        $html = (new \App\Mail\WeeklyUpdate)->render();
+
+        $this->assertNotEmpty($html);
+    }
+
+    public function test_create_customer()
+    {
+        $this->post('/customers', [
+            'name' => 'New Customer', 'address1' => '9 Elm St', 'city' => 'Salem',
+            'state_id' => (string) $this->ids['state'], 'zip' => '97301',
+        ])->assertRedirect();
+
+        $this->assertDatabaseHas('customers', ['name' => 'New Customer', 'slug' => 'new-customer']);
+        $this->assertDatabaseHas('activity_log', ['description' => 'created', 'subject_type' => 'App\Customer']);
+    }
+
+    public function test_create_test_and_note()
+    {
+        $this->post('/system/' . $this->ids['system'] . '/tests/store', [
+            'test_date' => '2026-06-01', 'technician_id' => $this->user->id,
+            'test_type_id' => $this->ids['test_type'], 'test_result_id' => $this->ids['test_result'],
+        ])->assertRedirect();
+
+        $test = \App\Test::latest('id')->first();
+        $this->assertEquals('2026-06-01', $test->test_date->format('Y-m-d'));
+
+        $this->post('/tests/' . $test->id . '/testnotes/store', ['note' => 'All good'])
+            ->assertRedirect('/tests/' . $test->id);
+
+        $this->assertDatabaseHas('test_notes', ['test_id' => $test->id, 'note' => 'All good']);
+    }
+
+    public function test_update_system_notes_is_logged()
+    {
+        $this->put('/systems/' . $this->ids['system'], [
+            'name' => 'Server Room', 'system_type_id' => $this->ids['system_type'],
+            'install_date' => '2015-01-01', 'notes' => 'Updated notes', 'is_active' => 1,
+        ])->assertRedirect();
+
+        $this->assertDatabaseHas('systems', ['id' => $this->ids['system'], 'notes' => 'Updated notes']);
+        $this->assertDatabaseHas('activity_log', ['description' => 'updated', 'subject_type' => 'App\System', 'subject_id' => $this->ids['system']]);
+    }
+
+    public function test_pin_and_unpin()
+    {
+        $this->post('/pins', ['type' => 'site', 'id' => $this->ids['site']])->assertRedirect();
+        $pin = \App\Pin::first();
+        $this->assertNotNull($pin);
+
+        $this->delete('/pins/' . $pin->id)->assertRedirect();
+        $this->assertDatabaseMissing('pins', ['id' => $pin->id]);
+    }
+
+    public function test_system_photo_upload_and_rotate()
+    {
+        \Illuminate\Support\Facades\Storage::fake('s3');
+
+        $this->post('/systems/' . $this->ids['system'] . '/photos', [
+            'image' => \Illuminate\Http\UploadedFile::fake()->image('panel.jpg', 800, 600),
+            'caption' => 'Panel',
+        ])->assertRedirect();
+
+        $photo = \App\Photo::latest('id')->first();
+        $full = "{$photo->path}/{$photo->file_name}.{$photo->ext}";
+        $thumb = "{$photo->path}/thumbnails/thumb-{$photo->file_name}.{$photo->ext}";
+        \Illuminate\Support\Facades\Storage::disk('s3')->assertExists([$full, $thumb]);
+
+        [$width, $height] = getimagesizefromstring(\Illuminate\Support\Facades\Storage::disk('s3')->get($thumb));
+        $this->assertSame([300, 300], [$width, $height]);
+
+        // Rotating 90 degrees swaps width and height of the full-size image.
+        $this->put('/systems/photos/' . $photo->id . '/rotateleft')->assertRedirect();
+        $photo->refresh();
+        [$width, $height] = getimagesizefromstring(\Illuminate\Support\Facades\Storage::disk('s3')->get("{$photo->path}/{$photo->file_name}.{$photo->ext}"));
+        $this->assertSame([600, 800], [$width, $height]);
+    }
+
     protected function seedSampleData()
     {
         $now = date('Y-m-d H:i:s');
@@ -128,7 +236,7 @@ class SmokeTest extends TestCase
             $permission = \Spatie\Permission\Models\Permission::create(['name' => $name, 'guard_name' => 'web']);
             $this->user->givePermissionTo($permission);
         }
-        app(\Spatie\Permission\PermissionRegistrar::class)->registerPermissions();
+        app(\Spatie\Permission\PermissionRegistrar::class)->forgetCachedPermissions();
 
         $branch = DB::table('branch_offices')->insertGetId([
             'name' => 'Main', 'address1' => '1 Main St', 'city' => 'Portland', 'state_id' => $state, 'zip' => '97201',
@@ -181,6 +289,7 @@ class SmokeTest extends TestCase
         $this->ids = [
             'customer' => $customer, 'site' => $site, 'system' => $system, 'system_type' => $systemType,
             'test' => $test, 'manufacturer' => $manufacturer, 'component' => $component,
+            'state' => $state, 'test_type' => $testType, 'test_result' => $testResult,
         ];
     }
 }

@@ -7,7 +7,6 @@ use App\Component;
 use App\Traits\ManagesDocuments;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Input;
 
 class ComponentDocumentsController extends \App\Http\Controllers\Controller
 {
@@ -40,7 +39,7 @@ class ComponentDocumentsController extends \App\Http\Controllers\Controller
     public function store(Request $request, Component $component)
     {
         $folder = 'customer-data/component_documents';
-        $this->getUploadedFile(Input::file('document'));
+        $this->getUploadedFile(request()->file('document'));
         $fileName = $this->generateFileName();
         $this->setFileAttributes($fileName, $folder);
         $this->saveFileToStorage();
@@ -58,7 +57,7 @@ class ComponentDocumentsController extends \App\Http\Controllers\Controller
 
         flash('Success!', 'Document added.');
 
-        return redirect()->route('component_show', ['id' => $component->id]);
+        return redirect()->route('component_show', [$component->id]);
     }
 
     private function generateFileName()
@@ -115,6 +114,6 @@ class ComponentDocumentsController extends \App\Http\Controllers\Controller
 
         flash('Success!', 'Document deleted.', 'danger');
 
-        return redirect()->route('component_show', ['id' => $component->id]);
+        return redirect()->route('component_show', [$component->id]);
     }
 }

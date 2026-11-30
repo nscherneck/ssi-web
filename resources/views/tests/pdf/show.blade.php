@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <title>Test Report // {{ $test->system->site->customer->name }}</title>
-    <link rel="stylesheet" href="{{ $basePath }}/public/css/tests_pdf.css">
+    <style>body { font-family: sans-serif; }</style>
 </head>
 <body>
 <table border="0" width=100%>
@@ -92,11 +92,11 @@
 <table border="0" width=100%>
   <tr>
       <td align="left">
-          @if ($test->deficiencies->count() > 0)
+          @if ($test->testDeficiencies->count() > 0)
               <h4>Deficiencies</h4>
               <small>
               <ol>
-                  @foreach ($test->deficiencies as $deficiencies)
+                  @foreach ($test->testDeficiencies as $deficiencies)
                       <li>{{ $deficiencies->description }}</li>
                   @endforeach
               </ol>

@@ -32,11 +32,10 @@ Route::get('fleet', 'PagesController@fleet')->name('fleet');
 Route::get('team', 'PagesController@team')->name('team');
 Route::get('admin', 'PagesController@admin')->middleware('auth', 'permission:Admin Dashboard')->name('admin');
 
+// Test report as a PDF (dompdf; wkhtmltopdf isn't available on Laravel Cloud).
 Route::get('/tests/report/{test}', function (Test $test) {
-    $basePath = base_path();
-    $pdf = App::make('snappy.pdf.wrapper');
-    $pdf = PDF::loadView('tests.pdf.show', ['test' => $test, 'basePath' => $basePath]);
-    return $pdf->download('test-report.pdf');
+    return \Barryvdh\DomPDF\Facade\Pdf::loadView('tests.pdf.show', ['test' => $test])
+        ->download('test-report.pdf');
 });
 
 // ADMIN DASHBOARD ROUTES

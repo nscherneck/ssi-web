@@ -2,41 +2,26 @@
 
 namespace App\Providers;
 
-use Validator;
 use App\WorkOrder;
 use App\Observers\WorkOrderObserver;
-use App\Http\Validators\HashValidator;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
 {
-    /**
-     * Bootstrap any application services.
-     *
-     * @return void
-     */
-    public function boot()
+    public function register(): void
     {
-        Validator::resolver(function($translator, $data, $rules, $messages) {
-          return new HashValidator($translator, $data, $rules, $messages);
-      });
-
-        WorkOrder::observe(WorkOrderObserver::class);
+        //
     }
 
-    /**
-     * Register any application services.
-     *
-     * @return void
-     */
-    public function register()
+    public function boot(): void
     {
-        if ($this->app->environment('local')) {
-            // Providers
-            $this->app->register('Barryvdh\Debugbar\ServiceProvider');
+        // 'hash:<hashed value>' rule: the input must match the given password hash.
+        Validator::extend('hash', function ($attribute, $value, $parameters) {
+            return isset($parameters[0]) && Hash::check($value, $parameters[0]);
+        });
 
-            // Aliases
-            $this->app->alias('Debugbar', 'Barryvdh\Debugbar\Facade');
-        }
+        WorkOrder::observe(WorkOrderObserver::class);
     }
 }

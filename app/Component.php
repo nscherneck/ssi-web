@@ -103,7 +103,7 @@ class Component extends Model
     public function getFormattedDescriptionAttribute()
     {
         if (strlen($this->description) > 100) {
-            return str_limit($this->description, 100);
+            return \Illuminate\Support\Str::limit($this->description, 100);
         }
 
         return $this->description;

@@ -8,7 +8,7 @@
 
   @component('ui.page-header', [
     'title' => 'Sites',
-    'subtitle' => $sites->count() . ' ' . str_plural('site', $sites->count()),
+    'subtitle' => $sites->count() . ' ' . \Illuminate\Support\Str::plural('site', $sites->count()),
     'icon' => 'site',
   ])
   @endcomponent

@@ -4,6 +4,7 @@ namespace App;
 
 use App\Traits\CreatedUpdatedInfo;
 use Illuminate\Database\Eloquent\Model;
+use Spatie\Activitylog\LogOptions;
 use Spatie\Activitylog\Traits\LogsActivity;
 
 class Customer extends Model
@@ -24,9 +25,9 @@ class Customer extends Model
      *
      * @var array
      */
-    protected $dates = [
-        'created_at',
-        'updated_at',
+    protected $casts = [
+        'created_at' => 'datetime',
+        'updated_at' => 'datetime',
     ];
 
     /**
@@ -58,9 +59,11 @@ class Customer extends Model
      *
      * @link https://github.com/spatie/laravel-activitylog GitHub repo for the Spatie package
      */
-    protected static $logAttributes = [
-        'notes',
-    ];
+
+    public function getActivitylogOptions(): LogOptions
+    {
+        return LogOptions::defaults()->logOnly(['notes']);
+    }
 
     /**
      * The "booting" method of Customer.

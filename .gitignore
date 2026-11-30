@@ -15,3 +15,9 @@ ssi-extranet.sublime-workspace
 
 # Tailwind standalone CLI + daisyUI plugin (downloaded by bin/build-css.sh)
 /.tailwind
+
+# Laravel 13
+.phpunit.result.cache
+/.phpunit.cache
+/storage/framework/testing
+/storage/pail

@@ -25,7 +25,7 @@
   <div id="tests-header" data-live-region>
   @component('ui.page-header', [
     'title' => 'ITM',
-    'subtitle' => 'Inspection, Tests & Maintenance · ' . number_format($tests->total()) . ' ' . str_plural('record', $tests->total()),
+    'subtitle' => 'Inspection, Tests & Maintenance · ' . number_format($tests->total()) . ' ' . \Illuminate\Support\Str::plural('record', $tests->total()),
     'icon' => 'check-circle',
     'crumbs' => ['Service' => '/service/home', 'ITM' => null],
   ])

@@ -4,6 +4,7 @@ namespace App;
 
 use App\Traits\CreatedUpdatedInfo;
 use Illuminate\Database\Eloquent\Model;
+use Spatie\Activitylog\LogOptions;
 use Spatie\Activitylog\Traits\LogsActivity;
 
 class Test extends Model
@@ -12,11 +13,15 @@ class Test extends Model
 
     // protected $with = ['testType', 'testResult'];
 
-    protected $dates = [
-        'test_date',
-        'updated_at',
-        'created_at'
-        ];
+    protected $casts = [
+
+        'test_date' => 'datetime',
+
+        'updated_at' => 'datetime',
+
+        'created_at' => 'datetime',
+
+    ];
     protected $fillable = [
         'test_date',
         'added_by',
@@ -28,12 +33,11 @@ class Test extends Model
         'updated_by',
         'updated_at'
         ];
-    protected static $logAttributes = [
-        'test_date',
-        'test_type_id',
-        'test_result',
-        'system_id'
-        ];
+
+    public function getActivitylogOptions(): LogOptions
+    {
+        return LogOptions::defaults()->logOnly(['test_date', 'test_type_id', 'test_result', 'system_id']);
+    }
 
     public function system()
     {

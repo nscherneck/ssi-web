@@ -3,10 +3,9 @@
 namespace App\Traits;
 
 use Illuminate\Support\Facades\Config;
-use Intervention\Image\Facades\Image;
-use Intervention\Image\Image as InterventionImage;
+use Intervention\Image\Laravel\Facades\Image;
+use Intervention\Image\Interfaces\ImageInterface as InterventionImage;
 use Illuminate\Http\UploadedFile;
-use Illuminate\Support\Facades\Input;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Storage;
 
@@ -83,18 +82,19 @@ trait ManagesImages
 
     private function getUploadedFile()
     {
-        return $file = Input::file('image');
+        return $file = request()->file('image');
     }
 
     private function makeImageAndThumbnail()
     {
         $filePath = $this->file->getRealPath();
-        $fullSizeImageInstance = Image::make($filePath)->orientate();
+        // Images are rotated upright from their EXIF data when they are read.
+        $fullSizeImageInstance = Image::decodePath($filePath);
         $fullSizeImagePath = "{$this->destinationFullSizeImageFolder}/{$this->imageName}.{$this->extension}";
-        $thumbnailImageInstance = Image::make($filePath)->resize(
+        $thumbnailImageInstance = Image::decodePath($filePath)->resize(
             $this->thumbnailImageWidth,
             $this->thumbnailImageHeight
-        )->orientate();
+        );
         $thumbnailImagePath = "{$this->destinationThumbnailImageFolder}/{$this->thumbnailImagePrefix}{$this->imageName}.{$this->extension}";
 
         $this->uploadFullSizeImage($fullSizeImageInstance, $fullSizeImagePath);
@@ -113,8 +113,8 @@ trait ManagesImages
 
     private function newFileIsUploaded()
     {
-        if (empty(Input::file('image'))) {
-            throw new Exception('Image upload was unsuccessful.');
+        if (empty(request()->file('image'))) {
+            throw new \Exception('Image upload was unsuccessful.');
         }
         return true;
     }
@@ -123,7 +123,7 @@ trait ManagesImages
     {
         try {
             $this->newFileIsUploaded();
-        } catch (Exception $e) {
+        } catch (\Exception $e) {
             flash('Sorry!', 'Your image upload was unsuccessful.', 'warning');
             return back();
         }
@@ -149,20 +149,34 @@ trait ManagesImages
     private function getFromStorage($path)
     {
         $fileFromStorage = Storage::get($path);
-        return Image::make($fileFromStorage);
+        return Image::decodeBinary($fileFromStorage);
     }
 
     private function uploadToStorage(InterventionImage $image, $path)
     {
-        $streamedImage = $image->stream();
         Storage::put(
             $path,
-            $streamedImage->__toString()
+            (string) $this->encodeForPath($image, $path)
         );
         Storage::setVisibility(
             $path,
             'public'
         );
+    }
+
+    /**
+     * Encode in the format of the file extension, at the same JPEG quality (90)
+     * that Intervention 2 used by default.
+     */
+    private function encodeForPath(InterventionImage $image, $path)
+    {
+        $extension = strtolower(pathinfo($path, PATHINFO_EXTENSION));
+
+        if (in_array($extension, ['jpg', 'jpeg', 'webp'])) {
+            return $image->encodeUsingPath($path, quality: 90);
+        }
+
+        return $image->encodeUsingPath($path);
     }
 
     private function rotate($photo, $degrees)
@@ -172,17 +186,23 @@ trait ManagesImages
         $fullSizeFilePathWithUpdatedFileName = "{$photo->path}/{$this->imageName}.{$photo->ext}";
         $fullsizeRotatedImageInstance = $this->rotateImage($fullSizeFilePath, $degrees);
         $this->uploadToStorage($fullsizeRotatedImageInstance, $fullSizeFilePathWithUpdatedFileName);
-        $this->deleteFromStorage($fullSizeFilePath); // delete old version
+        // delete old version (unless the new name is the same, e.g. two rotations in one second)
+        if ($fullSizeFilePath !== $fullSizeFilePathWithUpdatedFileName) {
+            $this->deleteFromStorage($fullSizeFilePath);
+        }
         // thumbnail image
         $thumbnailFilePath = "{$photo->path}/thumbnails/thumb-{$photo->file_name}.{$photo->ext}";
         $thumbnailFilePathWithUpdatedFileName = "{$photo->path}/thumbnails/thumb-{$this->imageName}.{$photo->ext}";
         $thumbnailRotatedImageInstance = $this->rotateImage($thumbnailFilePath, $degrees);
         $this->uploadToStorage($thumbnailRotatedImageInstance, $thumbnailFilePathWithUpdatedFileName);
-        $this->deleteFromStorage($thumbnailFilePath); // delete old version
+        if ($thumbnailFilePath !== $thumbnailFilePathWithUpdatedFileName) {
+            $this->deleteFromStorage($thumbnailFilePath);
+        }
     }
 
     private function rotateImage($path, $degrees)
     {
-        return $this->getFromStorage($path)->rotate($degrees); // converts to Intervention instance
+        // Intervention 2 rotated counter-clockwise; Intervention 4 rotates clockwise.
+        return $this->getFromStorage($path)->rotate(-$degrees);
     }
 }
