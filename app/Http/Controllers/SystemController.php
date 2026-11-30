@@ -97,7 +97,7 @@ class SystemController extends Controller
         $system = new System;
         $system->site_id = $site->id;
         $system->name = $request->name;
-        $system->slug = str_slug($system->name, '-');
+        $system->slug = \Illuminate\Support\Str::slug($system->name, '-');
         $system->system_type_id = $request->system_type_id;
         $system->install_date = $request->install_date;
         $system->is_active = $request->is_active ?: 0;
@@ -121,7 +121,7 @@ class SystemController extends Controller
         ]);
 
         $system->name = $request->name;
-        $system->slug = str_slug($system->name, '-');
+        $system->slug = \Illuminate\Support\Str::slug($system->name, '-');
         $system->system_type_id = $request->system_type_id;
         $system->install_date = $request->install_date;
         $system->is_active = $request->is_active ?: 0;

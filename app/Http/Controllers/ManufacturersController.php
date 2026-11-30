@@ -100,6 +100,6 @@ class ManufacturersController extends Controller
 
         flash('Success!', 'Manufacturer updated', 'success');
 
-        return redirect()->route('manufacturer_show', ['id' => $manufacturer->id]);
+        return redirect()->route('manufacturer_show', [$manufacturer->id]);
     }
 }

@@ -5,6 +5,7 @@ use App\Traits\CreatedUpdatedInfo;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Database\Eloquent\Model;
+use Spatie\Activitylog\LogOptions;
 use Spatie\Activitylog\Traits\LogsActivity;
 
 class Site extends Model
@@ -28,9 +29,9 @@ class Site extends Model
      *
      * @var array
      */
-    protected $dates = [
-        'created_at',
-        'updated_at'
+    protected $casts = [
+        'created_at' => 'datetime',
+        'updated_at' => 'datetime',
     ];
 
     /**
@@ -61,9 +62,11 @@ class Site extends Model
     /**
      * The attributes to be logged using Spatie laravel-activitylog
      */
-    protected static $logAttributes = [
-        'notes'
-        ];
+
+    public function getActivitylogOptions(): LogOptions
+    {
+        return LogOptions::defaults()->logOnly(['notes']);
+    }
 
     /**
      * Get the Customer that this Site belongs to
@@ -182,7 +185,7 @@ class Site extends Model
 
             // Cache good answers for a day and failures for 10 minutes,
             // so a broken key or quota problem doesn't hammer the API.
-            Cache::put($cacheKey, $element ?: false, $element ? 60 * 24 : 10);
+            Cache::put($cacheKey, $element ?: false, $element ? 60 * 60 * 24 : 60 * 10); // seconds
         }
 
         if (! $element) {
@@ -226,15 +229,15 @@ class Site extends Model
 
         $json = $body ? json_decode($body, true) : null;
 
-        if (! is_array($json) || array_get($json, 'status') !== 'OK') {
+        if (! is_array($json) || \Illuminate\Support\Arr::get($json, 'status') !== 'OK') {
             Log::warning('Distance Matrix lookup failed for site ' . $this->id . ': '
-                . (is_array($json) ? array_get($json, 'status', 'no status') . ' ' . array_get($json, 'error_message', '') : 'no response'));
+                . (is_array($json) ? \Illuminate\Support\Arr::get($json, 'status', 'no status') . ' ' . \Illuminate\Support\Arr::get($json, 'error_message', '') : 'no response'));
             return null;
         }
 
-        $element = array_get($json, 'rows.0.elements.0');
+        $element = \Illuminate\Support\Arr::get($json, 'rows.0.elements.0');
 
-        if (! is_array($element) || array_get($element, 'status') !== 'OK') {
+        if (! is_array($element) || \Illuminate\Support\Arr::get($element, 'status') !== 'OK') {
             return null;
         }
 

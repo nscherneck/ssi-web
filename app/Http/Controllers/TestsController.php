@@ -90,7 +90,7 @@ class TestsController extends Controller
 
         flash('Success!', 'Test created.');
 
-        return redirect()->route('test_show', ['id' => $test->id]);
+        return redirect()->route('test_show', [$test->id]);
     }
 
 
@@ -124,7 +124,7 @@ class TestsController extends Controller
 
         flash('Success!', 'Test updated.', 'success');
 
-        return redirect()->route('test_show', ['id' => $test->id]);
+        return redirect()->route('test_show', [$test->id]);
     }
 
     public function destroy(Test $test)

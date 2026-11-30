@@ -8,7 +8,7 @@
 
   @component('ui.page-header', [
     'title' => $systemType->type,
-    'subtitle' => $systems->count() . ' ' . str_plural('system', $systems->count()),
+    'subtitle' => $systems->count() . ' ' . \Illuminate\Support\Str::plural('system', $systems->count()),
     'icon' => 'system',
     'crumbs' => ['Service' => '/service/home', 'Metrics' => route('servicemetrics'), $systemType->type => null],
   ])
@@ -52,7 +52,7 @@
     @endif
     @if ($orphanCount > 0)
       <p class="border-t border-base-300 px-4 py-2.5 text-xs text-base-content/60">
-        {{ $orphanCount }} {{ str_plural('system', $orphanCount) }} of this type
+        {{ $orphanCount }} {{ \Illuminate\Support\Str::plural('system', $orphanCount) }} of this type
         {{ $orphanCount === 1 ? 'is' : 'are' }} not shown because
         {{ $orphanCount === 1 ? 'its' : 'their' }} site or customer is missing.
       </p>

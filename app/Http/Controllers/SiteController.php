@@ -96,7 +96,7 @@ class SiteController extends Controller
         $site = new Site;
         $site->customer_id = $customer->id;
         $site->name = $request->name;
-        $site->slug = str_slug($site->name, '-');
+        $site->slug = \Illuminate\Support\Str::slug($site->name, '-');
         $site->address1 = $request->address1;
         $site->address2 = $request->address2;
         $site->city = $request->city;
@@ -127,7 +127,7 @@ class SiteController extends Controller
             ]);
 
         $site->name = $request->name;
-        $site->slug = str_slug($site->name, '-');
+        $site->slug = \Illuminate\Support\Str::slug($site->name, '-');
         $site->address1 = $request->address1;
         $site->address2 = $request->address2;
         $site->city = $request->city;

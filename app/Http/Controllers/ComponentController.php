@@ -104,7 +104,7 @@ class ComponentController extends Controller
         $component->save();
 
         flash('Success!', 'Component updated.', 'success');
-        return redirect()->route('component_show', ['id' => $component->id]);
+        return redirect()->route('component_show', [$component->id]);
     }
 
 
@@ -128,6 +128,6 @@ class ComponentController extends Controller
         $manufacturer = $component->manufacturer;
         $component->delete();
         flash('Success!', 'Component deleted.', 'danger');
-        return redirect()->route('manufacturer_show', ['id' => $manufacturer->id]);
+        return redirect()->route('manufacturer_show', [$manufacturer->id]);
     }
 }

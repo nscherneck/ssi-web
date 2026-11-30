@@ -8,7 +8,7 @@
 
   @component('ui.page-header', [
     'title' => 'Test Search',
-    'subtitle' => $tests->count() . ' ' . str_plural('test', $tests->count()) . ' found',
+    'subtitle' => $tests->count() . ' ' . \Illuminate\Support\Str::plural('test', $tests->count()) . ' found',
     'icon' => 'clipboard',
   ])
   @endcomponent

@@ -40,7 +40,7 @@ class CustomerController extends Controller
 
         $customer = new Customer;
         $customer->name = $request->name;
-        $customer->slug = str_slug($customer->name, '-');
+        $customer->slug = \Illuminate\Support\Str::slug($customer->name, '-');
         $customer->address1 = $request->address1;
         $customer->address2 = $request->address2;
         $customer->address3 = $request->address3;
@@ -78,7 +78,7 @@ class CustomerController extends Controller
         ]);
 
         $customer->name = $request->name;
-        $customer->slug = str_slug($customer->name, '-');
+        $customer->slug = \Illuminate\Support\Str::slug($customer->name, '-');
         $customer->address1 = $request->address1;
         $customer->address2 = $request->address2;
         $customer->address3 = $request->address3;

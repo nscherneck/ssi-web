@@ -4,6 +4,7 @@ namespace App;
 use DB;
 use App\Traits\CreatedUpdatedInfo;
 use Illuminate\Database\Eloquent\Model;
+use Spatie\Activitylog\LogOptions;
 use Spatie\Activitylog\Traits\LogsActivity;
 
 class System extends Model
@@ -24,12 +25,6 @@ class System extends Model
      *
      * @var array
      */
-    protected $dates = [
-        'install_date',
-        'next_test_date',
-        'created_at',
-        'updated_at'
-        ];
 
     /**
      * The attributes that are mass assignable.
@@ -57,6 +52,10 @@ class System extends Model
      */
     protected $casts = [
         'is_active' => 'boolean',
+        'install_date' => 'datetime',
+        'next_test_date' => 'datetime',
+        'created_at' => 'datetime',
+        'updated_at' => 'datetime',
     ];
 
     /**
@@ -64,10 +63,11 @@ class System extends Model
      *
      * @link https://github.com/spatie/laravel-activitylog GitHub repo for the Spatie package
      */
-    protected static $logAttributes = [
-        'notes',
-        'next_test_date'
-    ];
+
+    public function getActivitylogOptions(): LogOptions
+    {
+        return LogOptions::defaults()->logOnly(['notes', 'next_test_date']);
+    }
 
     /**
      * Get the Site that this System belongs to.

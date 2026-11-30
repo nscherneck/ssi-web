@@ -27,9 +27,9 @@
             <span class="min-w-0 flex-1">
               <span class="block text-lg font-semibold leading-tight">{{ $label }}</span>
               <span class="mt-0.5 block truncate text-xs text-base-content/60">
-                <span class="num">{{ $customer->sites_count }}</span> {{ str_plural('site', $customer->sites_count) }}
+                <span class="num">{{ $customer->sites_count }}</span> {{ \Illuminate\Support\Str::plural('site', $customer->sites_count) }}
                 &middot;
-                <span class="num">{{ $customer->systems_count }}</span> {{ str_plural('system', $customer->systems_count) }}
+                <span class="num">{{ $customer->systems_count }}</span> {{ \Illuminate\Support\Str::plural('system', $customer->systems_count) }}
                 @if ($customer->name !== $label) &middot; {{ $customer->name }} @endif
               </span>
             </span>

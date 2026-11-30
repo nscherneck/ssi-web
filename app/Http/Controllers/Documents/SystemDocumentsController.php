@@ -7,7 +7,6 @@ use App\Document;
 use Illuminate\Http\Request;
 use App\Traits\ManagesDocuments;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Input;
 
 class SystemDocumentsController extends \App\Http\Controllers\Controller
 {
@@ -26,7 +25,7 @@ class SystemDocumentsController extends \App\Http\Controllers\Controller
     public function store(Request $request, System $system)
     {
         $folder = 'customer-data/system_documents';
-        $this->getUploadedFile(Input::file('document'));
+        $this->getUploadedFile(request()->file('document'));
         $fileName = $this->generateFileName();
         $this->setFileAttributes($fileName, $folder);
         $this->saveFileToStorage();

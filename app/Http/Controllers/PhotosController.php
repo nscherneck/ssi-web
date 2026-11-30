@@ -65,7 +65,7 @@ class PhotosController extends Controller
 
         flash('Success!', 'Photo updated.', 'success');
 
-        return redirect()->route('system_photo_show', ['id' => $photo->id]);
+        return redirect()->route('system_photo_show', [$photo->id]);
     }
 
     public function rotateLeft(System $system, Photo $photo)

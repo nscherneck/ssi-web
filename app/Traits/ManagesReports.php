@@ -2,7 +2,6 @@
 
 namespace App\Traits;
 
-use Illuminate\Support\Facades\Input;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Storage;
 
@@ -36,7 +35,7 @@ trait ManagesReports
     public function getUploadedFile()
     {
         // get uploaded report file
-        $this->file = Input::file('report');
+        $this->file = request()->file('report');
         $this->extension = $this->file->getClientOriginalExtension();
     }
 

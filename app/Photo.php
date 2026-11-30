@@ -5,6 +5,7 @@ namespace App;
 use App\Traits\CreatedUpdatedInfo;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Storage;
+use Spatie\Activitylog\LogOptions;
 use Spatie\Activitylog\Traits\LogsActivity;
 
 class Photo extends Model
@@ -16,9 +17,9 @@ class Photo extends Model
      *
      * @var array
      */
-    protected $dates = [
-        'updated_at',
-        'created_at'
+    protected $casts = [
+        'updated_at' => 'datetime',
+        'created_at' => 'datetime',
     ];
 
     /**
@@ -42,9 +43,11 @@ class Photo extends Model
      *
      * @var array
      */
-    protected static $logAttributes = [
-        'caption'
-    ];
+
+    public function getActivitylogOptions(): LogOptions
+    {
+        return LogOptions::defaults()->logOnly(['caption']);
+    }
 
     /**
      * Get all of the owning photoable models.

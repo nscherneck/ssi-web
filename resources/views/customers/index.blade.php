@@ -8,7 +8,7 @@
 
   @component('ui.page-header', [
     'title' => 'Customers',
-    'subtitle' => $customers->count() . ' ' . str_plural('customer', $customers->count()),
+    'subtitle' => $customers->count() . ' ' . \Illuminate\Support\Str::plural('customer', $customers->count()),
     'icon' => 'customer',
   ])
     @can('Create Customer')
@@ -33,9 +33,9 @@
         <span class="min-w-0 flex-1">
           <span class="block truncate font-semibold">{{ $customer->name }}</span>
           <span class="mt-0.5 block text-xs text-base-content/60">
-            <span class="num">{{ $customer->sites_count }}</span> {{ str_plural('site', $customer->sites_count) }}
+            <span class="num">{{ $customer->sites_count }}</span> {{ \Illuminate\Support\Str::plural('site', $customer->sites_count) }}
             &middot;
-            <span class="num">{{ $customer->systems_count }}</span> {{ str_plural('system', $customer->systems_count) }}
+            <span class="num">{{ $customer->systems_count }}</span> {{ \Illuminate\Support\Str::plural('system', $customer->systems_count) }}
           </span>
         </span>
         @include('partials.icon', ['name' => 'chevron-right', 'iconClass' => 'text-base-content/40'])
