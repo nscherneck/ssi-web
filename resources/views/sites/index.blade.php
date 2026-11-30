@@ -31,7 +31,7 @@
         </thead>
         <tbody id="site-rows">
           @foreach ($sites as $site)
-            <tr class="hover:bg-base-200/60"
+            <tr class="hover:bg-base-200/60" data-index="{{ $loop->index }}"
                 data-search="{{ strtolower($site->customer->name . ' ' . $site->name . ' ' . $site->city) }}">
               <td><a href="{{ $site->customer->path() }}" class="ssi-link">{{ $site->customer->name }}</a></td>
               <td><a href="{{ $site->path() }}" class="ssi-link font-medium">{{ $site->name }}</a></td>
@@ -59,6 +59,8 @@
       for (var i = 0; i < rows.length; i++) {
         rows[i].hidden = q && rows[i].getAttribute('data-search').indexOf(q) === -1;
       }
+      // The map (partials.sites_index_map) shows only the matching sites and fits to them.
+      document.dispatchEvent(new CustomEvent('sites:filtered'));
     });
   })();
 </script>

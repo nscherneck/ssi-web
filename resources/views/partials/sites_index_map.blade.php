@@ -74,13 +74,44 @@
       }
 
       // Small dots; overlapping sites are grouped into a numbered circle
-      ssiMaps.cluster(map, mapMarkers);
+      var clusterer = ssiMaps.cluster(map, mapMarkers);
 
-      // Override our map zoom level once our fitBounds function runs (Make sure it only runs once)
-      var boundsListener = google.maps.event.addListener((map), 'bounds_changed', function(event) {
-          google.maps.event.removeListener(boundsListener);
-      });
-
+      // Follow the filter above the table: show only the sites whose rows are visible and
+      // fit the map to them. Rows and markers are in the same order (data-index).
+      var allBounds = bounds;
+      var fitTimer = null;
+      function followFilter() {
+          var rows = document.querySelectorAll('#site-rows > tr[data-index]');
+          var shown = [];
+          var shownBounds = new google.maps.LatLngBounds();
+          for (var r = 0; r < rows.length; r++) {
+              var m = mapMarkers[rows[r].getAttribute('data-index')];
+              if (m && !rows[r].hidden) {
+                  shown.push(m);
+                  shownBounds.extend(m.getPosition());
+              }
+          }
+          infoWindow.close();
+          if (clusterer) {
+              clusterer.clearMarkers(true);
+              clusterer.addMarkers(shown);
+          } else {
+              mapMarkers.forEach(function (m) { m.setMap(shown.indexOf(m) === -1 ? null : map); });
+          }
+          // Fit after typing pauses, so the map doesn't jump on every key.
+          clearTimeout(fitTimer);
+          fitTimer = setTimeout(function () {
+              if (shown.length === 1) {
+                  map.setCenter(shown[0].getPosition());
+                  map.setZoom(14);
+              } else if (shown.length > 1) {
+                  map.fitBounds(shown.length === mapMarkers.length ? allBounds : shownBounds);
+              }
+          }, 250);
+      }
+      document.addEventListener('sites:filtered', followFilter);
+      // The map can load after someone has already typed in the filter.
+      if (document.querySelector('#site-rows > tr[hidden]')) { followFilter(); }
   }
 
 </script>
