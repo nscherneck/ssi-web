@@ -2,6 +2,13 @@
     <div id="map_canvas" class="mapping h-full w-full"></div>
 </div>
 
+{{-- Google's info window wraps content in .gm-style-iw-d, which shows scroll bars even when
+     the content fits. The pop-up has a fixed size, so turn scrolling off there. --}}
+<style>
+  .gm-style-iw-d:has(.ssi-map-popup) { overflow: hidden !important; max-height: none !important; }
+  .gm-style-iw-c:has(.ssi-map-popup) { max-height: none !important; }
+</style>
+
 <script src="/js/vendor/markerclusterer-2.5.3.min.js"></script>
 <script src="/js/map-markers.js?v=1"></script>
 <script>
@@ -34,11 +41,7 @@
               'customerUrl' => $site->customer->path(),
               'site' => $site->name,
               'siteUrl' => $site->path(),
-              'place' => trim($site->address1 . ', ' . $site->city . ($site->state ? ', ' . $site->state->abbreviated : ''), ', '),
               'photo' => $photo ? ['thumb' => $photo->thumbnailUrl(), 'full' => $photo->url(), 'url' => $photo->pagePath()] : null,
-              'systems' => $site->systems->map(function ($system) {
-                  return ['name' => $system->name, 'url' => $system->path(), 'type' => $system->systemType ? $system->systemType->type : ''];
-              })->values(),
           ];
       })->values(), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) !!};
 
@@ -54,37 +57,28 @@
           a.href = href;
           return a;
       }
+      // Two columns: the site's photo (when it has one) on the left, Customer › Site on the right.
       function popup(s) {
-          var box = el('div', 'flex w-64 max-w-full flex-col gap-2 font-sans text-sm text-neutral-800');
+          var box = el('div', 'ssi-map-popup flex items-center gap-3 font-sans text-sm text-neutral-800 ' + (s.photo ? 'w-72' : 'max-w-64'));
           if (s.photo) {
-              var pic = link(s.photo.url, '', 'block overflow-hidden rounded-md bg-neutral-100');
-              var img = el('img', 'h-36 w-full object-cover');
+              var pic = link(s.photo.url, '', 'block h-20 w-28 flex-none overflow-hidden rounded-md bg-neutral-100');
+              var img = el('img', 'h-full w-full object-cover');
               img.src = s.photo.thumb;
               img.alt = s.site;
               img.onerror = function () { img.onerror = null; img.src = s.photo.full; };
               pic.appendChild(img);
               box.appendChild(pic);
           }
-          var head = el('div');
-          head.appendChild(link(s.customerUrl, s.customer, 'block text-xs text-neutral-500 hover:underline'));
-          head.appendChild(link(s.siteUrl, s.site, 'block text-base font-semibold leading-snug text-blue-700 hover:underline'));
-          if (s.place) { head.appendChild(el('div', 'text-xs text-neutral-500', s.place)); }
-          box.appendChild(head);
-          if (s.systems.length) {
-              var list = el('ul', 'flex flex-col gap-1 border-t border-neutral-200 pt-2');
-              s.systems.forEach(function (sys) {
-                  var li = el('li', 'flex items-baseline justify-between gap-3');
-                  li.appendChild(link(sys.url, sys.name, 'font-medium text-blue-700 hover:underline'));
-                  if (sys.type) { li.appendChild(el('span', 'shrink-0 text-xs text-neutral-500', sys.type)); }
-                  list.appendChild(li);
-              });
-              box.appendChild(list);
-          }
+          var text = el('div', 'min-w-0 flex-1 leading-snug');
+          text.appendChild(link(s.customerUrl, s.customer, 'text-neutral-500 hover:underline'));
+          text.appendChild(el('span', 'px-1 text-neutral-400', '\u203a'));
+          text.appendChild(link(s.siteUrl, s.site, 'font-semibold text-blue-700 hover:underline'));
+          box.appendChild(text);
           return box;
       }
 
       // Display multiple markers on a map
-      var infoWindow = new google.maps.InfoWindow({ maxWidth: 300 }), marker, i;
+      var infoWindow = new google.maps.InfoWindow({ maxWidth: 320 }), marker, i;
       var mapMarkers = [];
 
       // Loop through our array of markers & place each one on the map
