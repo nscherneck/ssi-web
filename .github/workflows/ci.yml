@@ -1,0 +1,60 @@
+name: CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+
+    services:
+      mysql:
+        image: mysql:5.7
+        env:
+          MYSQL_ROOT_PASSWORD: root
+          MYSQL_DATABASE: ssiweb_test
+        ports:
+          - 3306:3306
+        options: --health-cmd="mysqladmin ping -proot" --health-interval=5s --health-timeout=5s --health-retries=20
+
+    env:
+      DB_CONNECTION: mysql
+      DB_HOST: 127.0.0.1
+      DB_PORT: 3306
+      DB_DATABASE: ssiweb_test
+      DB_USERNAME: root
+      DB_PASSWORD: root
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '7.0'
+          extensions: mbstring, pdo_mysql, gd, exif
+          tools: composer:v2.2
+          coverage: none
+
+      - name: Install dependencies
+        run: composer install --no-interaction --no-progress --prefer-dist
+
+      - name: Prepare app
+        run: |
+          cp .env.example .env
+          php artisan key:generate
+
+      - name: Load production schema baseline
+        run: mysql -h 127.0.0.1 -u root -proot ssiweb_test < database/schema/mysql-schema.sql
+
+      - name: Run pending migrations (must only create new things)
+        run: |
+          php artisan migrate --pretend --force
+          php artisan migrate --force
+
+      - name: Check routes load
+        run: php artisan route:list > /dev/null
+
+      - name: Run tests
+        run: vendor/bin/phpunit
