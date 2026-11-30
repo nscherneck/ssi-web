@@ -44,6 +44,8 @@ abstract class Filters
      */
     public function getFilters()
     {
-        return $this->request->intersect($this->filters);
+        // Same as the old Request::intersect() (removed in Laravel 5.5): keep only
+        // the known filters and drop empty values ('', null, '0').
+        return array_filter($this->request->only($this->filters));
     }
 }

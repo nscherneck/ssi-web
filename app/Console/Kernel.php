@@ -34,7 +34,7 @@ class Kernel extends ConsoleKernel
             ->timezone('America/Los_Angeles')
             ->at('6:00');
 
-        if (env('APP_ENV') == 'production') {
+        if (app()->environment('production')) {
             $schedule->command('backup:clean')
                 ->daily()
                 ->timezone('America/Los_Angeles')
