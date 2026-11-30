@@ -16,12 +16,8 @@ class SiteController extends Controller
 {
     public function index(SiteFilter $filters)
     {
-        // System eager-loads its tests and components by default; the map pop-up only
-        // needs each system's name and type.
         $sites = $this->getSites($filters)->withCount('systems')
-            ->with(['customer', 'state', 'systems' => function ($systems) {
-                $systems->setEagerLoads([])->with('systemType')->orderBy('name');
-            }])
+            ->with(['customer', 'state'])
             ->orderBy('id', 'desc')
             ->get();
 
