@@ -47,7 +47,7 @@ class PhotosController extends Controller
 
         flash('Success!', 'Photo added.');
 
-        return redirect($system->path() . '#photos');
+        return redirect($system->path() . '?tab=photos');
     }
 
     public function showSystemPhoto(Photo $photo)
@@ -95,6 +95,6 @@ class PhotosController extends Controller
 
         flash('Success!', 'Photo deleted.', 'danger');
 
-        return redirect($system->path() . "#photos");
+        return redirect($system->path() . '?tab=photos');
     }
 }

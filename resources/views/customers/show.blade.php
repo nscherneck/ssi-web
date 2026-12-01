@@ -42,25 +42,12 @@
     if (! isset($customerTabs[$openTab])) { $openTab = 'info'; }
   @endphp
   <section id="customer-tabs" class="grid grid-cols-1 overflow-hidden rounded-box border border-base-300 bg-base-100 shadow-xs md:grid-cols-[15rem_minmax(0,1fr)]">
-    <nav role="tablist" aria-orientation="vertical" aria-label="Customer sections"
-         class="grid grid-cols-2 gap-1 border-b border-base-300 p-3 md:flex md:flex-col md:border-b-0 md:border-r">
-      @foreach ($customerTabs as $tabKey => $tab)
-        <a href="{{ $customer->path() }}{{ $tabKey === 'info' ? '' : '?tab=' . $tabKey }}" role="tab" data-tab="{{ $tabKey }}"
-           id="tab-{{ $tabKey }}" aria-controls="panel-{{ $tabKey }}" aria-selected="{{ $openTab === $tabKey ? 'true' : 'false' }}"
-           class="flex items-center gap-3 whitespace-nowrap rounded-field px-3 py-2 text-sm text-base-content/70 hover:bg-base-200/60 hover:text-base-content aria-selected:bg-base-200 aria-selected:font-medium aria-selected:text-base-content">
-          @include('partials.icon', ['name' => $tab[1]])
-          <span class="flex-1">{{ $tab[0] }}</span>
-          @if ($tab[2] !== null)
-            <span class="num text-xs text-base-content/60">{{ $tab[2] }}</span>
-          @endif
-        </a>
-      @endforeach
-    </nav>
+    @include('partials.tw.sections.nav', ['sectionTabs' => $customerTabs, 'sectionsPath' => $customer->path()])
 
     <div class="min-w-0 p-4 sm:p-6">
       {{-- General Info --}}
       <div id="panel-info" role="tabpanel" aria-labelledby="tab-info" @if ($openTab !== 'info') hidden @endif>
-        @include('customers.partials.panel_heading', ['tab' => $customerTabs['info']])
+        @include('partials.tw.sections.heading', ['tab' => $customerTabs['info']])
         @php
           $infoRows = [
             ['Address', trim(implode("\n", array_filter([$customer->address1, $customer->address2, $customer->address3,
@@ -93,7 +80,7 @@
 
       {{-- Notes --}}
       <div id="panel-notes" role="tabpanel" aria-labelledby="tab-notes" @if ($openTab !== 'notes') hidden @endif>
-        @component('customers.partials.panel_heading', ['tab' => $customerTabs['notes']])
+        @component('partials.tw.sections.heading', ['tab' => $customerTabs['notes']])
           @can('Edit Customer', $customer)
             <button type="button" class="btn btn-sm" data-toggle="modal" data-target="#updateCustomerModal">
               @include('partials.icon', ['name' => 'edit']) Edit Notes
@@ -110,7 +97,7 @@
       {{-- Work Orders: filters on top, table below --}}
       @if ($workOrders !== null)
         <div id="panel-workorders" role="tabpanel" aria-labelledby="tab-workorders" @if ($openTab !== 'workorders') hidden @endif>
-          @component('customers.partials.panel_heading', ['tab' => $customerTabs['workorders']])
+          @component('partials.tw.sections.heading', ['tab' => $customerTabs['workorders']])
             @can('Create Work Order')
               <a href="/workorders/create?customer={{ $customer->id }}" class="btn btn-sm btn-primary">
                 @include('partials.icon', ['name' => 'plus']) New Work Order
@@ -130,7 +117,7 @@
 
       {{-- Sites --}}
       <div id="panel-sites" role="tabpanel" aria-labelledby="tab-sites" @if ($openTab !== 'sites') hidden @endif>
-        @component('customers.partials.panel_heading', ['tab' => $customerTabs['sites']])
+        @component('partials.tw.sections.heading', ['tab' => $customerTabs['sites']])
           @can('Create Site')
             <button type="button" class="btn btn-sm" data-toggle="modal" data-target="#addSiteModal">
               @include('partials.icon', ['name' => 'plus']) Add Site
@@ -181,42 +168,5 @@
   @if ($workOrders !== null)
     <script src="/js/live-filter.js?v=1"></script>
   @endif
-  <script>
-    // Switch customer tabs in place and keep the open tab in the address bar
-    // (?tab=workorders), so Back, refresh and shared links return to it.
-    (function () {
-      var tabs = document.querySelectorAll('#customer-tabs [role="tab"]');
-      function open(tab, push) {
-        tabs.forEach(function (t) {
-          var on = t === tab;
-          t.setAttribute('aria-selected', on ? 'true' : 'false');
-          document.getElementById(t.getAttribute('aria-controls')).hidden = !on;
-        });
-        if (push) {
-          var key = tab.getAttribute('data-tab');
-          // Work order filters stay in the URL only while that section is open.
-          var url = key === 'info' ? location.pathname
-            : key === 'workorders' && /[?&]tab=workorders/.test(location.search) ? location.pathname + location.search
-            : location.pathname + '?tab=' + key;
-          history.replaceState(history.state, '', url);
-        }
-      }
-      tabs.forEach(function (tab) {
-        tab.addEventListener('click', function (e) {
-          if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) { return; }
-          e.preventDefault();
-          open(tab, true);
-        });
-        tab.addEventListener('keydown', function (e) {
-          var list = Array.prototype.slice.call(tabs), i = list.indexOf(tab);
-          var next = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key];
-          if (!next) { return; }
-          e.preventDefault();
-          var target = list[(i + next + list.length) % list.length];
-          target.focus();
-          open(target, true);
-        });
-      });
-    })();
-  </script>
+  @include('partials.tw.sections.script', ['keepQueryFor' => 'workorders'])
 @endpush

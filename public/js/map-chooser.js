@@ -44,52 +44,74 @@
         return list;
     }
 
-    var overlay = null;
+    var dialog = null;
 
     function close() {
-        if (overlay) {
-            overlay.parentNode.removeChild(overlay);
-            overlay = null;
-            document.removeEventListener('keydown', onKey);
+        if (dialog) {
+            if (dialog.open && dialog.close) { dialog.close(); }
+            if (dialog.parentNode) { dialog.parentNode.removeChild(dialog); }
+            dialog = null;
         }
     }
 
-    function onKey(e) {
-        if (e.key === 'Escape' || e.keyCode === 27) { close(); }
-    }
-
-    function el(tag, style, text) {
+    function el(tag, className, text) {
         var node = document.createElement(tag);
-        if (style) { node.style.cssText = style; }
+        if (className) { node.className = className; }
         if (text) { node.textContent = text; }
         return node;
     }
 
+    function icon(paths, size) {
+        var svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+        svg.setAttribute('width', size || 16);
+        svg.setAttribute('height', size || 16);
+        svg.setAttribute('viewBox', '0 0 24 24');
+        svg.setAttribute('fill', 'none');
+        svg.setAttribute('stroke', 'currentColor');
+        svg.setAttribute('stroke-width', '2');
+        svg.setAttribute('stroke-linecap', 'round');
+        svg.setAttribute('stroke-linejoin', 'round');
+        svg.setAttribute('aria-hidden', 'true');
+        svg.innerHTML = paths;
+        return svg;
+    }
+
+    var ICON_CLOSE = '<path d="M6 6l12 12M18 6 6 18"/>';
+    var ICON_DIRECTIONS = '<path d="M12 2 22 12 12 22 2 12z"/><path d="M9 14v-3h5"/><path d="m12 8.5 2.5 2.5L12 13.5"/>';
+    var ICON_EXTERNAL = '<path d="M14 4h6v6"/><path d="M20 4 11 13"/><path d="M18 14v6H4V6h6"/>';
+
+    // Same look as the site's other dialogs (resources/views/ui/modal.blade.php):
+    // a daisyUI <dialog class="modal">, bottom sheet on phones, centred on wider screens.
     function open(lat, lon) {
         close();
         var last = getLast();
 
-        overlay = el('div',
-            'position:fixed;top:0;right:0;bottom:0;left:0;z-index:10000;' +
-            'background:rgba(0,0,0,0.45);display:flex;align-items:flex-end;justify-content:center;');
-        if (!isMobile) { overlay.style.alignItems = 'center'; }
-        overlay.addEventListener('click', function (e) {
-            if (e.target === overlay) { close(); }
-        });
+        dialog = el('dialog', 'modal modal-bottom sm:modal-middle');
+        dialog.setAttribute('aria-label', 'Get directions');
 
-        var sheet = el('div',
-            'background:#fff;width:100%;max-width:360px;margin:12px;border-radius:12px;' +
-            'padding:12px;box-shadow:0 6px 24px rgba(0,0,0,0.25);font-size:16px;');
-        sheet.setAttribute('role', 'dialog');
-        sheet.setAttribute('aria-label', 'Open directions in');
+        var box = el('div', 'modal-box sm:max-w-sm');
+        box.style.paddingBottom = 'calc(1.5rem + env(safe-area-inset-bottom, 0px))';
 
-        sheet.appendChild(el('div',
-            'text-align:center;color:#777;font-size:13px;padding:4px 0 10px;', 'Open directions in'));
+        var head = el('div', 'mb-1 flex items-center justify-between gap-3');
+        var title = el('h3', 'flex items-center gap-2 text-lg font-semibold');
+        var titleIcon = el('span', 'text-info');
+        titleIcon.appendChild(icon(ICON_DIRECTIONS, 20));
+        title.appendChild(titleIcon);
+        title.appendChild(document.createTextNode('Get Directions'));
+        var x = el('button', 'btn btn-ghost btn-sm btn-square');
+        x.type = 'button';
+        x.setAttribute('aria-label', 'Close');
+        x.appendChild(icon(ICON_CLOSE));
+        x.addEventListener('click', close);
+        head.appendChild(title);
+        head.appendChild(x);
+        box.appendChild(head);
+        box.appendChild(el('p', 'mb-4 text-sm text-base-content/60', 'Open the route in your maps app.'));
 
+        var list = el('div', 'flex flex-col gap-2');
         orderedApps().forEach(function (app) {
-            var a = el('a',
-                'display:block;text-align:center;padding:14px;margin-bottom:8px;border-radius:8px;' +
-                'background:#f2f2f2;color:#0a63c9;text-decoration:none;font-weight:600;', app.label);
+            var isLast = app.id === last;
+            var a = el('a', 'btn justify-between ' + (isLast ? 'btn-primary' : ''));
             a.href = app.url(lat, lon);
             // On phones, open in place so iOS/Android hand off to the app without leaving a
             // blank tab behind. On desktop, open a new tab like the old link did.
@@ -97,26 +119,38 @@
                 a.target = '_blank';
                 a.rel = 'noopener';
             }
-            if (app.id === last) {
-                a.appendChild(el('span', 'display:block;font-weight:400;font-size:12px;color:#888;', 'Last used'));
-            }
+            a.appendChild(el('span', '', app.label));
+            var right = el('span', 'flex items-center gap-2 text-xs font-normal opacity-80');
+            if (isLast) { right.appendChild(document.createTextNode('Last Used')); }
+            right.appendChild(icon(ICON_EXTERNAL, 14));
+            a.appendChild(right);
             a.addEventListener('click', function () {
                 setLast(app.id);
                 setTimeout(close, 0);
             });
-            sheet.appendChild(a);
+            list.appendChild(a);
         });
+        box.appendChild(list);
 
-        var cancel = el('button',
-            'display:block;width:100%;padding:12px;border:0;border-radius:8px;background:#fff;' +
-            'color:#333;font-size:16px;', 'Cancel');
+        var actions = el('div', 'mt-4 flex justify-end');
+        var cancel = el('button', 'btn', 'Cancel');
         cancel.type = 'button';
         cancel.addEventListener('click', close);
-        sheet.appendChild(cancel);
+        actions.appendChild(cancel);
+        box.appendChild(actions);
 
-        overlay.appendChild(sheet);
-        document.body.appendChild(overlay);
-        document.addEventListener('keydown', onKey);
+        dialog.appendChild(box);
+
+        // Clicking outside the box closes it, as on the other dialogs.
+        var backdrop = el('form', 'modal-backdrop');
+        backdrop.method = 'dialog';
+        var backdropButton = el('button', '', 'close');
+        backdrop.appendChild(backdropButton);
+        dialog.appendChild(backdrop);
+
+        dialog.addEventListener('close', function () { setTimeout(close, 0); });
+        document.body.appendChild(dialog);
+        dialog.showModal(); // Esc closes it too
     }
 
     document.addEventListener('click', function (e) {

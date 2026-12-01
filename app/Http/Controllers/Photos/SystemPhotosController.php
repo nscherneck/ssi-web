@@ -70,7 +70,7 @@ class SystemPhotosController extends \App\Http\Controllers\Controller
 
         flash('Success!', 'Photo added.');
 
-        return redirect($system->path() . '#photos');
+        return redirect($system->path() . '?tab=photos');
     }
 
     /**
@@ -142,7 +142,7 @@ class SystemPhotosController extends \App\Http\Controllers\Controller
 
         flash('Success!', 'Photo deleted.', 'danger');
 
-        return redirect($system->path() . "#photos");
+        return redirect($system->path() . '?tab=photos');
     }
 
     /**

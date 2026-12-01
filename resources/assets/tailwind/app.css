@@ -10,6 +10,7 @@
 @source "../../../public/js/tw-ui.js";
 @source "../../../public/js/nearest-sites.js";
 @source "../../../public/js/live-filter.js";
+@source "../../../public/js/map-chooser.js";
 
 @plugin "../../../.tailwind/daisyui.mjs" {
   themes: false;
