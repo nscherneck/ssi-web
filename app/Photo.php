@@ -151,12 +151,18 @@ class Photo extends Model
     }
 
     /**
-     * Get the file size of the Photo
+     * Get the file size of the Photo, e.g. "1.25 Mb". "File missing" when the image isn't in
+     * storage (an upload that failed part way), so the photo's page still opens and it can be
+     * deleted.
      *
      * @return string
      */
     public function getFilesize()
     {
-        return round(Storage::size($this->path . "/" . $this->file_name . "." . $this->ext) / 1000000, 2) . " Mb";
+        try {
+            return round(Storage::size($this->path . "/" . $this->file_name . "." . $this->ext) / 1000000, 2) . " Mb";
+        } catch (\Throwable $e) {
+            return 'File missing';
+        }
     }
 }
