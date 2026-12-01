@@ -229,6 +229,19 @@ class SmokeTest extends TestCase
         $this->assertSame($before + 1, \App\Photo::count());
     }
 
+    public function test_system_page_opens_when_a_photo_file_is_missing()
+    {
+        \Illuminate\Support\Facades\Storage::fake('s3');
+        $id = DB::table('photos')->insertGetId([
+            'caption' => 'Lost upload', 'photoable_id' => $this->ids['system'], 'photoable_type' => 'App\System',
+            'path' => '/customer-data/system_photos', 'file_name' => 'never_stored', 'ext' => 'jpg',
+            'added_by' => $this->user->id, 'created_at' => now(), 'updated_at' => now(),
+        ]);
+
+        $this->get('/systems/' . $this->ids['system'] . '?tab=photos')->assertStatus(200)->assertSee('Lost upload');
+        $this->get('/systems/photos/' . $id)->assertStatus(200)->assertSee('File missing');
+    }
+
     public function test_choose_primary_system_photo()
     {
         $now = date('Y-m-d H:i:s');

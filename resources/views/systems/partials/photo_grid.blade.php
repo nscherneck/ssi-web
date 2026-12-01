@@ -17,8 +17,8 @@
         @if ($photo->caption)
           <span class="line-clamp-2 text-xs">{{ $photo->caption }}</span>
         @endif
-        <span class="flex items-center justify-between gap-2 text-xs text-base-content/50">
-          {{ $photo->getFilesize() }}
+        {{-- No file size here: that is a storage request per photo on every page load. --}}
+        <span class="flex items-center justify-end gap-2 text-xs text-base-content/50">
           @if ($photos->count() > 1 && ! $isPrimary)
             @can('Edit System')
               <form method="POST" action="/systems/photos/{{ $photo->id }}/primary">
