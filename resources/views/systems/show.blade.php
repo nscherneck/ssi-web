@@ -37,18 +37,26 @@
       'components' => ['Components', 'component', $componentCount, 'Devices and parts installed in this system.'],
       'itm' => ['ITM', 'clipboard', $system->tests->count(), 'Inspection, testing and maintenance records.'],
       'documents' => ['Documents', 'folder', count($documents), 'Drawings, manuals and other files.'],
-      'photos' => ['Photos', 'camera', $photos->count(), 'Photos of this system. The primary photo shows on System Info.'],
+      'photos' => ['Photos', 'camera', $photos->count(), 'Photos of this system. The primary photo shows beside this panel.'],
     ];
     $openTab = isset($systemTabs[request('tab')]) ? request('tab') : 'info';
   @endphp
-  <section class="grid grid-cols-1 overflow-hidden rounded-box border border-base-300 bg-base-100 shadow-xs md:grid-cols-[15rem_minmax(0,1fr)]">
+  {{-- With a primary photo: the photo on the left and the panel beside it. The photo's column is
+       as wide as the photo shown at a fixed height, so a portrait photo leaves the panel more
+       room than a landscape one. On phones and tablets the photo sits above the panel.
+       Without a photo the panel is full width. --}}
+  @if ($primaryPhoto)
+  <div class="grid grid-cols-1 items-start gap-6 xl:grid-cols-[auto_minmax(0,1fr)]">
+    @include('systems.partials.primary_photo')
+  @endif
+  <section class="grid min-w-0 grid-cols-1 overflow-hidden rounded-box border border-base-300 bg-base-100 shadow-xs md:grid-cols-[15rem_minmax(0,1fr)]">
     @include('partials.tw.sections.nav', ['sectionTabs' => $systemTabs, 'sectionsPath' => $system->path()])
 
     <div class="min-w-0 p-4 sm:p-6">
       {{-- System Info, with the primary photo on the right (below on phones) --}}
       <div id="panel-info" role="tabpanel" aria-labelledby="tab-info" @if ($openTab !== 'info') hidden @endif>
         @include('partials.tw.sections.heading', ['tab' => $systemTabs['info']])
-        <div class="grid grid-cols-1 items-start gap-6 {{ $primaryPhoto ? 'lg:grid-cols-[minmax(0,1fr)_auto]' : '' }}">
+        <div>
           <div class="min-w-0">
             @if ($system->next_test_date)
               <div class="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-box border border-warning/40 bg-warning/10 px-4 py-3">
@@ -89,9 +97,6 @@
               <div class="py-3">@include('partials.tw.meta', ['model' => $system])</div>
             </dl>
           </div>
-          @if ($primaryPhoto)
-            @include('systems.partials.primary_photo')
-          @endif
         </div>
       </div>
 
@@ -212,6 +217,9 @@
       </div>
     </div>
   </section>
+  @if ($primaryPhoto)
+  </div>
+  @endif
 </main>
 
 @if ($system->next_test_date)
