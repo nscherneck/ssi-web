@@ -25,8 +25,11 @@ class WorkOrderPhotosController extends \App\Http\Controllers\Controller
     public function store(Request $request, WorkOrder $workOrder)
     {
         $request->validate([
-            'image' => 'required|mimes:jpg,jpeg,png,bmp,webp|max:20480',
+            'image' => 'required|mimes:jpg,jpeg,png,bmp,webp|max:30720',
             'caption' => 'nullable|string|max:255',
+        ], [
+            'image.max' => 'That photo is over 30 MB. Try a smaller one, or upload it from this site in a current browser, which shrinks photos first.',
+            'image.mimes' => 'Photos must be JPG, PNG, BMP or WebP.',
         ]);
 
         $this->setWorkOrderFileName($workOrder);

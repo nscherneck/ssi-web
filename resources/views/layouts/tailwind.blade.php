@@ -20,6 +20,7 @@
 
 <script src="{{ versioned_asset('js/map-chooser.js') }}"></script>
 <script src="{{ versioned_asset('js/tw-ui.js') }}"></script>
+<script src="{{ versioned_asset('js/photo-upload.js') }}"></script>
 @stack('scripts')
 </body>
 </html>

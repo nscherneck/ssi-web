@@ -101,8 +101,17 @@ trait ManagesImages
     private $maxPhotoEdge = 3000;
 
     /**
-     * Photo work holds whole decoded images in memory (about 4 bytes per pixel with GD, so a
-     * 48 MP phone photo is ~200 MB). Give these requests more room than the default 256 MB.
+     * Largest photo, in pixels, the server will decode. GD holds about 4 bytes per pixel and
+     * briefly two copies (turning it upright makes a second one), so 40 MP is ~320 MB. Photos
+     * from the site are shrunk in the browser first (public/js/photo-upload.js), so only an
+     * upload made without that ever gets near this.
+     */
+    private $maxPhotoPixels = 40000000;
+
+    /**
+     * Photo work holds whole decoded images in memory. Give these requests 512 MB (the default
+     * is 256 MB), which fits a photo up to $maxPhotoPixels while staying well inside the
+     * server's own memory, so the worker is never killed mid-request.
      */
     private function allowMemoryForImages()
     {
@@ -116,15 +125,36 @@ trait ManagesImages
             $number = (int) $value;
             return $number * (['g' => 1073741824, 'm' => 1048576, 'k' => 1024][$unit] ?? 1);
         };
-        if ($bytes($current) < 1073741824) {
-            @ini_set('memory_limit', '1024M');
+        if ($bytes($current) < 536870912) {
+            @ini_set('memory_limit', '512M');
+        }
+    }
+
+    /**
+     * Refuse, with a clear message, a file that isn't an image or is too many pixels to process.
+     * Reads only the file's header, so it costs nothing.
+     */
+    private function checkPhotoSize($filePath)
+    {
+        $size = @getimagesize($filePath);
+        if (! $size || empty($size[0]) || empty($size[1])) {
+            throw \Illuminate\Validation\ValidationException::withMessages([
+                'image' => 'That file could not be read as a photo. Try a JPG or PNG.',
+            ]);
+        }
+        if ($size[0] * $size[1] > $this->maxPhotoPixels) {
+            throw \Illuminate\Validation\ValidationException::withMessages([
+                'image' => "That photo is too large to process ({$size[0]} x {$size[1]} pixels). "
+                    . 'Upload it from this site in a current browser (it shrinks photos first), or resize it to under 6000 pixels wide.',
+            ]);
         }
     }
 
     private function makeImageAndThumbnail()
     {
-        $this->allowMemoryForImages();
         $filePath = $this->file->getRealPath();
+        $this->checkPhotoSize($filePath);
+        $this->allowMemoryForImages();
 
         // Decode once (rotated upright from its EXIF data), shrink it right away so only one
         // full-resolution copy is ever in memory, then make the thumbnail from the smaller copy.
