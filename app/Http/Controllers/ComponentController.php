@@ -3,6 +3,7 @@ namespace App\Http\Controllers;
 
 use App\System;
 use App\Component;
+use App\Customer;
 use App\Document;
 use App\Photo;
 use App\Manufacturer;
@@ -61,7 +62,60 @@ class ComponentController extends Controller
         return redirect($system->path() . '?tab=components');
     }
 
-    public function show(Component $component)
+    /** Sortable columns of the Where It's Installed table: key => SQL to order by. */
+    const INSTALLED_SORTS = [
+        'customer' => 'customers.name',
+        'site' => 'sites.name',
+        'system' => 'systems.name',
+        'name' => 'components_systems.name',
+        'quantity' => 'components_systems.quantity',
+    ];
+
+    /**
+     * Rows of the Where It's Installed table on the component page: one per attachment to a
+     * system, with its customer and site. Filters: q (customer, site, system or name), customer.
+     *
+     * @return array [rows, sort, dir]
+     */
+    protected function installedListing(Component $component, Request $request)
+    {
+        $sort = array_key_exists($request->input('sort'), self::INSTALLED_SORTS) ? $request->input('sort') : 'customer';
+        $dir = in_array($request->input('dir'), ['asc', 'desc'], true)
+            ? $request->input('dir')
+            : ($sort === 'quantity' ? 'desc' : 'asc');
+
+        $query = DB::table('components_systems')
+            ->join('systems', 'systems.id', '=', 'components_systems.system_id')
+            ->join('sites', 'sites.id', '=', 'systems.site_id')
+            ->join('customers', 'customers.id', '=', 'sites.customer_id')
+            ->where('components_systems.component_id', $component->id)
+            ->select([
+                'components_systems.id', 'components_systems.name', 'components_systems.quantity',
+                'systems.id as system_id', 'systems.name as system_name',
+                'sites.id as site_id', 'sites.name as site_name',
+                'customers.id as customer_id', 'customers.name as customer_name',
+            ]);
+        if (($q = trim((string) $request->input('q'))) !== '') {
+            $like = '%' . str_replace(['%', '_'], ['\%', '\_'], $q) . '%';
+            $query->where(function ($w) use ($like) {
+                $w->where('customers.name', 'like', $like)
+                    ->orWhere('sites.name', 'like', $like)
+                    ->orWhere('systems.name', 'like', $like)
+                    ->orWhere('components_systems.name', 'like', $like);
+            });
+        }
+        if ($request->filled('customer')) {
+            $query->where('customers.id', (int) $request->input('customer'));
+        }
+
+        $rows = $query->orderByRaw(self::INSTALLED_SORTS[$sort] . ' ' . $dir)
+            ->orderBy('customers.name')->orderBy('sites.name')->orderBy('systems.name')
+            ->get();
+
+        return [$rows, $sort, $dir];
+    }
+
+    public function show(Request $request, Component $component)
     {
         $documents = Document::orderBy('file_name', 'desc')
             ->where('documentable_id', $component->id)
@@ -78,7 +132,16 @@ class ComponentController extends Controller
             ->with('photoable.site.customer')
             ->orderBy('created_at', 'desc')
             ->paginate(24, ['*'], 'installed_page')
-            ->fragment('installed-photos');
+            ->appends(['tab' => 'installed-photos']);
+        [$installed, $installedSort, $installedDir] = $this->installedListing($component, $request);
+        $installedTotal = DB::table('components_systems')->where('component_id', $component->id)->count();
+        $installedCustomers = Customer::withoutGlobalScopes()
+            ->whereIn('id', DB::table('components_systems')
+                ->join('systems', 'systems.id', '=', 'components_systems.system_id')
+                ->join('sites', 'sites.id', '=', 'systems.site_id')
+                ->where('components_systems.component_id', $component->id)
+                ->select('sites.customer_id'))
+            ->orderBy('name')->get(['id', 'name']);
         $componentCategories = DB::table('component_category')
             ->orderBy('name', 'asc')
             ->get();
@@ -89,6 +152,11 @@ class ComponentController extends Controller
                 'documents',
                 'photos',
                 'installedPhotos',
+                'installed',
+                'installedSort',
+                'installedDir',
+                'installedTotal',
+                'installedCustomers',
                 'componentCategories'
             )
         );

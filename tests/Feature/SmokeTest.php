@@ -54,6 +54,8 @@ class SmokeTest extends TestCase
             ['/manufacturers?sort=name'],
             ['/manufacturer/{manufacturer}'],
             ['/components/{component}'],
+            ['/components/{component}?tab=installed&q=a&sort=quantity&dir=desc'],
+            ['/components/{component}?tab=installed-photos'],
             ['/tests'],
             ['/tests/{test}'],
             ['/createsystemtype'],

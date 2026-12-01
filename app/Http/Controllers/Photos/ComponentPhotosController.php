@@ -51,7 +51,7 @@ class ComponentPhotosController extends \App\Http\Controllers\Controller
 
         flash('Success!', 'Photo added.');
 
-        return redirect($component->path() . '#photos');
+        return redirect($component->path() . '?tab=photos');
     }
 
     /**
@@ -91,7 +91,7 @@ class ComponentPhotosController extends \App\Http\Controllers\Controller
 
         flash('Success!', 'Photo deleted.', 'danger');
 
-        return redirect($component->path() . '#photos');
+        return redirect($component->path() . '?tab=photos');
     }
 
     public function rotateLeft(Photo $photo)
