@@ -17,6 +17,7 @@
   })();
 </script>
 
-<link rel="shortcut icon" href="{{ asset('images/favicon-32x32.png') }}">
-<link rel="apple-touch-icon" href="{{ asset('images/favicon-57x57.png') }}"/>
+{{-- Tab and home-screen icons: the Pye-Barker PB mark. --}}
+<link rel="icon" type="image/png" sizes="32x32" href="{{ versioned_asset('images/favicon-32x32.png') }}">
+<link rel="apple-touch-icon" sizes="180x180" href="{{ versioned_asset('images/apple-touch-icon.png') }}">
 <link rel="stylesheet" href="{{ versioned_asset('css/tailwind.css') }}">
