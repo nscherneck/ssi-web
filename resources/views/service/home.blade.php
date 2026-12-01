@@ -90,7 +90,7 @@
         </select>
       </label>
       <label class="flex flex-col gap-1">
-        <span class="text-sm font-medium">System type</span>
+        <span class="text-sm font-medium">System Type</span>
         <select name="system_type_id" class="select w-full">
           <option value="0">Any type</option>
           @foreach ($systemTypes as $type)
@@ -107,7 +107,7 @@
         <input type="date" name="end_date" class="input w-full">
       </label>
       <label class="flex flex-col gap-1">
-        <span class="text-sm font-medium">Has reports</span>
+        <span class="text-sm font-medium">Has Reports</span>
         <select name="has_reports" class="select w-full">
           <option value="">Either</option>
           <option value="1">Yes</option>

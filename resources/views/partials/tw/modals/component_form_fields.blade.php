@@ -3,7 +3,7 @@
   $c = isset($component) ? $component : null;
   $val = function ($field) use ($c) { return $c ? $c->$field : old($field); };
 @endphp
-@include('partials.tw.field', ['label' => 'Model number', 'name' => 'model', 'required' => true, 'value' => $val('model'), 'attrs' => 'autocomplete="off"'])
+@include('partials.tw.field', ['label' => 'Model Number', 'name' => 'model', 'required' => true, 'value' => $val('model'), 'attrs' => 'autocomplete="off"'])
 <label class="flex flex-col gap-1">
   <span class="text-sm font-medium">Category<span class="text-error"> *</span></span>
   <select required name="component_category_id" class="select w-full">

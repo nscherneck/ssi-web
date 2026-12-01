@@ -12,9 +12,10 @@ use Spatie\Activitylog\Traits\LogsActivity;
 /**
  * A work order at one site. The customer is the site's customer (not stored).
  *
- * The number (yyyymmdd-xxxx) is the Pacific date it was created plus a per-day
+ * The number (yymmdd-xxxx) is the Pacific date it was created plus a per-day
  * sequence starting at 0001. It is set automatically when the work order is first
- * saved and is used in its URL: /workorders/20261201-0001.
+ * saved and is used in its URL: /workorders/261201-0001. Old links with the
+ * four-digit year (/workorders/20261201-0001) still work.
  *
  * Activity: "created" when it is made, and "updated" only when the status changes
  * (no other field is logged).
@@ -66,11 +67,11 @@ class WorkOrder extends Model
     }
 
     /**
-     * The next free number for today (Pacific time), e.g. 20261201-0003.
+     * The next free number for today (Pacific time), e.g. 261201-0003.
      */
     public static function nextNumber(?Carbon $now = null): string
     {
-        $prefix = ($now ?: Carbon::now(self::TIMEZONE))->setTimezone(self::TIMEZONE)->format('Ymd') . '-';
+        $prefix = ($now ?: Carbon::now(self::TIMEZONE))->setTimezone(self::TIMEZONE)->format('ymd') . '-';
 
         $last = static::where('number', 'like', $prefix . '%')->orderBy('number', 'desc')->value('number');
         $sequence = $last ? ((int) substr($last, strlen($prefix))) + 1 : 1;
@@ -81,6 +82,19 @@ class WorkOrder extends Model
     public function getRouteKeyName()
     {
         return 'number';
+    }
+
+    /**
+     * Find a work order from its URL. Numbers used to start with a four-digit year
+     * (20261201-0001); those links are mapped to the short form (261201-0001).
+     */
+    public function resolveRouteBinding($value, $field = null)
+    {
+        if (($field === null || $field === 'number') && preg_match('/^\d{8}-\d{4}$/', (string) $value)) {
+            $value = substr($value, 2);
+        }
+
+        return parent::resolveRouteBinding($value, $field);
     }
 
     public function site()

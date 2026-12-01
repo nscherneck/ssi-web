@@ -4,8 +4,8 @@
     {{ method_field('PUT') }}
     <div class="full">@include('partials.tw.field', ['label' => 'Name', 'name' => 'name', 'value' => $customer->name])</div>
     <div class="full">@include('partials.tw.field', ['label' => 'Address', 'name' => 'address1', 'value' => $customer->address1])</div>
-    @include('partials.tw.field', ['label' => 'Address line 2', 'name' => 'address2', 'value' => $customer->address2])
-    @include('partials.tw.field', ['label' => 'Address line 3', 'name' => 'address3', 'value' => $customer->address3])
+    @include('partials.tw.field', ['label' => 'Address Line 2', 'name' => 'address2', 'value' => $customer->address2])
+    @include('partials.tw.field', ['label' => 'Address Line 3', 'name' => 'address3', 'value' => $customer->address3])
     @include('partials.tw.field', ['label' => 'City', 'name' => 'city', 'value' => $customer->city])
     <label class="flex flex-col gap-1">
       <span class="text-sm font-medium">State</span>

@@ -8,8 +8,8 @@
   {{ csrf_field() }}
   <input type="hidden" name="token" value="{{ $token }}">
   @include('partials.tw.field', ['label' => 'Email', 'name' => 'email', 'type' => 'email', 'value' => isset($email) && $email ? $email : old('email'), 'required' => true, 'attrs' => 'autocomplete="username"'])
-  @include('partials.tw.field', ['label' => 'New password', 'name' => 'password', 'type' => 'password', 'required' => true, 'attrs' => 'autocomplete="new-password" autofocus'])
-  @include('partials.tw.field', ['label' => 'Confirm new password', 'name' => 'password_confirmation', 'type' => 'password', 'required' => true, 'attrs' => 'autocomplete="new-password"'])
+  @include('partials.tw.field', ['label' => 'New Password', 'name' => 'password', 'type' => 'password', 'required' => true, 'attrs' => 'autocomplete="new-password" autofocus'])
+  @include('partials.tw.field', ['label' => 'Confirm New Password', 'name' => 'password_confirmation', 'type' => 'password', 'required' => true, 'attrs' => 'autocomplete="new-password"'])
   <button type="submit" class="btn btn-primary w-full">Reset Password</button>
 </form>
 @endsection

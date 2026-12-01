@@ -1,10 +1,10 @@
 @component('ui.modal', ['id' => 'addCustomerModal', 'title' => 'Add Customer', 'wide' => true])
   <form action="/customers" method="POST" class="form-grid">
     {{ csrf_field() }}
-    <div class="full">@include('partials.tw.field', ['label' => 'Customer name', 'name' => 'name', 'required' => true])</div>
+    <div class="full">@include('partials.tw.field', ['label' => 'Customer Name', 'name' => 'name', 'required' => true])</div>
     <div class="full">@include('partials.tw.field', ['label' => 'Address', 'name' => 'address1', 'required' => true])</div>
-    @include('partials.tw.field', ['label' => 'Address line 2', 'name' => 'address2'])
-    @include('partials.tw.field', ['label' => 'Address line 3', 'name' => 'address3'])
+    @include('partials.tw.field', ['label' => 'Address Line 2', 'name' => 'address2'])
+    @include('partials.tw.field', ['label' => 'Address Line 3', 'name' => 'address3'])
     @include('partials.tw.field', ['label' => 'City', 'name' => 'city', 'required' => true])
     <label class="flex flex-col gap-1">
       <span class="text-sm font-medium">State<span class="text-error"> *</span></span>

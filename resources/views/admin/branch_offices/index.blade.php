@@ -32,9 +32,9 @@
   @component('ui.card', ['title' => 'Add branch office', 'icon' => 'plus'])
     <form method="POST" action="/admin/branchoffices" class="form-grid">
       {{ csrf_field() }}
-      <div class="full">@include('partials.tw.field', ['label' => 'Office name', 'name' => 'name', 'value' => old('name'), 'required' => true, 'attrs' => 'autocomplete="off"'])</div>
+      <div class="full">@include('partials.tw.field', ['label' => 'Office Name', 'name' => 'name', 'value' => old('name'), 'required' => true, 'attrs' => 'autocomplete="off"'])</div>
       @include('partials.tw.field', ['label' => 'Address', 'name' => 'address1', 'value' => old('address1'), 'placeholder' => '12345 Main Street', 'attrs' => 'autocomplete="off"'])
-      @include('partials.tw.field', ['label' => 'Address line 2', 'name' => 'address2', 'value' => old('address2'), 'placeholder' => 'Suite A', 'attrs' => 'autocomplete="off"'])
+      @include('partials.tw.field', ['label' => 'Address Line 2', 'name' => 'address2', 'value' => old('address2'), 'placeholder' => 'Suite A', 'attrs' => 'autocomplete="off"'])
       @include('partials.tw.field', ['label' => 'City', 'name' => 'city', 'value' => old('city'), 'attrs' => 'autocomplete="off"'])
       <label class="flex flex-col gap-1">
         <span class="text-sm font-medium">State</span>
@@ -44,7 +44,7 @@
           @endforeach
         </select>
       </label>
-      @include('partials.tw.field', ['label' => 'Zip code', 'name' => 'zip', 'value' => old('zip'), 'attrs' => 'autocomplete="off"'])
+      @include('partials.tw.field', ['label' => 'Zip Code', 'name' => 'zip', 'value' => old('zip'), 'attrs' => 'autocomplete="off"'])
       @include('partials.tw.field', ['label' => 'Phone', 'name' => 'phone', 'type' => 'tel', 'value' => old('phone'), 'attrs' => 'autocomplete="off"'])
       @include('partials.tw.field', ['label' => 'Fax', 'name' => 'fax', 'type' => 'tel', 'value' => old('fax'), 'attrs' => 'autocomplete="off"'])
       <div></div>

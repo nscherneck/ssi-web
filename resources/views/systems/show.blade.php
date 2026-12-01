@@ -60,7 +60,7 @@
       <form action="/system/{{ $system->id }}/update_next_test_date" method="POST" class="flex flex-col gap-3">
         {{ csrf_field() }}
         {{ method_field('PUT') }}
-        @include('partials.tw.field', ['label' => 'Next test date', 'name' => 'next_test_date', 'type' => 'date', 'value' => $system->next_test_date->format('Y-m-d')])
+        @include('partials.tw.field', ['label' => 'Next Test Date', 'name' => 'next_test_date', 'type' => 'date', 'value' => $system->next_test_date->format('Y-m-d')])
         <div class="flex justify-end gap-2 pt-2">
           <button type="button" class="btn" data-dismiss="modal">Cancel</button>
           <button type="submit" class="btn btn-primary">Save</button>

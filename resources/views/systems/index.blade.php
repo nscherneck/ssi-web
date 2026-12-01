@@ -15,13 +15,13 @@
   ];
   $yesNo = [
       ['active', 'Status', 'Any status', 'Active', 'Inactive'],
-      ['ssi_test_account', 'Tested by', 'Anyone', 'SSI', 'Others'],
-      ['ssi_install', 'Installed by', 'Anyone', 'SSI', 'Others'],
+      ['ssi_test_account', 'Tested By', 'Anyone', 'SSI', 'Others'],
+      ['ssi_install', 'Installed By', 'Anyone', 'SSI', 'Others'],
   ];
   $ranges = [
-      ['next_from', 'next_to', 'Next test between', 'date'],
-      ['tested_from', 'tested_to', 'Tested between', 'date'],
-      ['components_min', 'components_max', 'Component count', 'number'],
+      ['next_from', 'next_to', 'Next Test Between', 'date'],
+      ['tested_from', 'tested_to', 'Tested Between', 'date'],
+      ['components_min', 'components_max', 'Component Count', 'number'],
   ];
 @endphp
 <main class="page">
@@ -53,7 +53,7 @@
       </select>
     </label>
     <label class="flex flex-col gap-1">
-      <span class="text-sm font-medium">System type</span>
+      <span class="text-sm font-medium">System Type</span>
       <select name="type" class="select select-sm w-full">
         <option value="">Any system type</option>
         @foreach ($systemTypes as $systemType)
@@ -62,7 +62,7 @@
       </select>
     </label>
     <label class="flex flex-col gap-1">
-      <span class="text-sm font-medium">Panel model</span>
+      <span class="text-sm font-medium">Panel Model</span>
       <select name="panel" class="select select-sm w-full">
         <option value="">Any panel</option>
         @foreach ($panels as $panel)
@@ -71,7 +71,7 @@
       </select>
     </label>
     <label class="flex flex-col gap-1">
-      <span class="text-sm font-medium">Servicing branch</span>
+      <span class="text-sm font-medium">Servicing Branch</span>
       <select name="branch_office" class="select select-sm w-full">
         <option value="">Any branch</option>
         @foreach ($branchOffices as $office)
