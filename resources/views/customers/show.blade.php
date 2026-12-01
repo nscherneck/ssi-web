@@ -33,10 +33,16 @@
     if ($workOrders !== null) {
       $customerTabs['workorders'] = ['Work Orders', 'clipboard', $customer->workOrders()->count(), "Work orders at all of this customer's sites."];
     }
+    if ($jobs !== null) {
+      $customerTabs['jobs'] = ['Jobs', 'job', $jobs->count(), "Contractor jobs at this customer's sites."];
+    }
+    if ($contacts !== null) {
+      $customerTabs['contacts'] = ['Contacts', 'contact', $contacts->count(), 'People to call or email about this customer.'];
+    }
     $customerTabs['sites'] = ['Sites', 'site', $customer->sites_count, 'Locations where this customer has systems.'];
 
     $openTab = request('tab');
-    if ($workOrders !== null && count(array_filter(request()->only(['q', 'status', 'category', 'site', 'warranty', 'billed', 'paid', 'sort', 'dir'])))) {
+    if (! request()->has('tab') && $workOrders !== null && count(array_filter(request()->only(['q', 'status', 'category', 'site', 'warranty', 'billed', 'paid', 'sort', 'dir'])))) {
       $openTab = 'workorders';
     }
     if (! isset($customerTabs[$openTab])) { $openTab = 'info'; }
@@ -112,6 +118,31 @@
               @include('workorders.partials.table', ['plain' => true])
             </div>
           </div>
+        </div>
+      @endif
+
+      {{-- Jobs: newest first; the Jobs page has filters and sorting --}}
+      @if ($jobs !== null)
+        <div id="panel-jobs" role="tabpanel" aria-labelledby="tab-jobs" @if ($openTab !== 'jobs') hidden @endif>
+          @component('partials.tw.sections.heading', ['tab' => $customerTabs['jobs']])
+            @if ($jobs->count())
+              <a href="/jobs?customer={{ $customer->id }}&amp;status=any" class="btn btn-sm btn-ghost">Filter on the Jobs Page</a>
+            @endif
+            @can('Create Job')
+              <a href="/jobs/create?customer={{ $customer->id }}" class="btn btn-sm btn-primary">
+                @include('partials.icon', ['name' => 'plus']) New Job
+              </a>
+            @endcan
+          @endcomponent
+          @include('jobs.partials.table', ['jobs' => $jobs, 'plain' => true])
+        </div>
+      @endif
+
+      {{-- Contacts --}}
+      @if ($contacts !== null)
+        <div id="panel-contacts" role="tabpanel" aria-labelledby="tab-contacts" @if ($openTab !== 'contacts') hidden @endif>
+          @include('partials.tw.sections.heading', ['tab' => $customerTabs['contacts']])
+          @include('contacts.partials.linked', ['contacts' => $contacts, 'linkTarget' => $customer])
         </div>
       @endif
 

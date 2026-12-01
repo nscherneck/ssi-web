@@ -104,6 +104,12 @@
           </table>
         </div>
       @endcomponent
+
+      @if ($contacts !== null)
+        @component('ui.card', ['title' => 'Contacts', 'icon' => 'contact', 'count' => $contacts->count(), 'id' => 'contacts'])
+          @include('contacts.partials.linked', ['contacts' => $contacts, 'linkTarget' => $site])
+        @endcomponent
+      @endif
     </div>
   </div>
 </main>

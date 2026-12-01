@@ -18,6 +18,9 @@
 
 @yield('content')
 
+{{-- Dialogs pushed from inside panels and cards, so they sit outside any hidden section. --}}
+@stack('modals')
+
 <script src="{{ versioned_asset('js/map-chooser.js') }}"></script>
 <script src="{{ versioned_asset('js/tw-ui.js') }}"></script>
 <script src="{{ versioned_asset('js/photo-upload.js') }}"></script>

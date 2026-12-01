@@ -43,6 +43,8 @@
         $trail[] = [$subject->testType->name . ' – ' . $subject->formatted_test_date, $subject->path()];
       } elseif ($type === 'workorder') {
         $trail[] = [$subject->number, $subject->path()];
+      } elseif ($type === 'job') {
+        $trail[] = ['Job ' . $subject->job_number, $subject->path()];
       } elseif ($type !== 'photo') {
         $trail[] = [$subject->name, $subject->path()];
       }
@@ -63,6 +65,13 @@
       $newStatus = data_get($event->properties, 'attributes.status');
       if ($verb === 'updated' && $newStatus) {
         $object = 'a work order to ' . $newStatus;
+        $verb = 'set';
+      }
+    } elseif ($type === 'job') {
+      $trail = array_merge($siteTrail($subject->site), [['Job ' . $subject->job_number, $subject->path()]]);
+      $newStatus = data_get($event->properties, 'attributes.status');
+      if ($verb === 'updated' && $newStatus) {
+        $object = 'a job to ' . $newStatus;
         $verb = 'set';
       }
     } elseif ($type === 'photo') {

@@ -24,6 +24,9 @@ trait SeedsSampleData
         'Create Test Document', 'Edit Test Document', 'Delete Test Document',
         'Edit Manufacturer',
         'View Work Order', 'Create Work Order', 'Edit Work Order', 'Delete Work Order',
+        'View Job', 'Create Job', 'Edit Job', 'Delete Job',
+        'View Contractor', 'Create Contractor', 'Edit Contractor', 'Delete Contractor',
+        'View Contact', 'Create Contact', 'Edit Contact', 'Delete Contact',
     ];
 
     protected $user;
@@ -115,7 +118,26 @@ trait SeedsSampleData
             'properties' => '{"attributes":{"status":"Open"}}',
         ]);
 
+        $contractor = DB::table('contractors')->insertGetId($t + [
+            'number' => '00001', 'name' => 'Northwest Electric', 'city' => 'Salem', 'state_id' => $state,
+            'phone' => '503-555-0100', 'email' => 'office@nw-electric.example', 'added_by' => $userId,
+        ]);
+        $contact = DB::table('contacts')->insertGetId($t + [
+            'number' => '00001', 'first_name' => 'Pat', 'last_name' => 'Rivera', 'mobile_phone' => '503-555-0111',
+            'email1' => 'pat@nw-electric.example', 'added_by' => $userId,
+        ]);
+        DB::table('contactables')->insert($t + [
+            'contact_id' => $contact, 'contactable_type' => 'App\Contractor', 'contactable_id' => $contractor,
+        ]);
+        $jobCategory = DB::table('job_categories')->insertGetId($t + ['number' => '00001', 'name' => 'Installation']);
+        $job = DB::table('site_jobs')->insertGetId($t + [
+            'job_number' => 'J-1001', 'site_id' => $site, 'system_id' => $system, 'contractor_id' => $contractor,
+            'status' => 'Open', 'scope' => 'Install new detection in the server room', 'added_by' => $userId,
+        ]);
+        DB::table('site_job_categories')->insert(['site_job_id' => $job, 'job_category_id' => $jobCategory]);
+
         $this->ids = [
+            'contractor' => '00001', 'contact' => '00001', 'job' => $job, 'job_category' => $jobCategory,
             'work_order' => '260101-0001',
             'customer' => $customer, 'site' => $site, 'system' => $system, 'system_type' => $systemType,
             'test' => $test, 'manufacturer' => $manufacturer, 'component' => $component,

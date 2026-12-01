@@ -3,6 +3,7 @@
   $navMenus = [
     'Main' => [
       ['Work Orders', '/workorders', 'clipboard'],
+      ['Jobs', '/jobs', 'job'],
       ['Customers', '/customers', 'customer'],
       ['Sites', '/sites', 'site'],
       ['Systems', '/systems', 'system'],
@@ -18,7 +19,8 @@
       ['Component Lookup', null, 'component'],
     ],
     'Resources' => [
-      ['Contacts', null, null],
+      ['Contractors', '/contractors', 'contractor'],
+      ['Contacts', '/contacts', 'contact'],
       ['Codes & Standards', null, null],
       ['Templates', null, null],
       ['Other Documents', null, null],

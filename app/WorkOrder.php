@@ -221,4 +221,13 @@ class WorkOrder extends Model
 
         return [$workOrders, $sort, $dir];
     }
+
+    /**
+     * Contacts linked to this record (a contact can belong to many records).
+     */
+    public function contacts()
+    {
+        return $this->morphToMany('App\Contact', 'contactable')->withTimestamps()
+            ->orderBy('contacts.last_name')->orderBy('contacts.first_name');
+    }
 }

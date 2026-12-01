@@ -105,7 +105,13 @@ class CustomerController extends Controller
             $workOrders->appends(['customer' => null, 'tab' => 'workorders']);
         }
 
-        return view('customers.show', compact('customer', 'states', 'branchOffices', 'workOrders', 'sort', 'dir'));
+        // Jobs and Contacts tabs (a plain list; the Jobs page has the filters).
+        $jobs = request()->user()->can('View Job')
+            ? $customer->jobs()->with(['site', 'contractor', 'categories'])->orderBy('site_jobs.id', 'desc')->get()
+            : null;
+        $contacts = request()->user()->can('View Contact') ? $customer->contacts()->get() : null;
+
+        return view('customers.show', compact('customer', 'states', 'branchOffices', 'workOrders', 'sort', 'dir', 'jobs', 'contacts'));
     }
 
     public function update(Request $request, Customer $customer)

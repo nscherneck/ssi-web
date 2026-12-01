@@ -148,4 +148,21 @@ class Customer extends Model
     {
         return $filters->apply($query);
     }
+
+    /**
+     * Contacts linked to this record (a contact can belong to many records).
+     */
+    public function contacts()
+    {
+        return $this->morphToMany('App\Contact', 'contactable')->withTimestamps()
+            ->orderBy('contacts.last_name')->orderBy('contacts.first_name');
+    }
+
+    /**
+     * Jobs at any of this Customer's sites.
+     */
+    public function jobs()
+    {
+        return $this->hasManyThrough('App\Job', 'App\Site');
+    }
 }

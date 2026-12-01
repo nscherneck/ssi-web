@@ -1,0 +1,157 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Contractor;
+use App\Customer;
+use App\Job;
+use App\JobCategory;
+use App\Site;
+use App\System;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Validation\Rule;
+use Spatie\Activitylog\Models\Activity;
+
+class JobsController extends Controller
+{
+    const LIST_KEYS = ['q', 'status', 'category', 'contractor', 'customer', 'site', 'sort', 'dir'];
+
+    /**
+     * Jobs page: every job, filterable and sortable. Status defaults to Open.
+     */
+    public function index(Request $request)
+    {
+        $input = $request->only(self::LIST_KEYS);
+        $input['status'] = $input['status'] ?? 'Open';
+
+        [$jobs, $sort, $dir] = Job::listing(Job::query(), $input);
+        $customers = Customer::withoutGlobalScopes()->orderBy('name')->get(['id', 'name']);
+        $contractors = Contractor::orderBy('name')->get(['id', 'name']);
+        $categories = JobCategory::orderBy('name')->get(['id', 'name']);
+
+        return view('jobs.index', compact('jobs', 'sort', 'dir', 'customers', 'contractors', 'categories'));
+    }
+
+    public function create(Request $request)
+    {
+        $job = new Job([
+            'site_id' => $request->query('site'),
+            'system_id' => $request->query('system'),
+            'contractor_id' => $request->query('contractor'),
+        ]);
+        if (! $job->site_id && $job->system_id && ($system = System::withoutGlobalScopes()->find($job->system_id))) {
+            $job->site_id = $system->site_id;
+        }
+        $customerId = $request->query('customer')
+            ?: optional(Site::withoutGlobalScopes()->find($job->site_id))->customer_id;
+        $categoryIds = [];
+
+        return view('jobs.create', array_merge(compact('job', 'customerId', 'categoryIds'), $this->formChoices()));
+    }
+
+    public function store(Request $request)
+    {
+        [$data, $categoryIds] = $this->validated($request);
+        $data['added_by'] = Auth::id();
+
+        $job = Job::create($data);
+        $job->categories()->sync($categoryIds);
+
+        flash('Success!', 'Job ' . $job->job_number . ' created.');
+        return redirect($job->path());
+    }
+
+    public function show(Job $job)
+    {
+        $history = Activity::forSubject($job)->with('causer')->latest('id')->get();
+
+        return view('jobs.show', compact('job', 'history'));
+    }
+
+    public function edit(Job $job)
+    {
+        $customerId = optional($job->site)->customer_id;
+        $categoryIds = $job->categories()->pluck('job_categories.id')->all();
+
+        return view('jobs.edit', array_merge(compact('job', 'customerId', 'categoryIds'), $this->formChoices()));
+    }
+
+    public function update(Request $request, Job $job)
+    {
+        [$data, $categoryIds] = $this->validated($request, $job);
+        $data['updated_by'] = Auth::id();
+
+        $job->update($data);
+        $job->categories()->sync($categoryIds);
+
+        flash('Success!', 'Job updated.');
+        return redirect($job->path());
+    }
+
+    public function updateStatus(Request $request, Job $job)
+    {
+        $request->validate(['status' => ['required', Rule::in(Job::STATUSES)]]);
+        $job->update(['status' => $request->status, 'updated_by' => Auth::id()]);
+
+        flash('Success!', 'Status set to ' . $job->status . '.');
+        return redirect($job->path());
+    }
+
+    public function destroy(Job $job)
+    {
+        $customer = $job->customer;
+        $job->categories()->detach();
+        $job->delete();
+
+        flash('Success!', 'Job ' . $job->job_number . ' deleted.', 'danger');
+        return redirect($customer ? $customer->path() . '?tab=jobs' : '/jobs');
+    }
+
+    /**
+     * Returns [job fields, category ids].
+     */
+    protected function validated(Request $request, ?Job $job = null)
+    {
+        $data = $request->validate([
+            'job_number' => [
+                'required', 'string', 'max:50',
+                Rule::unique('site_jobs', 'job_number')->ignore($job ? $job->id : null),
+            ],
+            'site_id' => ['required', 'integer', Rule::exists('sites', 'id')],
+            'system_id' => [
+                'nullable', 'integer',
+                Rule::exists('systems', 'id')->where('site_id', (int) $request->input('site_id')),
+            ],
+            'contractor_id' => ['required', 'integer', Rule::exists('contractors', 'id')],
+            'status' => ['required', Rule::in(Job::STATUSES)],
+            'scope' => ['nullable', 'string', 'max:20000'],
+            'categories' => ['nullable', 'array'],
+            'categories.*' => ['integer', Rule::exists('job_categories', 'id')],
+        ], [
+            'job_number.unique' => 'Another job already has that job number.',
+            'system_id.exists' => 'That system is not at the chosen site.',
+        ]);
+
+        $categoryIds = array_map('intval', $data['categories'] ?? []);
+        unset($data['categories']);
+        $data['job_number'] = trim($data['job_number']);
+
+        return [$data, $categoryIds];
+    }
+
+    protected function formChoices()
+    {
+        $customers = Customer::withoutGlobalScopes()->orderBy('name')->get(['id', 'name']);
+        $sites = Site::withoutGlobalScopes()->setEagerLoads([])->orderBy('name')->get(['id', 'customer_id', 'name']);
+        $systems = System::withoutGlobalScopes()->setEagerLoads([])->orderBy('name')->get(['id', 'site_id', 'name']);
+
+        return [
+            'customers' => $customers,
+            'contractors' => Contractor::orderBy('name')->get(['id', 'number', 'name']),
+            'categories' => JobCategory::orderBy('name')->get(['id', 'name']),
+            'sitesJson' => $sites->map(function ($s) { return [$s->id, $s->customer_id, $s->name]; })->values(),
+            'systemsJson' => $systems->map(function ($s) { return [$s->id, $s->site_id, $s->name]; })->values(),
+        ];
+    }
+}

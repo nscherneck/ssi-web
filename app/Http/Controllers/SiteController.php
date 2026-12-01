@@ -77,12 +77,14 @@ class SiteController extends Controller
         $states = State::all();
         $branchOffices = BranchOffice::all();
         $systemTypes = SystemType::orderBy('type')->get();
+        $contacts = request()->user()->can('View Contact') ? $site->contacts()->get() : null;
 
         return view('sites.show', compact(
             'site',
             'states',
             'branchOffices',
-            'systemTypes'
+            'systemTypes',
+            'contacts'
         ));
     }
 

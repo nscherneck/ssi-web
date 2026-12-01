@@ -53,6 +53,10 @@ Route::resource('admin/sitecategories', 'Admin\SiteCategoryController');
 Route::resource('admin/systemtypes', 'Admin\SystemTypeController');
 Route::resource('admin/testtypes', 'Admin\TestTypeController');
 Route::resource('admin/testresults', 'Admin\TestResultController');
+Route::get('admin/jobcategories', 'Admin\JobCategoryController@index');
+Route::post('admin/jobcategories', 'Admin\JobCategoryController@store');
+Route::put('admin/jobcategories/{jobcategory}', 'Admin\JobCategoryController@update');
+Route::delete('admin/jobcategories/{jobcategory}', 'Admin\JobCategoryController@destroy');
 });
 
 // USER ROUTES
@@ -162,6 +166,47 @@ Route::middleware('permission:View Work Order')->group(function () {
     });
 
     Route::delete('workorders/{workOrder}', 'WorkOrdersController@destroy')->middleware('permission:Delete Work Order');
+});
+
+// JOB ROUTES (user-entered job number; URLs use the id: /jobs/12)
+Route::middleware('permission:View Job')->group(function () {
+    Route::get('jobs', 'JobsController@index');
+    Route::get('jobs/create', 'JobsController@create')->middleware('permission:Create Job');
+    Route::post('jobs', 'JobsController@store')->middleware('permission:Create Job');
+    Route::get('jobs/{job}', 'JobsController@show')->whereNumber('job');
+    Route::middleware('permission:Edit Job')->group(function () {
+        Route::get('jobs/{job}/edit', 'JobsController@edit')->whereNumber('job');
+        Route::put('jobs/{job}', 'JobsController@update')->whereNumber('job');
+        Route::put('jobs/{job}/status', 'JobsController@updateStatus')->whereNumber('job');
+    });
+    Route::delete('jobs/{job}', 'JobsController@destroy')->whereNumber('job')->middleware('permission:Delete Job');
+});
+
+// CONTRACTOR ROUTES ({contractor} is the five-digit number, e.g. 00001)
+Route::middleware('permission:View Contractor')->group(function () {
+    Route::get('contractors', 'ContractorsController@index');
+    Route::get('contractors/create', 'ContractorsController@create')->middleware('permission:Create Contractor');
+    Route::post('contractors', 'ContractorsController@store')->middleware('permission:Create Contractor');
+    Route::get('contractors/{contractor}', 'ContractorsController@show');
+    Route::get('contractors/{contractor}/edit', 'ContractorsController@edit')->middleware('permission:Edit Contractor');
+    Route::put('contractors/{contractor}', 'ContractorsController@update')->middleware('permission:Edit Contractor');
+    Route::delete('contractors/{contractor}', 'ContractorsController@destroy')->middleware('permission:Delete Contractor');
+});
+
+// CONTACT ROUTES ({contact} is the five-digit number, e.g. 00001)
+Route::middleware('permission:View Contact')->group(function () {
+    Route::get('contacts', 'ContactsController@index');
+    Route::get('contacts/create', 'ContactsController@create')->middleware('permission:Create Contact');
+    Route::post('contacts', 'ContactsController@store')->middleware('permission:Create Contact');
+    Route::get('contacts/{contact}', 'ContactsController@show');
+    Route::middleware('permission:Edit Contact')->group(function () {
+        Route::get('contacts/{contact}/edit', 'ContactsController@edit');
+        Route::put('contacts/{contact}', 'ContactsController@update');
+        // Link a contact to (or unlink it from) a contractor, customer, site or work order.
+        Route::post('contactlinks', 'ContactsController@link');
+        Route::delete('contacts/{contact}/links/{type}/{id}', 'ContactsController@unlink')->whereNumber('id');
+    });
+    Route::delete('contacts/{contact}', 'ContactsController@destroy')->middleware('permission:Delete Contact');
 });
 
 // TEST ROUTES
