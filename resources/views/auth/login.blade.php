@@ -11,7 +11,7 @@
   <label class="flex items-center gap-2 text-sm">
     <input type="checkbox" name="remember" class="checkbox checkbox-sm"> Remember me
   </label>
-  <button type="submit" class="btn btn-primary w-full">Log in</button>
+  <button type="submit" class="btn btn-primary w-full">Log In</button>
 </form>
 @endsection
 

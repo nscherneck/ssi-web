@@ -10,7 +10,7 @@
 <form method="POST" action="{{ url('/password/email') }}" class="flex flex-col gap-4">
   {{ csrf_field() }}
   @include('partials.tw.field', ['label' => 'Email', 'name' => 'email', 'type' => 'email', 'value' => old('email'), 'required' => true, 'attrs' => 'autocomplete="username" autofocus'])
-  <button type="submit" class="btn btn-primary w-full">Send reset link</button>
+  <button type="submit" class="btn btn-primary w-full">Send Reset Link</button>
 </form>
 @endsection
 

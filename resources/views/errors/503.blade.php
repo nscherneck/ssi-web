@@ -9,7 +9,7 @@
     <p class="num text-6xl font-semibold text-base-content/30">503</p>
     <h1 class="mt-2 text-2xl font-semibold tracking-tight">Be right back.</h1>
     <p class="mt-1 text-sm text-base-content/60">The site is down for a few minutes of maintenance.</p>
-    <a href="/" class="btn btn-primary btn-sm mt-6">Go to the activity page</a>
+    <a href="/" class="btn btn-primary btn-sm mt-6">Go to the Activity Page</a>
   </main>
 </body>
 </html>

@@ -5,7 +5,7 @@
  * (straight-line distance) and lists them with a Directions link that uses
  * public/js/map-chooser.js. Rows use Tailwind/daisyUI classes (this file is in
  * resources/assets/tailwind/app.css @source). If the user has already allowed location for this site it
- * loads straight away; otherwise it waits for the "Find sites near me" button.
+ * loads straight away; otherwise it waits for the "Find Sites Near Me" button.
  */
 (function () {
     'use strict';

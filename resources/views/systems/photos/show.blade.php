@@ -25,7 +25,7 @@
         @else
           <form action="/systems/photos/{{ $photo->id }}/primary" method="POST" class="inline">
             {{ csrf_field() }} {{ method_field('PUT') }}
-            <button type="submit" class="btn btn-sm" title="Show this photo at the top of the system page">@include('partials.icon', ['name' => 'star']) Make primary</button>
+            <button type="submit" class="btn btn-sm" title="Show this photo at the top of the system page">@include('partials.icon', ['name' => 'star']) Make Primary</button>
           </form>
         @endif
       @endif

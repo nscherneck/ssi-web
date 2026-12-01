@@ -86,7 +86,7 @@
                   {{ method_field('PUT') }}
                   <button type="submit" class="btn btn-ghost btn-xs gap-1 px-1.5 text-base-content/60"
                           title="Show this photo at the top of the page">
-                    @include('partials.icon', ['name' => 'star', 'iconSize' => 12]) Make primary
+                    @include('partials.icon', ['name' => 'star', 'iconSize' => 12]) Make Primary
                   </button>
                 </form>
               @endcan

@@ -23,7 +23,7 @@
     <span class="badge {{ \App\WorkOrder::statusBadge($workOrder->status) }}">{{ $workOrder->status }}</span>
     @can('Edit Work Order')
       <details class="dropdown dropdown-end">
-        <summary class="btn btn-sm">Set status @include('partials.icon', ['name' => 'caret', 'iconSize' => 14])</summary>
+        <summary class="btn btn-sm">Set Status @include('partials.icon', ['name' => 'caret', 'iconSize' => 14])</summary>
         <ul class="menu dropdown-content z-30 mt-1 w-40 rounded-box border border-base-300 bg-base-100 p-1.5 shadow-lg">
           @foreach (\App\WorkOrder::STATUSES as $woStatus)
             @if ($woStatus !== $workOrder->status)
