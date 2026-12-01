@@ -28,129 +28,30 @@
     ])
   @endcomponent
 
-  <div class="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,3fr)]">
-    <div class="flex min-w-0 flex-col gap-6">
-      @if ($system->next_test_date)
-        <section class="rounded-box border border-warning/40 bg-warning/10 p-4">
-          <div class="text-xs font-semibold uppercase tracking-wider text-warning">Next test due</div>
-          <div class="mt-1 text-xl font-semibold">{{ $system->next_test_date->format('F Y') }}</div>
-          @can('Edit System')
-            <div class="mt-3 flex gap-2">
-              <button type="button" class="btn btn-xs" data-toggle="modal" data-target="#updateNextTestDateModal">
-                @include('partials.icon', ['name' => 'edit', 'iconSize' => 13]) Change
-              </button>
-              <button type="button" class="btn btn-xs" data-toggle="modal" data-target="#nullifyNextTestDateModal">
-                @include('partials.icon', ['name' => 'trash', 'iconSize' => 13]) Clear
-              </button>
-            </div>
-          @endcan
-        </section>
-      @endif
-
-      @component('ui.card', ['title' => 'System Info', 'icon' => 'tag'])
-        <dl class="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-sm">
-          <dt class="text-base-content/60">Type</dt><dd>{{ $system->systemType->type }}</dd>
-          <dt class="text-base-content/60">Installed</dt><dd>{{ $system->install_date->format('F j, Y') }}</dd>
-          <dt class="text-base-content/60">Status</dt>
-          <dd>
-            @if ($system->is_active)
-              <span class="badge badge-soft badge-success badge-sm">Active</span>
-            @else
-              <span class="badge badge-ghost badge-sm">Inactive</span>
-            @endif
-          </dd>
-          <dt class="text-base-content/60">Installed by SSI</dt><dd>{{ $system->ssi_install == 1 ? 'Yes' : 'No' }}</dd>
-          <dt class="text-base-content/60">Tested by SSI</dt><dd>{{ $system->ssi_test_acct == 1 ? 'Yes' : 'No' }}</dd>
-        </dl>
-        <div class="mt-3 border-t border-base-300 pt-3">@include('partials.tw.meta', ['model' => $system])</div>
-      @endcomponent
-
-      @include('partials.tw.notes', ['model' => $system])
+  @if ($primaryPhoto)
+    {{-- Info on the left, the primary photo top right (like Random System Pic on the activity page).
+         The photo's column is as wide as the photo shown at a fixed height, so a portrait photo
+         gets a narrow column (wider info) and a landscape one a wide column.
+         On phones the photo goes below the info. The other cards run full width underneath. --}}
+    <div class="mb-6 grid grid-cols-1 items-start gap-6 md:grid-cols-[minmax(16rem,1fr)_auto]">
+      <div class="flex min-w-0 flex-col gap-6">
+        @include('systems.partials.info_column')
+      </div>
+      @include('systems.partials.primary_photo')
     </div>
-
     <div class="flex min-w-0 flex-col gap-6">
-      @component('ui.card', ['title' => 'Components', 'icon' => 'component', 'count' => $componentCount, 'flush' => true])
-        @slot('actions')
-          @can('Attach Component')
-            <button type="button" class="btn btn-sm" data-toggle="modal" data-target="#attachComponentModal">
-              @include('partials.icon', ['name' => 'plus']) Attach
-            </button>
-          @endcan
-        @endslot
-        <div class="px-4 pt-3 text-xs font-semibold uppercase tracking-wider text-base-content/60">Detection &amp; controls</div>
-        @include('systems.partials.components_table', ['categoryIds' => $detectionCategories])
-        @if ($system->getComponent(5)->count() > 0)
-          <div class="border-t border-base-300 px-4 pt-3 text-xs font-semibold uppercase tracking-wider text-base-content/60">Renewable components</div>
-          @include('systems.partials.components_table', ['categoryIds' => [5]])
-        @endif
-        @if ($system->getComponent(7)->count() > 0)
-          <div class="border-t border-base-300 px-4 pt-3 text-xs font-semibold uppercase tracking-wider text-base-content/60">Agent tanks</div>
-          @include('systems.partials.components_table', ['categoryIds' => [7]])
-        @endif
-      @endcomponent
-
-      @component('ui.card', ['id' => 'tests', 'title' => 'Tests & Inspections', 'icon' => 'clipboard', 'count' => $system->tests()->count(), 'flush' => true])
-        @slot('actions')
-          @can('Create Test')
-            <button type="button" class="btn btn-sm" data-toggle="modal" data-target="#addTestModal">
-              @include('partials.icon', ['name' => 'plus']) Add Test
-            </button>
-          @endcan
-        @endslot
-        <div class="table-wrap">
-          <table class="table table-sm">
-            <thead>
-              <tr><th>Date</th><th>Type</th><th>Result</th><th class="hidden sm:table-cell">Technician</th><th class="hidden md:table-cell">Added by</th></tr>
-            </thead>
-            <tbody>
-              @forelse ($system->tests as $test)
-                <tr class="hover:bg-base-200/60">
-                  <td class="whitespace-nowrap"><a href="{{ $test->path() }}" class="ssi-link font-medium">{{ $test->test_date->format('M j, Y') }}</a></td>
-                  <td>{{ $test->testType->name }}</td>
-                  <td>{{ $test->testResult->name }}</td>
-                  <td class="hidden sm:table-cell">{{ $test->technician->first_name }} {{ $test->technician->last_name }}</td>
-                  <td class="hidden md:table-cell">{{ $test->addedBy->first_name }} {{ $test->addedBy->last_name }}</td>
-                </tr>
-              @empty
-                <tr><td colspan="5" class="text-base-content/60">No tests yet.</td></tr>
-              @endforelse
-            </tbody>
-          </table>
-        </div>
-      @endcomponent
-
-      @include('systems.partials.documents_panel')
-
-      @component('ui.card', ['id' => 'photos', 'title' => 'Photos', 'icon' => 'camera', 'count' => $photos->count()])
-        @slot('actions')
-          @can('Create System Photo')
-            <button type="button" class="btn btn-sm" data-toggle="modal" data-target="#addSystemPhotoModal">
-              @include('partials.icon', ['name' => 'plus']) Add Photo
-            </button>
-          @endcan
-        @endslot
-        @if ($photos->count())
-          <div class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
-            @foreach ($photos as $photo)
-              <a href="{{ $photo->pathToSystemPhoto() }}" class="group flex flex-col gap-1">
-                <span class="block aspect-[4/3] overflow-hidden rounded-lg border border-base-300 bg-base-200">
-                  <img src="{{ config('constants.PHOTO.thumbnail-url') }}{{ $photo->file_name }}.{{ $photo->ext }}"
-                       alt="{{ $photo->caption }}" loading="lazy"
-                       class="h-full w-full object-cover transition-transform group-hover:scale-[1.03]">
-                </span>
-                @if ($photo->caption)
-                  <span class="line-clamp-2 text-xs">{{ $photo->caption }}</span>
-                @endif
-                <span class="text-xs text-base-content/50">{{ $photo->getFilesize() }}</span>
-              </a>
-            @endforeach
-          </div>
-        @else
-          <p class="text-sm text-base-content/60">No photos yet.</p>
-        @endif
-      @endcomponent
+      @include('systems.partials.main_cards')
     </div>
-  </div>
+  @else
+    <div class="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,3fr)]">
+      <div class="flex min-w-0 flex-col gap-6">
+        @include('systems.partials.info_column')
+      </div>
+      <div class="flex min-w-0 flex-col gap-6">
+        @include('systems.partials.main_cards')
+      </div>
+    </div>
+  @endif
 </main>
 
 @if ($system->next_test_date)

@@ -218,6 +218,34 @@ class SmokeTest extends TestCase
         $this->assertSame([600, 800], [$width, $height]);
     }
 
+    public function test_choose_primary_system_photo()
+    {
+        $now = date('Y-m-d H:i:s');
+        $photo = fn ($name, $at) => DB::table('photos')->insertGetId([
+            'caption' => $name, 'photoable_id' => $this->ids['system'], 'photoable_type' => 'App\System',
+            'path' => 'customer-data/system_photos', 'file_name' => $name, 'ext' => 'jpg',
+            'added_by' => $this->user->id, 'created_at' => $at, 'updated_at' => $at,
+        ]);
+        $older = $photo('older', '2026-01-01 00:00:00');
+        $newer = $photo('newer', $now);
+        $system = \App\System::find($this->ids['system']);
+
+        // No choice yet: the newest photo is primary.
+        $this->assertEquals($newer, $system->primaryPhoto()->id);
+
+        $disk = \Illuminate\Support\Facades\Storage::fake('s3');
+        $disk->put('customer-data/system_photos/older.jpg', 'x');
+        $disk->put('customer-data/system_photos/newer.jpg', 'x');
+        $this->get('/systems/' . $system->id)->assertStatus(200)->assertSee('Make primary');
+
+        $this->put('/systems/photos/' . $older . '/primary')->assertRedirect($system->path());
+        $this->assertEquals($older, $system->fresh()->primaryPhoto()->id);
+
+        // The chosen photo is deleted: back to the newest.
+        DB::table('photos')->where('id', $older)->delete();
+        $this->assertEquals($newer, $system->fresh()->primaryPhoto()->id);
+    }
+
     protected function seedSampleData()
     {
         $now = date('Y-m-d H:i:s');

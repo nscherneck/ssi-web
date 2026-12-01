@@ -177,6 +177,8 @@ Route::prefix('systems')->group(function () {
         'except' => ['create', 'store', 'edit']
     ]);
 });
+Route::put('systems/photos/{photo}/primary', 'Photos\SystemPhotosController@makePrimary')
+    ->middleware('auth', 'permission:Edit System');
 Route::put('systems/photos/{photo}/rotateleft', 'Photos\SystemPhotosController@rotateLeft');
 Route::put('systems/photos/{photo}/rotateright', 'Photos\SystemPhotosController@rotateRight');
 
