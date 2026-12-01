@@ -33,9 +33,10 @@
       map = new google.maps.Map(document.getElementById("map_canvas"), mapOptions);
       map.setTilt(45);
 
-      // One entry per site, in the same order as the table rows (data-index).
-      var markers = {!! json_encode($sites->map(function ($site) {
+      // One entry per site (every site, not only the ones in the table). Table rows carry data-site-id.
+      var markers = {!! json_encode($mapSites->map(function ($site) {
           return [
+              'id' => $site->id,
               'lat' => (float) $site->lat,
               'lon' => (float) $site->lon,
               'customer' => $site->customer->name,
@@ -95,19 +96,20 @@
       // Small dots; overlapping sites are grouped into a numbered circle
       var clusterer = ssiMaps.cluster(map, mapMarkers);
 
-      // Follow the filter above the table: show only the sites whose rows are visible and
-      // fit the map to them. Rows and markers are in the same order (data-index).
+      // Follow the filters: show only the sites that are in the table and fit the map to them.
+      // public/js/live-filter.js fires live-filter:loaded after it swaps in a new table.
       var allBounds = bounds;
       var fitTimer = null;
       function followFilter() {
-          var rows = document.querySelectorAll('#site-rows > tr[data-index]');
+          var ids = {};
+          var rows = document.querySelectorAll('#site-rows > tr[data-site-id]');
+          for (var r = 0; r < rows.length; r++) { ids[rows[r].getAttribute('data-site-id')] = true; }
           var shown = [];
           var shownBounds = new google.maps.LatLngBounds();
-          for (var r = 0; r < rows.length; r++) {
-              var m = mapMarkers[rows[r].getAttribute('data-index')];
-              if (m && !rows[r].hidden) {
-                  shown.push(m);
-                  shownBounds.extend(m.getPosition());
+          for (var k = 0; k < mapMarkers.length; k++) {
+              if (ids[markers[k].id]) {
+                  shown.push(mapMarkers[k]);
+                  shownBounds.extend(mapMarkers[k].getPosition());
               }
           }
           infoWindow.close();
@@ -128,9 +130,9 @@
               }
           }, 250);
       }
-      document.addEventListener('sites:filtered', followFilter);
-      // The map can load after someone has already typed in the filter.
-      if (document.querySelector('#site-rows > tr[hidden]')) { followFilter(); }
+      document.addEventListener('live-filter:loaded', followFilter);
+      // Opened with filters already in the URL (or loaded after a filter changed): match the table.
+      if (document.querySelectorAll('#site-rows > tr[data-site-id]').length !== markers.length) { followFilter(); }
   }
 
 </script>

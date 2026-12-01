@@ -6,21 +6,70 @@ use App\State;
 use App\Customer;
 use App\SystemType;
 use App\BranchOffice;
-use App\Filters\SiteFilter;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Redirect;
 
 class SiteController extends Controller
 {
-    public function index(SiteFilter $filters)
-    {
-        $sites = $this->getSites($filters)->withCount('systems')
-            ->with(['customer', 'state'])
-            ->orderBy('id', 'desc')
-            ->get();
+    /** Sortable columns of the Sites table: key => SQL to order by. */
+    const SORTS = [
+        'customer' => '(SELECT name FROM customers WHERE customers.id = sites.customer_id)',
+        'site' => 'sites.name',
+        'address' => 'sites.address1',
+        'city' => 'sites.city',
+        'state' => '(SELECT abbreviated FROM states WHERE states.id = sites.state_id)',
+        'zip' => 'sites.zip',
+        'systems' => 'systems_count',
+    ];
 
-        return view('sites.index', compact('sites'));
+    /**
+     * Sites table and map. Filters (q, customer, state, branch, systems) and sort/dir come from
+     * the URL; public/js/live-filter.js reloads the table in place and the map follows it.
+     */
+    public function index(Request $request)
+    {
+        $sort = array_key_exists($request->input('sort'), self::SORTS) ? $request->input('sort') : 'customer';
+        $dir = in_array($request->input('dir'), ['asc', 'desc'], true)
+            ? $request->input('dir')
+            : ($sort === 'systems' ? 'desc' : 'asc');
+
+        $query = Site::query()->withCount('systems')->with(['customer', 'state']);
+        if (($q = trim((string) $request->input('q'))) !== '') {
+            $like = '%' . str_replace(['%', '_'], ['\\%', '\\_'], $q) . '%';
+            $query->where(function ($w) use ($like) {
+                $w->where('sites.name', 'like', $like)
+                    ->orWhere('sites.address1', 'like', $like)
+                    ->orWhere('sites.city', 'like', $like)
+                    ->orWhere('sites.zip', 'like', $like)
+                    ->orWhereIn('sites.customer_id', function ($sub) use ($like) {
+                        $sub->select('id')->from('customers')->where('name', 'like', $like);
+                    });
+            });
+        }
+        foreach (['customer' => 'customer_id', 'state' => 'state_id', 'branch' => 'branch_office_id'] as $key => $column) {
+            if ($request->filled($key)) {
+                $query->where('sites.' . $column, (int) $request->input($key));
+            }
+        }
+        if ($request->input('systems') === 'yes') {
+            $query->has('systems');
+        } elseif ($request->input('systems') === 'no') {
+            $query->doesntHave('systems');
+        }
+
+        $sites = $query->orderByRaw(self::SORTS[$sort] . ' ' . $dir)->orderBy('sites.name')->get();
+        $total = Site::count();
+
+        // Choices for the filter selects: only customers and states that have sites.
+        $customers = Customer::withoutGlobalScopes()->whereIn('id', Site::select('customer_id'))->orderBy('name')->get(['id', 'name']);
+        $states = State::whereIn('id', Site::select('state_id'))->orderBy('state')->get();
+        $branchOffices = BranchOffice::orderBy('name')->get();
+
+        // The map shows every site and hides the ones the filters leave out.
+        $mapSites = Site::with(['customer' => function ($c) { $c->withoutGlobalScopes(); }])->get(['id', 'customer_id', 'name', 'lat', 'lon']);
+
+        return view('sites.index', compact('sites', 'sort', 'dir', 'total', 'customers', 'states', 'branchOffices', 'mapSites'));
     }
 
     public function show(Site $site)
@@ -157,10 +206,5 @@ class SiteController extends Controller
         $site->delete();
         flash('Success!', 'Site deleted.', 'danger');
         return redirect($customer->path());
-    }
-    
-    public function getSites($filters)
-    {
-        return Site::filter($filters);
     }
 }
