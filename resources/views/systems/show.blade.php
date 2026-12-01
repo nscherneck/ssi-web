@@ -37,19 +37,20 @@
       'components' => ['Components', 'component', $componentCount, 'Devices and parts installed in this system.'],
       'itm' => ['ITM', 'clipboard', $system->tests->count(), 'Inspection, testing and maintenance records.'],
       'documents' => ['Documents', 'folder', count($documents), 'Drawings, manuals and other files.'],
-      'photos' => ['Photos', 'camera', $photos->count(), 'Photos of this system. The primary photo shows beside this panel.'],
+      'photos' => ['Photos', 'camera', $photos->count(), 'All photos of this system. The primary photo shows beside this panel.'],
     ];
     $openTab = isset($systemTabs[request('tab')]) ? request('tab') : 'info';
   @endphp
   {{-- With a primary photo: the photo on the left and the panel beside it. The photo's column is
        as wide as the photo shown at a fixed height, so a portrait photo leaves the panel more
-       room than a landscape one. On phones and tablets the photo sits above the panel.
+       room than a landscape one. Side by side from laptop width (lg) up; on tablets and phones
+       the photo sits above the panel.
        Without a photo the panel is full width. --}}
   @if ($primaryPhoto)
-  <div class="grid grid-cols-1 items-start gap-6 xl:grid-cols-[auto_minmax(0,1fr)]">
+  <div class="grid grid-cols-1 items-start gap-7 lg:grid-cols-[auto_minmax(0,1fr)]">
     @include('systems.partials.primary_photo')
   @endif
-  <section class="grid min-w-0 grid-cols-1 overflow-hidden rounded-box border border-base-300 bg-base-100 shadow-xs md:grid-cols-[15rem_minmax(0,1fr)]">
+  <section class="grid min-w-0 grid-cols-1 overflow-hidden rounded-box border border-base-300 bg-base-100 shadow-xs {{ $primaryPhoto ? 'md:grid-cols-[13rem_minmax(0,1fr)]' : 'md:grid-cols-[15rem_minmax(0,1fr)]' }}">
     @include('partials.tw.sections.nav', ['sectionTabs' => $systemTabs, 'sectionsPath' => $system->path()])
 
     <div class="min-w-0 p-4 sm:p-6">
