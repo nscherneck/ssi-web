@@ -46,7 +46,10 @@ class SystemPhotosController extends \App\Http\Controllers\Controller
     public function store(Request $request, System $system)
     {
         $this->validate($request, [
-            'image' => 'required|mimes:jpg,jpeg,png,bmp'
+            'image' => 'required|mimes:jpg,jpeg,png,bmp,webp|max:30720',
+        ], [
+            'image.max' => 'That photo is over 30 MB. Try a smaller one, or upload it from this site in a current browser, which shrinks photos first.',
+            'image.mimes' => 'Photos must be JPG, PNG, BMP or WebP.',
         ]);
 
         // set the name of the file

@@ -227,6 +227,19 @@ class SmokeTest extends TestCase
             'image' => \Illuminate\Http\UploadedFile::fake()->createWithContent('broken.jpg', str_repeat('x', 100)),
         ])->assertSessionHasErrors('image');
         $this->assertSame($before + 1, \App\Photo::count());
+
+        // Too many pixels to process safely: refused with a message, nothing stored.
+        $this->withExceptionHandling()->post('/systems/' . $this->ids['system'] . '/photos', [
+            'image' => \Illuminate\Http\UploadedFile::fake()->image('huge.jpg', 9000, 5000),
+        ])->assertSessionHasErrors('image');
+        $this->assertSame($before + 1, \App\Photo::count());
+        $this->from('/systems/' . $this->ids['system'])->followingRedirects()->post('/systems/' . $this->ids['system'] . '/photos', [
+            'image' => \Illuminate\Http\UploadedFile::fake()->image('huge.jpg', 9000, 5000),
+        ])->assertStatus(200)->assertSee('That photo is too large to process');
+
+        // The photo upload dialog asks the browser to shrink photos first.
+        $this->get('/systems/' . $this->ids['system'])->assertSee('data-shrink-photo="3000"', false)
+            ->assertSee('js/photo-upload.js', false);
     }
 
     public function test_system_page_opens_when_a_photo_file_is_missing()

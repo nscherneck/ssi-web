@@ -11,6 +11,7 @@
 @source "../../../public/js/nearest-sites.js";
 @source "../../../public/js/live-filter.js";
 @source "../../../public/js/map-chooser.js";
+@source "../../../public/js/photo-upload.js";
 
 @plugin "../../../.tailwind/daisyui.mjs" {
   themes: false;
