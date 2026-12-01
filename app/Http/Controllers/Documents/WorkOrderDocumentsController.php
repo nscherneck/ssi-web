@@ -43,7 +43,7 @@ class WorkOrderDocumentsController extends \App\Http\Controllers\Controller
 
         flash('Success!', 'File added.');
 
-        return redirect($workOrder->path() . '#files');
+        return redirect($workOrder->path() . '?tab=files');
     }
 
     public function show(Document $document)
@@ -64,7 +64,7 @@ class WorkOrderDocumentsController extends \App\Http\Controllers\Controller
 
         flash('Success!', 'Description updated.');
 
-        return redirect($workOrder->path() . '#files');
+        return redirect($workOrder->path() . '?tab=files');
     }
 
     public function destroy(Document $document)
@@ -76,7 +76,7 @@ class WorkOrderDocumentsController extends \App\Http\Controllers\Controller
 
         flash('Success!', 'File deleted.', 'danger');
 
-        return redirect($workOrder->path() . '#files');
+        return redirect($workOrder->path() . '?tab=files');
     }
 
     /**
