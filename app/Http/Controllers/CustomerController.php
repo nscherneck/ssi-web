@@ -6,20 +6,49 @@ use App\Customer;
 use App\WorkOrder;
 use App\BranchOffice;
 use Illuminate\Http\Request;
-use App\Filters\CustomerFilter;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Redirect;
 
 class CustomerController extends Controller
 {
-    public function index(CustomerFilter $filters)
+    /** Sortable columns of the Customers table: key => SQL to order by. */
+    const SORTS = [
+        'name' => 'customers.name',
+        'location' => 'customers.city',
+        'sites' => 'sites_count',
+        'systems' => 'systems_count',
+        'open_work_orders' => 'open_work_orders_count',
+    ];
+
+    /**
+     * Customers table: name, location and counts of sites, systems and open work orders.
+     * Search (q) and sort/dir come from the URL; public/js/live-filter.js reloads it in place.
+     */
+    public function index(Request $request)
     {
-        $customers = $this->getCustomers($filters)
-            ->orderBy('name')
-            ->get();
+        $sort = array_key_exists($request->input('sort'), self::SORTS) ? $request->input('sort') : 'name';
+        $dir = in_array($request->input('dir'), ['asc', 'desc'], true)
+            ? $request->input('dir')
+            : ($sort === 'name' || $sort === 'location' ? 'asc' : 'desc');
+
+        $query = Customer::query()->withCount([
+            'workOrders as open_work_orders_count' => function ($q) {
+                $q->where('site_work_orders.status', 'Open');
+            },
+        ]);
+        if (($q = trim((string) $request->input('q'))) !== '') {
+            $like = '%' . str_replace(['%', '_'], ['\%', '\_'], $q) . '%';
+            $query->where(function ($w) use ($like) {
+                $w->where('customers.name', 'like', $like)->orWhere('customers.city', 'like', $like);
+            });
+        }
+
+        $customers = $query->orderByRaw(self::SORTS[$sort] . ' ' . $dir)->orderBy('customers.name')->get();
+        $total = $q === '' ? $customers->count() : Customer::count();
         $states = DB::table('states')->orderBy('state')->get();
-        return view('customers.index', compact('customers', 'states'));
+
+        return view('customers.index', compact('customers', 'states', 'sort', 'dir', 'total'));
     }
 
     public function store(Request $request)
@@ -120,10 +149,5 @@ class CustomerController extends Controller
         $customer->delete();
         flash('Success!', 'Customer deleted.', 'danger');
         return redirect()->route('customers.index');
-    }
-    
-    public function getCustomers($filters)
-    {
-        return Customer::filter($filters);
     }
 }
