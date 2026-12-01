@@ -1,16 +1,16 @@
 {{-- Top bar for Tailwind pages. On phones the main links move to a bottom bar (dock). --}}
 @php
   $navMenus = [
-    'Customers' => [
-      ['Customer Lookup', '/customers', 'customer'],
-      ['Site Lookup', '/sites', 'site'],
-      ['System Lookup', '/systems', 'system'],
+    'Main' => [
+      ['Work Orders', '/workorders', 'clipboard'],
+      ['Customers', '/customers', 'customer'],
+      ['Sites', '/sites', 'site'],
+      ['Systems', '/systems', 'system'],
     ],
     'Service' => [
       ['Service Home', '/service/home', null],
       ['Service Metrics', '/service/metrics', null],
       ['ITM', '/tests', 'check-circle', 'Inspection, Tests & Maintenance'],
-      ['Work Order Queue', '/workorders', 'clipboard'],
       ['New Work Order', '/workorders/create', 'plus'],
     ],
     'Components' => [
@@ -126,7 +126,7 @@
 
   <dialog id="more-menu" class="modal modal-bottom md:hidden">
     <div class="modal-box max-h-[80vh] p-3" style="padding-bottom: calc(0.75rem + env(safe-area-inset-bottom, 0px));">
-      @foreach (['Service', 'Components', 'Resources'] as $menuName)
+      @foreach (['Main', 'Service', 'Components', 'Resources'] as $menuName)
         <div class="px-3 pb-1 pt-3 text-xs font-semibold uppercase tracking-wider text-base-content/60">{{ $menuName }}</div>
         <ul class="menu w-full p-0">
           @foreach ($navMenus[$menuName] as $item)

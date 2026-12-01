@@ -1,5 +1,5 @@
 {{-- Sortable work order table. Needs $workOrders (paginator), $sort, $dir.
-     Optional $showCustomer (true on the Work Order Queue), $plain (a bordered table, no card). Sorting links come from
+     Optional $showCustomer (true on the all Work Orders page), $plain (a bordered table, no card). Sorting links come from
      partials.tw.sort-th, so they keep the current filters. --}}
 @php
   // [sort key, label, first-click direction, th class]

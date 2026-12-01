@@ -27,5 +27,5 @@
   <p class="js-nearest-footnote mt-2 text-xs text-base-content/60" hidden></p>
 </section>
 @push('scripts')
-  <script src="/js/nearest-sites.js?v=3"></script>
+  <script src="{{ versioned_asset('js/nearest-sites.js') }}"></script>
 @endpush

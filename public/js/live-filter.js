@@ -8,7 +8,7 @@
  *
  *   - selects and dates reload at once, text and number fields after a short pause
  *   - a[data-live-link] (sort headers, Previous/Next) load in place and add a history entry
- *   - a[data-live-clear] empties the filters but keeps the sort
+ *   - a[data-live-clear] empties the filters (or sets them back to their data-default) but keeps the sort
  *   - empty fields are left out of the URL, and so are hidden fields still at data-default
  */
 (function () {
@@ -121,7 +121,7 @@
         if (a.hasAttribute('data-live-clear')) {
             Array.prototype.forEach.call(form.elements, function (field) {
                 if (!field.name || field.type === 'hidden' || field.type === 'submit') { return; }
-                if (field.type === 'checkbox' || field.type === 'radio') { field.checked = false; } else { field.value = ''; }
+                if (field.type === 'checkbox' || field.type === 'radio') { field.checked = false; } else { field.value = field.getAttribute('data-default') || ''; }
             });
             load(urlFromForm(), 'push');
             return;

@@ -128,6 +128,18 @@ class WorkOrderTest extends TestCase
         $this->get('/workorders?status=Closed')->assertSee('No work orders match');
     }
 
+    public function test_work_orders_page_shows_open_ones_unless_another_status_is_picked()
+    {
+        $this->createWorkOrder(['scope' => 'Alpha job']);
+        $this->createWorkOrder(['scope' => 'Bravo job', 'status' => 'Closed']);
+
+        $this->get('/workorders')->assertStatus(200)->assertSee('Alpha job')->assertDontSee('Bravo job')
+            ->assertSee('data-default="Open"', false);
+        $this->get('/workorders?status=Closed')->assertSee('Bravo job')->assertDontSee('Alpha job');
+        $this->get('/workorders?status=any')->assertSee('Alpha job')->assertSee('Bravo job');
+        $this->get('/')->assertSee('>Main', false)->assertSee('href="/workorders"', false);
+    }
+
     public function test_photo_and_file_upload()
     {
         Storage::fake('s3');
