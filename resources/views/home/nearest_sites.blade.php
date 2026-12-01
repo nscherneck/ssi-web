@@ -12,7 +12,7 @@
   <div class="js-nearest-prompt">
     <button type="button" class="btn border-base-300 bg-base-100 js-nearest-find">
       @include('partials.icon', ['name' => 'site', 'iconClass' => 'text-info'])
-      Find sites near me
+      Find Sites Near Me
     </button>
   </div>
 

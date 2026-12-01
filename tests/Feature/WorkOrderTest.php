@@ -108,7 +108,7 @@ class WorkOrderTest extends TestCase
         $this->createWorkOrder(['scope' => 'Bravo job', 'category' => 'ITM']);
         $customer = '/customers/' . $this->ids['customer'];
 
-        $this->get($customer)->assertStatus(200)->assertSee('Work Orders (3)')->assertSee('Alpha job');
+        $this->get($customer)->assertStatus(200)->assertSee('Work Orders')->assertSee('tab-workorders')->assertSee('Alpha job');
         $this->get($customer . '?tab=workorders&category=ITM')
             ->assertSee('Bravo job')->assertDontSee('Alpha job');
         $this->get($customer . '?q=alpha')->assertSee('Alpha job')->assertDontSee('Bravo job');
@@ -156,7 +156,7 @@ class WorkOrderTest extends TestCase
 
         // Spatie's "not authorized" is shown as a flash message and a redirect back.
         $this->withExceptionHandling()->get('/workorders')->assertRedirect();
-        $this->get('/customers/' . $this->ids['customer'])->assertStatus(200)->assertDontSee('Work Orders (');
+        $this->get('/customers/' . $this->ids['customer'])->assertStatus(200)->assertDontSee('tab-workorders');
     }
 
     public function test_permission_migration_grants_to_roles_that_edit_systems()

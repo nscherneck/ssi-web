@@ -218,7 +218,7 @@ class SmokeTest extends TestCase
         $disk = \Illuminate\Support\Facades\Storage::fake('s3');
         $disk->put('customer-data/system_photos/older.jpg', 'x');
         $disk->put('customer-data/system_photos/newer.jpg', 'x');
-        $this->get('/systems/' . $system->id)->assertStatus(200)->assertSee('Make primary');
+        $this->get('/systems/' . $system->id)->assertStatus(200)->assertSee('Make Primary');
 
         $this->put('/systems/photos/' . $older . '/primary')->assertRedirect($system->path());
         $this->assertEquals($older, $system->fresh()->primaryPhoto()->id);
