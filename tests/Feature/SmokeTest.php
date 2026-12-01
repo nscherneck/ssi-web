@@ -62,6 +62,8 @@ class SmokeTest extends TestCase
             ['/workorders/create'],
             ['/workorders/create?site={site}'],
             ['/workorders/{work_order}'],
+            ['/workorders/{work_order}?tab=photos'],
+            ['/workorders/{work_order}?tab=history'],
             ['/workorders/{work_order}/edit'],
             ['/customers/{customer}?tab=workorders&status=Open&sort=status'],
             ['/customers/{customer}?tab=notes'],

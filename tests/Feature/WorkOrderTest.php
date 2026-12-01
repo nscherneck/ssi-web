@@ -166,7 +166,7 @@ class WorkOrderTest extends TestCase
 
         $this->post($wo->path() . '/photos', [
             'image' => UploadedFile::fake()->image('panel.jpg', 800, 600), 'caption' => 'Panel',
-        ])->assertRedirect($wo->path() . '#photos');
+        ])->assertRedirect($wo->path() . '?tab=photos');
         $photo = \App\Photo::latest('id')->first();
         $this->assertSame('App\WorkOrder', $photo->photoable_type);
         Storage::disk('s3')->assertExists("{$photo->path}/{$photo->file_name}.jpg");

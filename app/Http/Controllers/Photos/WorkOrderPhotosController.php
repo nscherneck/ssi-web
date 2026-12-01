@@ -47,7 +47,7 @@ class WorkOrderPhotosController extends \App\Http\Controllers\Controller
 
         flash('Success!', 'Photo added.');
 
-        return redirect($workOrder->path() . '#photos');
+        return redirect($workOrder->path() . '?tab=photos');
     }
 
     public function update(Request $request, Photo $photo)
@@ -61,7 +61,7 @@ class WorkOrderPhotosController extends \App\Http\Controllers\Controller
 
         flash('Success!', 'Caption updated.');
 
-        return redirect($workOrder->path() . '#photos');
+        return redirect($workOrder->path() . '?tab=photos');
     }
 
     public function destroy(Photo $photo)
@@ -73,7 +73,7 @@ class WorkOrderPhotosController extends \App\Http\Controllers\Controller
 
         flash('Success!', 'Photo deleted.', 'danger');
 
-        return redirect($workOrder->path() . '#photos');
+        return redirect($workOrder->path() . '?tab=photos');
     }
 
     /**
