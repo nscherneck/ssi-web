@@ -137,6 +137,20 @@ class System extends Model
     }
 
     /**
+     * The photo shown at the top of the System page: the one chosen as primary,
+     * or the newest photo when none was chosen (or the chosen one was deleted).
+     *
+     * @param  \Illuminate\Support\Collection|null  $photos  this System's photos, newest first, if already loaded
+     * @return \App\Photo|null
+     */
+    public function primaryPhoto($photos = null)
+    {
+        $photos = $photos ?: $this->photos()->latest()->get();
+
+        return $photos->firstWhere('id', $this->primary_photo_id) ?: $photos->first();
+    }
+
+    /**
      * Get the url path associated with this Site.
      *
      * @return string

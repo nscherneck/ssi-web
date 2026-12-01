@@ -66,6 +66,7 @@ class SystemController extends Controller
             ->where('photoable_type', 'App\System')
             ->where('photoable_id', '=', $system->id)
             ->get();
+        $primaryPhoto = $system->primaryPhoto($photos);
         $documents = Document::orderBy('file_name', 'desc')
             ->where('documentable_id', $system->id)
             ->where('documentable_type', 'App\System')
@@ -82,6 +83,7 @@ class SystemController extends Controller
                 'manufacturers',
                 'systemTypes',
                 'photos',
+                'primaryPhoto',
                 'documents'
             )
         );

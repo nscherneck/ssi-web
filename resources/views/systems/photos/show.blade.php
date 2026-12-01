@@ -18,6 +18,18 @@
       'Photo' => null,
     ],
   ])
+    @can('Edit System')
+      @if ($system->photos()->count() > 1)
+        @if (optional($system->primaryPhoto())->id === $photo->id)
+          <span class="badge badge-warning gap-1 self-center">@include('partials.icon', ['name' => 'star-fill', 'iconSize' => 12]) Primary photo</span>
+        @else
+          <form action="/systems/photos/{{ $photo->id }}/primary" method="POST" class="inline">
+            {{ csrf_field() }} {{ method_field('PUT') }}
+            <button type="submit" class="btn btn-sm" title="Show this photo at the top of the system page">@include('partials.icon', ['name' => 'star']) Make primary</button>
+          </form>
+        @endif
+      @endif
+    @endcan
     <form action="/systems/photos/{{ $photo->id }}/rotateleft" method="POST" class="inline">
       {{ csrf_field() }} {{ method_field('PUT') }}
       <button type="submit" class="btn btn-sm btn-square" title="Rotate left" aria-label="Rotate left">@include('partials.icon', ['name' => 'rotate-left'])</button>

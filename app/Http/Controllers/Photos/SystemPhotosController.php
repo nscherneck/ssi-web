@@ -145,6 +145,24 @@ class SystemPhotosController extends \App\Http\Controllers\Controller
         return redirect($system->path() . "#photos");
     }
 
+    /**
+     * Make this Photo the one shown at the top of its System's page.
+     */
+    public function makePrimary(Photo $photo)
+    {
+        if ($photo->isComponentPhoto()) {
+            abort(404);
+        }
+
+        $system = System::findOrFail($photo->photoable_id);
+        $system->primary_photo_id = $photo->id;
+        $system->save();
+
+        flash('Success!', 'Primary photo set.', 'success');
+
+        return redirect($system->path());
+    }
+
     public function rotateLeft(Photo $photo)
     {
         if ($photo->isComponentPhoto()) {
