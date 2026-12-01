@@ -128,6 +128,24 @@ class WorkOrderTest extends TestCase
         $this->get('/workorders?status=Closed')->assertSee('No work orders match');
     }
 
+    public function test_customers_table_counts_open_work_orders_and_sorts()
+    {
+        $this->createWorkOrder();
+        $this->createWorkOrder();
+        $this->createWorkOrder();
+        WorkOrder::latest('id')->first()->update(['status' => 'Closed']);
+        $name = DB::table('customers')->where('id', $this->ids['customer'])->value('name');
+        $open = WorkOrder::where('status', 'Open')->whereIn('site_id', DB::table('sites')->where('customer_id', $this->ids['customer'])->pluck('id'))->count();
+        $this->assertGreaterThanOrEqual(2, $open);
+
+        $this->get('/customers')->assertStatus(200)->assertSee('Open Work Orders')
+            ->assertSee('?tab=workorders&amp;status=Open" class="ssi-link font-semibold">' . $open . '</a>', false);
+        $this->get('/customers?sort=open_work_orders&dir=desc')->assertStatus(200)->assertSee($name);
+        $this->get('/customers?sort=sites')->assertStatus(200);
+        $this->get('/customers?q=' . urlencode($name))->assertSee($name);
+        $this->get('/customers?q=zzz-no-such-customer')->assertSee('No customers match');
+    }
+
     public function test_work_orders_page_shows_open_ones_unless_another_status_is_picked()
     {
         $this->createWorkOrder(['scope' => 'Alpha job']);
