@@ -18,8 +18,8 @@
 
 @yield('content')
 
-<script src="/js/map-chooser.js?v=2"></script>
-<script src="/js/tw-ui.js?v=1"></script>
+<script src="{{ versioned_asset('js/map-chooser.js') }}"></script>
+<script src="{{ versioned_asset('js/tw-ui.js') }}"></script>
 @stack('scripts')
 </body>
 </html>

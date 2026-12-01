@@ -12,7 +12,7 @@
 </style>
 
 <script src="/js/vendor/markerclusterer-2.5.3.min.js"></script>
-<script src="/js/map-markers.js?v=1"></script>
+<script src="{{ versioned_asset('js/map-markers.js') }}"></script>
 <script>
 
   jQuery(function($) {

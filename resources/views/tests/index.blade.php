@@ -139,5 +139,5 @@
 @endsection
 
 @push('scripts')
-  <script src="/js/live-filter.js?v=1"></script>
+  <script src="{{ versioned_asset('js/live-filter.js') }}"></script>
 @endpush

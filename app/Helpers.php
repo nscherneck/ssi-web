@@ -25,3 +25,24 @@ function formatActivityModelName($description, $subject)
 {
     return str_replace(' ', '', $description) . '_' . strtolower(str_replace('App\\', '', $subject));
 }
+
+/**
+ * URL of a file in public/ with a version taken from its contents, e.g. /css/tailwind.css?v=3f2a9c1b.
+ * The version changes whenever the file changes, so browsers fetch the new copy after a deploy
+ * without a hard refresh. (A file's modified time is not reliable for this on Laravel Cloud.)
+ *
+ * @param  string $path Path under public/, e.g. 'css/tailwind.css'
+ * @return string
+ */
+function versioned_asset($path)
+{
+    static $versions = [];
+    $path = ltrim($path, '/');
+
+    if (! array_key_exists($path, $versions)) {
+        $file = public_path($path);
+        $versions[$path] = is_file($file) ? substr(md5_file($file), 0, 10) : null;
+    }
+
+    return asset($path) . ($versions[$path] ? '?v=' . $versions[$path] : '');
+}
