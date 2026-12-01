@@ -35,7 +35,7 @@
         </select>
       </label>
       <label class="flex flex-col gap-1">
-        <span class="text-sm font-medium">System type</span>
+        <span class="text-sm font-medium">System Type</span>
         <select name="system_type_id" class="select w-full">
           <option value="0">Any type</option>
           @foreach ($systemTypes as $type)
@@ -46,7 +46,7 @@
       @include('partials.tw.field', ['label' => 'From', 'name' => 'start_date', 'type' => 'date', 'value' => request('start_date')])
       @include('partials.tw.field', ['label' => 'To', 'name' => 'end_date', 'type' => 'date', 'value' => request('end_date')])
       <label class="flex flex-col gap-1">
-        <span class="text-sm font-medium">Has reports</span>
+        <span class="text-sm font-medium">Has Reports</span>
         <select name="has_reports" class="select w-full">
           <option value="">Either</option>
           <option value="1" @if (request('has_reports') == 1) selected @endif>Yes</option>

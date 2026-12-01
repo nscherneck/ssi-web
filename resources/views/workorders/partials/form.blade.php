@@ -52,7 +52,7 @@
     </select>
     @error('status')<span class="text-xs text-error">{{ $message }}</span>@enderror
   </label>
-  @include('partials.tw.field', ['label' => 'Customer order (PO)', 'name' => 'customer_order', 'value' => $woOld('customer_order')])
+  @include('partials.tw.field', ['label' => 'Customer Order (PO)', 'name' => 'customer_order', 'value' => $woOld('customer_order')])
 
   <div class="flex flex-wrap items-center gap-x-6 gap-y-2 sm:col-span-3">
     @foreach (['warranty' => 'Warranty', 'billed' => 'Billed', 'paid' => 'Paid'] as $woFlag => $woFlagLabel)
@@ -63,7 +63,7 @@
     @endforeach
   </div>
 
-  @foreach ([['scope', 'Scope', true, 4], ['diagnosis', 'Diagnosis', false, 4], ['work_performed', 'Work performed', false, 5]] as $woText)
+  @foreach ([['scope', 'Scope', true, 4], ['diagnosis', 'Diagnosis', false, 4], ['work_performed', 'Work Performed', false, 5]] as $woText)
     <label class="flex flex-col gap-1 sm:col-span-3">
       <span class="text-sm font-medium">{{ $woText[1] }}@if ($woText[2])<span class="text-error"> *</span>@endif</span>
       <textarea name="{{ $woText[0] }}" rows="{{ $woText[3] }}" class="textarea w-full" @if ($woText[2]) required @endif>{{ $woOld($woText[0]) }}</textarea>

@@ -86,7 +86,7 @@
     <form action="/tests/{{ $test->id }}/update" method="POST" class="flex flex-col gap-3">
       {{ csrf_field() }}
       {{ method_field('PUT') }}
-      @include('partials.tw.field', ['label' => 'Date of completion', 'name' => 'test_date', 'type' => 'date', 'value' => $test->test_date->format('Y-m-d')])
+      @include('partials.tw.field', ['label' => 'Date of Completion', 'name' => 'test_date', 'type' => 'date', 'value' => $test->test_date->format('Y-m-d')])
       @foreach ([
         ['technician_id', 'Technician', $technicians, $test->technician->id, function ($t) { return $t->first_name . ' ' . $t->last_name; }],
         ['test_type_id', 'Type', $testTypes, $test->testType->id, function ($t) { return $t->name; }],

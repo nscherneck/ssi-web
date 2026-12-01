@@ -45,7 +45,7 @@
       </select>
     </label>
     <label class="flex flex-col gap-1">
-      <span class="text-sm font-medium">System type</span>
+      <span class="text-sm font-medium">System Type</span>
       <select name="system_type" class="select select-sm w-full">
         <option value="">Any system type</option>
         @foreach ($systemTypes as $systemType)
@@ -63,7 +63,7 @@
       </select>
     </label>
     <label class="flex flex-col gap-1">
-      <span class="text-sm font-medium">Test type</span>
+      <span class="text-sm font-medium">Test Type</span>
       <select name="test_type" class="select select-sm w-full">
         <option value="">Any type</option>
         @foreach ($testTypes as $testType)

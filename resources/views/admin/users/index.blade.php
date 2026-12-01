@@ -30,12 +30,12 @@
   @component('ui.card', ['title' => 'Add user', 'icon' => 'plus'])
     <form method="POST" action="/admin/users" class="form-grid">
       {{ csrf_field() }}
-      @include('partials.tw.field', ['label' => 'First name', 'name' => 'first_name', 'value' => old('first_name'), 'required' => true, 'attrs' => 'autocomplete="off"'])
-      @include('partials.tw.field', ['label' => 'Last name', 'name' => 'last_name', 'value' => old('last_name'), 'required' => true, 'attrs' => 'autocomplete="off"'])
+      @include('partials.tw.field', ['label' => 'First Name', 'name' => 'first_name', 'value' => old('first_name'), 'required' => true, 'attrs' => 'autocomplete="off"'])
+      @include('partials.tw.field', ['label' => 'Last Name', 'name' => 'last_name', 'value' => old('last_name'), 'required' => true, 'attrs' => 'autocomplete="off"'])
       @include('partials.tw.field', ['label' => 'Email', 'name' => 'email', 'type' => 'email', 'value' => old('email'), 'required' => true, 'attrs' => 'autocomplete="off"'])
-      @include('partials.tw.field', ['label' => 'Confirm email', 'name' => 'email_confirmation', 'type' => 'email', 'value' => old('email_confirmation'), 'required' => true, 'attrs' => 'autocomplete="off"'])
+      @include('partials.tw.field', ['label' => 'Confirm Email', 'name' => 'email_confirmation', 'type' => 'email', 'value' => old('email_confirmation'), 'required' => true, 'attrs' => 'autocomplete="off"'])
       @include('partials.tw.field', ['label' => 'Password', 'name' => 'password', 'type' => 'password', 'placeholder' => 'At least 6 characters', 'required' => true, 'attrs' => 'autocomplete="new-password" minlength="6"'])
-      @include('partials.tw.field', ['label' => 'Re-enter password', 'name' => 'password_confirmation', 'type' => 'password', 'required' => true, 'attrs' => 'autocomplete="new-password" minlength="6"'])
+      @include('partials.tw.field', ['label' => 'Re-enter Password', 'name' => 'password_confirmation', 'type' => 'password', 'required' => true, 'attrs' => 'autocomplete="new-password" minlength="6"'])
       <div class="full flex flex-wrap gap-6">
         <label class="flex items-center gap-2 text-sm"><input type="checkbox" name="is_service_technician" value="1" class="checkbox checkbox-sm" checked> Service technician</label>
         <label class="flex items-center gap-2 text-sm"><input type="checkbox" name="is_installation_technician" value="1" class="checkbox checkbox-sm" checked> Installation technician</label>

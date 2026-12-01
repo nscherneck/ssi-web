@@ -39,11 +39,24 @@ class WorkOrderTest extends TestCase
         // 7:30 AM UTC on Dec 2 is still Dec 1 in Oregon.
         Carbon::setTestNow(Carbon::parse('2026-12-02 07:30:00', 'UTC'));
 
-        $this->createWorkOrder()->assertRedirect('/workorders/20261201-0001');
-        $this->createWorkOrder()->assertRedirect('/workorders/20261201-0002');
+        $this->createWorkOrder()->assertRedirect('/workorders/261201-0001');
+        $this->createWorkOrder()->assertRedirect('/workorders/261201-0002');
 
         Carbon::setTestNow(Carbon::parse('2026-12-02 09:00:00', 'UTC'));
-        $this->createWorkOrder()->assertRedirect('/workorders/20261202-0001');
+        $this->createWorkOrder()->assertRedirect('/workorders/261202-0001');
+    }
+
+    public function test_old_long_numbers_still_open_and_are_shortened_by_the_migration()
+    {
+        // Links with the four-digit year still work.
+        $this->get('/workorders/20260101-0001')->assertStatus(200)->assertSee('260101-0001');
+
+        DB::table('site_work_orders')->where('number', '260101-0001')->update(['number' => '20260101-0001']);
+        $migration = require database_path('migrations/2026_12_01_000004_shorten_work_order_numbers.php');
+        $migration->up();
+
+        $this->assertDatabaseHas('site_work_orders', ['number' => '260101-0001']);
+        $this->assertDatabaseMissing('site_work_orders', ['number' => '20260101-0001']);
     }
 
     public function test_create_stores_fields_and_logs_activity()

@@ -1,8 +1,8 @@
 {{-- Site fields shared by Add Site and Edit Site. Optional: $site (editing). --}}
 @php $s = isset($site) ? $site : null; @endphp
-<div class="full">@include('partials.tw.field', ['label' => 'Site name', 'name' => 'name', 'required' => ! $s, 'value' => $s ? $s->name : ''])</div>
+<div class="full">@include('partials.tw.field', ['label' => 'Site Name', 'name' => 'name', 'required' => ! $s, 'value' => $s ? $s->name : ''])</div>
 <div class="full">@include('partials.tw.field', ['label' => 'Address', 'name' => 'address1', 'required' => ! $s, 'value' => $s ? $s->address1 : ''])</div>
-@include('partials.tw.field', ['label' => 'Address line 2', 'name' => 'address2', 'value' => $s ? $s->address2 : ''])
+@include('partials.tw.field', ['label' => 'Address Line 2', 'name' => 'address2', 'value' => $s ? $s->address2 : ''])
 @include('partials.tw.field', ['label' => 'City', 'name' => 'city', 'required' => ! $s, 'value' => $s ? $s->city : ''])
 <label class="flex flex-col gap-1">
   <span class="text-sm font-medium">State<span class="text-error"> *</span></span>
@@ -13,9 +13,9 @@
     @endforeach
   </select>
 </label>
-@include('partials.tw.field', ['label' => 'Zip code', 'name' => 'zip', 'required' => ! $s, 'value' => $s ? $s->zip : ''])
+@include('partials.tw.field', ['label' => 'Zip Code', 'name' => 'zip', 'required' => ! $s, 'value' => $s ? $s->zip : ''])
 <label class="full flex flex-col gap-1">
-  <span class="text-sm font-medium">Serviced from<span class="text-error"> *</span></span>
+  <span class="text-sm font-medium">Serviced From<span class="text-error"> *</span></span>
   <select required name="branch_office_id" class="select w-full">
     @if (! $s) <option value="" disabled selected>Select a branch office</option> @endif
     @foreach ($branchOffices as $branch)

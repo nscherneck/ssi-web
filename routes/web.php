@@ -141,7 +141,7 @@ Route::post('component/{component}/document', 'Documents\ComponentDocumentsContr
 Route::get('components/document/{document}', 'Documents\ComponentDocumentsController@show');
 Route::delete('components/document/{document}', 'Documents\ComponentDocumentsController@destroy');
 
-// WORK ORDER ROUTES ({workOrder} is the number, e.g. 20261201-0001)
+// WORK ORDER ROUTES ({workOrder} is the number, e.g. 261201-0001)
 Route::middleware('permission:View Work Order')->group(function () {
     Route::get('workorders', 'WorkOrdersController@index');
     Route::get('workorders/create', 'WorkOrdersController@create')->middleware('permission:Create Work Order');

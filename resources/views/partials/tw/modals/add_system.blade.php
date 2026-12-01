@@ -1,9 +1,9 @@
 @component('ui.modal', ['id' => 'addSystemModal', 'title' => 'Add System'])
   <form action="/sites/{{ $site->id }}/systems" method="POST" class="flex flex-col gap-3">
     {{ csrf_field() }}
-    @include('partials.tw.field', ['label' => 'System name', 'name' => 'name', 'required' => true])
+    @include('partials.tw.field', ['label' => 'System Name', 'name' => 'name', 'required' => true])
     <label class="flex flex-col gap-1">
-      <span class="text-sm font-medium">System type<span class="text-error"> *</span></span>
+      <span class="text-sm font-medium">System Type<span class="text-error"> *</span></span>
       <select name="system_type_id" class="select w-full" required>
         <option value="" disabled selected>Select system type</option>
         @foreach ($systemTypes as $systemType)
@@ -11,7 +11,7 @@
         @endforeach
       </select>
     </label>
-    @include('partials.tw.field', ['label' => 'Installation date', 'name' => 'install_date', 'type' => 'date', 'value' => '2000-01-01'])
+    @include('partials.tw.field', ['label' => 'Installation Date', 'name' => 'install_date', 'type' => 'date', 'value' => '2000-01-01'])
     <label class="flex flex-col gap-1">
       <span class="text-sm font-medium">Notes</span>
       <textarea name="notes" rows="4" class="textarea w-full"></textarea>

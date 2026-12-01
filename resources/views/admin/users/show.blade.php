@@ -31,8 +31,8 @@
         <form method="POST" action="/admin/users/{{ $user->id }}/password" class="flex flex-col gap-3">
           {{ csrf_field() }}
           {{ method_field('PATCH') }}
-          @include('partials.tw.field', ['label' => 'New password', 'name' => 'password', 'type' => 'password', 'placeholder' => 'At least 6 characters', 'required' => true, 'attrs' => 'autocomplete="new-password" minlength="6"'])
-          @include('partials.tw.field', ['label' => 'Confirm new password', 'name' => 'password_confirmation', 'type' => 'password', 'required' => true, 'attrs' => 'autocomplete="new-password" minlength="6"'])
+          @include('partials.tw.field', ['label' => 'New Password', 'name' => 'password', 'type' => 'password', 'placeholder' => 'At least 6 characters', 'required' => true, 'attrs' => 'autocomplete="new-password" minlength="6"'])
+          @include('partials.tw.field', ['label' => 'Confirm New Password', 'name' => 'password_confirmation', 'type' => 'password', 'required' => true, 'attrs' => 'autocomplete="new-password" minlength="6"'])
           <div class="flex justify-end"><button type="submit" class="btn btn-primary">Set Password</button></div>
         </form>
       @endif

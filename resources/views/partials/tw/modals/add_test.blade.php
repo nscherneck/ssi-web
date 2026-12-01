@@ -1,7 +1,7 @@
 @component('ui.modal', ['id' => 'addTestModal', 'title' => 'Add Test'])
   <form action="/system/{{ $system->id }}/tests/store" method="POST" class="flex flex-col gap-3">
     {{ csrf_field() }}
-    @include('partials.tw.field', ['label' => 'Test date', 'name' => 'test_date', 'type' => 'date', 'value' => $now, 'required' => true])
+    @include('partials.tw.field', ['label' => 'Test Date', 'name' => 'test_date', 'type' => 'date', 'value' => $now, 'required' => true])
     @foreach ([
       ['technician_id', 'Technician', $technicians, function ($t) { return $t->first_name . ' ' . $t->last_name; }],
       ['test_type_id', 'Test type', $testTypes, function ($t) { return $t->name; }],

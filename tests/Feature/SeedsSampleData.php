@@ -106,7 +106,7 @@ trait SeedsSampleData
         ]);
 
         $workOrder = DB::table('site_work_orders')->insertGetId($t + [
-            'number' => '20260101-0001', 'site_id' => $site, 'system_id' => $system, 'category' => 'ITM',
+            'number' => '260101-0001', 'site_id' => $site, 'system_id' => $system, 'category' => 'ITM',
             'status' => 'Open', 'scope' => 'Annual inspection of the panel', 'added_by' => $userId,
         ]);
         DB::table('activity_log')->insert($t + [
@@ -116,7 +116,7 @@ trait SeedsSampleData
         ]);
 
         $this->ids = [
-            'work_order' => '20260101-0001',
+            'work_order' => '260101-0001',
             'customer' => $customer, 'site' => $site, 'system' => $system, 'system_type' => $systemType,
             'test' => $test, 'manufacturer' => $manufacturer, 'component' => $component,
             'state' => $state, 'test_type' => $testType, 'test_result' => $testResult,

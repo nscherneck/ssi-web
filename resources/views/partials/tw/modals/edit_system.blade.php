@@ -11,7 +11,7 @@
         @endforeach
       </select>
     </label>
-    @include('partials.tw.field', ['label' => 'Installation date', 'name' => 'install_date', 'type' => 'date', 'value' => $system->install_date->format('Y-m-d')])
+    @include('partials.tw.field', ['label' => 'Installation Date', 'name' => 'install_date', 'type' => 'date', 'value' => $system->install_date->format('Y-m-d')])
     <label class="flex flex-col gap-1">
       <span class="text-sm font-medium">Notes</span>
       <textarea name="notes" rows="5" class="textarea w-full">{{ $system->notes }}</textarea>
