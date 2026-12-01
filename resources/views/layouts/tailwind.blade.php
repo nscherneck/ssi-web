@@ -18,7 +18,7 @@
 
 @yield('content')
 
-<script src="/js/map-chooser.js?v=1"></script>
+<script src="/js/map-chooser.js?v=2"></script>
 <script src="/js/tw-ui.js?v=1"></script>
 @stack('scripts')
 </body>

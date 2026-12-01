@@ -146,7 +146,7 @@ class TestsController extends Controller
 
         flash('Success!', 'Test deleted.', 'danger');
 
-        return redirect($system->path() . "#tests");
+        return redirect($system->path() . '?tab=itm');
     }
 
     public function search(Request $request)

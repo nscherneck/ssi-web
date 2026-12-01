@@ -50,7 +50,7 @@ class ComponentController extends Controller
         $system->attachComponent($request->component_id, $request->quantity, $request->name);
 
         flash('Success!', 'Component attached.');
-        return redirect($system->path());
+        return redirect($system->path() . '?tab=components');
     }
 
     public function detach(System $system, $attachedComponentPivotId)
@@ -58,7 +58,7 @@ class ComponentController extends Controller
         $system->detachComponent($attachedComponentPivotId);
 
         flash('Success!', 'Component removed.', 'success');
-        return redirect($system->path());
+        return redirect($system->path() . '?tab=components');
     }
 
     public function show(Component $component)

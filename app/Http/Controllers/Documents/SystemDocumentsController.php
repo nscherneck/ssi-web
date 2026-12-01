@@ -44,7 +44,7 @@ class SystemDocumentsController extends \App\Http\Controllers\Controller
 
         flash('Success!', 'Document added.');
 
-        return redirect($system->path());
+        return redirect($system->path() . '?tab=documents');
     }
 
     private function generateFileName()
@@ -66,7 +66,7 @@ class SystemDocumentsController extends \App\Http\Controllers\Controller
 
         flash('Success!', 'Document description updated.', 'success');
 
-        return redirect($system->path() . '#documents');
+        return redirect($system->path() . '?tab=documents');
     }
 
     public function destroy(Document $document)
@@ -77,6 +77,6 @@ class SystemDocumentsController extends \App\Http\Controllers\Controller
 
         flash('Success!', 'Document deleted.', 'danger');
 
-        return redirect($system->path());
+        return redirect($system->path() . '?tab=documents');
     }
 }
