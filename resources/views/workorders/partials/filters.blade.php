@@ -1,11 +1,11 @@
 {{-- GET filter form for a work order table, reloaded in place by public/js/live-filter.js.
-     Needs $action (this page's path), $sort, $dir. Optional: $customers (customer picker,
+     Needs $action (this page's path), $sort, $dir. Optional: $plain (no box, for use inside a panel), $customers (customer picker,
      on the queue), $sites (site picker, on a customer page), $hidden ([name => value]). --}}
 @php
   $woSelected = function ($key, $id) { return (string) request($key) === (string) $id ? 'selected' : ''; };
 @endphp
 <form id="workorder-filters" action="{{ $action }}" method="GET" data-live-filter
-      class="grid grid-cols-1 gap-3 rounded-box border border-base-300 bg-base-100 p-4 shadow-xs sm:grid-cols-2 lg:grid-cols-4 lg:items-end">
+      class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4 lg:items-end {{ !empty($plain) ? '' : 'rounded-box border border-base-300 bg-base-100 p-4 shadow-xs' }}">
   <label class="flex flex-col gap-1">
     <span class="text-sm font-medium">Search</span>
     <input type="search" name="q" value="{{ request('q') }}" placeholder="ID, scope, PO..." class="input input-sm w-full" autocomplete="off">

@@ -1,5 +1,5 @@
 {{-- Sortable work order table. Needs $workOrders (paginator), $sort, $dir.
-     Optional $showCustomer (true on the Work Order Queue). Sorting links come from
+     Optional $showCustomer (true on the Work Order Queue), $plain (a bordered table, no card). Sorting links come from
      partials.tw.sort-th, so they keep the current filters. --}}
 @php
   // [sort key, label, first-click direction, th class]
@@ -12,7 +12,11 @@
       ['status', 'Status', 'asc', ''],
   ]);
 @endphp
+@if (!empty($plain))
+<div class="overflow-hidden rounded-box border border-base-300">
+@else
 @component('ui.card', ['flush' => true])
+@endif
   @if ($workOrders->count())
     <div class="table-wrap">
       <table class="table table-sm">
@@ -52,6 +56,10 @@
       {{ count(array_filter(request()->only(['q', 'status', 'category', 'site', 'customer', 'warranty', 'billed', 'paid']))) ? 'No work orders match these filters.' : 'No work orders yet.' }}
     </p>
   @endif
+@if (!empty($plain))
+</div>
+@else
 @endcomponent
+@endif
 
 @include('partials.tw.pager', ['paginator' => $workOrders])
