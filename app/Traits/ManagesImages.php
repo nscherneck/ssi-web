@@ -94,20 +94,50 @@ trait ManagesImages
         return $file = request()->file('image');
     }
 
+    /**
+     * Longest side, in pixels, of a stored full-size photo. Phone photos are often 6000-8000px;
+     * this is plenty to zoom in on a nameplate and keeps uploads, storage and memory small.
+     */
+    private $maxPhotoEdge = 3000;
+
+    /**
+     * Photo work holds whole decoded images in memory (about 4 bytes per pixel with GD, so a
+     * 48 MP phone photo is ~200 MB). Give these requests more room than the default 256 MB.
+     */
+    private function allowMemoryForImages()
+    {
+        $current = ini_get('memory_limit');
+        if ($current === '-1') {
+            return;
+        }
+        $bytes = function ($value) {
+            $value = trim((string) $value);
+            $unit = strtolower(substr($value, -1));
+            $number = (int) $value;
+            return $number * (['g' => 1073741824, 'm' => 1048576, 'k' => 1024][$unit] ?? 1);
+        };
+        if ($bytes($current) < 1073741824) {
+            @ini_set('memory_limit', '1024M');
+        }
+    }
+
     private function makeImageAndThumbnail()
     {
+        $this->allowMemoryForImages();
         $filePath = $this->file->getRealPath();
-        // Images are rotated upright from their EXIF data when they are read.
-        $fullSizeImageInstance = Image::decodePath($filePath);
+
+        // Decode once (rotated upright from its EXIF data), shrink it right away so only one
+        // full-resolution copy is ever in memory, then make the thumbnail from the smaller copy.
+        $image = Image::decodePath($filePath);
+        $image->scaleDown($this->maxPhotoEdge, $this->maxPhotoEdge);
+        $thumbnail = (clone $image)->resize($this->thumbnailImageWidth, $this->thumbnailImageHeight);
+
         $fullSizeImagePath = "{$this->destinationFullSizeImageFolder}/{$this->imageName}.{$this->extension}";
-        $thumbnailImageInstance = Image::decodePath($filePath)->resize(
-            $this->thumbnailImageWidth,
-            $this->thumbnailImageHeight
-        );
         $thumbnailImagePath = "{$this->destinationThumbnailImageFolder}/{$this->thumbnailImagePrefix}{$this->imageName}.{$this->extension}";
 
-        $this->uploadFullSizeImage($fullSizeImageInstance, $fullSizeImagePath);
-        $this->uploadThumbnailImage($thumbnailImageInstance, $thumbnailImagePath);
+        $this->uploadFullSizeImage($image, $fullSizeImagePath);
+        unset($image);
+        $this->uploadThumbnailImage($thumbnail, $thumbnailImagePath);
     }
 
     private function uploadFullSizeImage(InterventionImage $image, $path)
@@ -139,7 +169,13 @@ trait ManagesImages
         $file = $this->getUploadedFile();
         $this->setImageFile($file);
         $this->setFileAttributes($model);
-        $this->makeImageAndThumbnail();
+        try {
+            $this->makeImageAndThumbnail();
+        } catch (\Intervention\Image\Exceptions\DecoderException | \Intervention\Image\Exceptions\ImageDecoderException $e) {
+            throw \Illuminate\Validation\ValidationException::withMessages([
+                'image' => 'That file could not be read as a photo. Try a JPG or PNG.',
+            ]);
+        }
     }
 
     private function deleteExistingImages($photo)
@@ -190,6 +226,7 @@ trait ManagesImages
 
     private function rotate($photo, $degrees)
     {
+        $this->allowMemoryForImages();
         // full size image
         $fullSizeFilePath = "{$photo->path}/{$photo->file_name}.{$photo->ext}";
         $fullSizeFilePathWithUpdatedFileName = "{$photo->path}/{$this->imageName}.{$photo->ext}";
@@ -212,6 +249,10 @@ trait ManagesImages
     private function rotateImage($path, $degrees)
     {
         // Intervention 2 rotated counter-clockwise; Intervention 4 rotates clockwise.
-        return $this->getFromStorage($path)->rotate(-$degrees);
+        // Older photos were stored at full phone resolution: shrink before rotating (rotating
+        // makes a second copy in memory).
+        return $this->getFromStorage($path)
+            ->scaleDown($this->maxPhotoEdge, $this->maxPhotoEdge)
+            ->rotate(-$degrees);
     }
 }

@@ -56,17 +56,16 @@ class SystemPhotosController extends \App\Http\Controllers\Controller
             'path'            => $this->destinationFullSizeImageFolder,
             'file_name'       => $this->imageName,
             'ext'             => $request->file('image')->getClientOriginalExtension(),
-            'caption'         => $request->caption,
+            'caption'         => (string) $request->caption,
             'photoable_type'  => 'App\System',
             'photoable_id'    => $system->id,
             'added_by'        => Auth::id()
         ]);
 
-        // save model
-        $photo->save();
-
         // $file = $this->getUploadedFile();
         $this->saveImageFiles($photo);
+        // Saved only after the image files are stored, so a failed upload leaves no broken photo.
+        $photo->save();
 
         flash('Success!', 'Photo added.');
 

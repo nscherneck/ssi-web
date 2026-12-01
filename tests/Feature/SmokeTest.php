@@ -208,6 +208,27 @@ class SmokeTest extends TestCase
         $this->assertSame([600, 800], [$width, $height]);
     }
 
+    public function test_large_photo_is_shrunk_and_a_failed_upload_leaves_no_photo()
+    {
+        \Illuminate\Support\Facades\Storage::fake('s3');
+        $before = \App\Photo::count();
+
+        // A phone-sized photo is stored at most 3000px on its long side.
+        $this->post('/systems/' . $this->ids['system'] . '/photos', [
+            'image' => \Illuminate\Http\UploadedFile::fake()->image('big.jpg', 4800, 3600),
+        ])->assertRedirect();
+        $photo = \App\Photo::latest('id')->first();
+        [$width, $height] = getimagesizefromstring(\Illuminate\Support\Facades\Storage::disk('s3')->get("{$photo->path}/{$photo->file_name}.{$photo->ext}"));
+        $this->assertSame([3000, 2250], [$width, $height]);
+        $this->assertSame($before + 1, \App\Photo::count());
+
+        // A file that can't be read as an image: no photo row is left behind.
+        $this->withExceptionHandling()->post('/systems/' . $this->ids['system'] . '/photos', [
+            'image' => \Illuminate\Http\UploadedFile::fake()->createWithContent('broken.jpg', str_repeat('x', 100)),
+        ])->assertSessionHasErrors('image');
+        $this->assertSame($before + 1, \App\Photo::count());
+    }
+
     public function test_choose_primary_system_photo()
     {
         $now = date('Y-m-d H:i:s');
