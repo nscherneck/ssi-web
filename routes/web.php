@@ -141,12 +141,28 @@ Route::post('component/{component}/document', 'Documents\ComponentDocumentsContr
 Route::get('components/document/{document}', 'Documents\ComponentDocumentsController@show');
 Route::delete('components/document/{document}', 'Documents\ComponentDocumentsController@destroy');
 
-// WORK ORDER ROUTES
-Route::resource('workorders', 'WorkOrdersController', [
-    'except'    =>  ['show', 'update']
-]);
-Route::get('workorders/{workOrder}', 'WorkOrdersController@show');
-Route::patch('workorders/{workOrder}', 'WorkOrdersController@update');
+// WORK ORDER ROUTES ({workOrder} is the number, e.g. 20261201-0001)
+Route::middleware('permission:View Work Order')->group(function () {
+    Route::get('workorders', 'WorkOrdersController@index');
+    Route::get('workorders/create', 'WorkOrdersController@create')->middleware('permission:Create Work Order');
+    Route::post('workorders', 'WorkOrdersController@store')->middleware('permission:Create Work Order');
+    Route::get('workorders/documents/{document}', 'Documents\WorkOrderDocumentsController@show');
+    Route::get('workorders/{workOrder}', 'WorkOrdersController@show');
+
+    Route::middleware('permission:Edit Work Order')->group(function () {
+        Route::get('workorders/{workOrder}/edit', 'WorkOrdersController@edit');
+        Route::put('workorders/{workOrder}', 'WorkOrdersController@update');
+        Route::put('workorders/{workOrder}/status', 'WorkOrdersController@updateStatus');
+        Route::post('workorders/{workOrder}/photos', 'Photos\WorkOrderPhotosController@store');
+        Route::put('workorders/photos/{photo}', 'Photos\WorkOrderPhotosController@update');
+        Route::delete('workorders/photos/{photo}', 'Photos\WorkOrderPhotosController@destroy');
+        Route::post('workorders/{workOrder}/documents', 'Documents\WorkOrderDocumentsController@store');
+        Route::put('workorders/documents/{document}', 'Documents\WorkOrderDocumentsController@update');
+        Route::delete('workorders/documents/{document}', 'Documents\WorkOrderDocumentsController@destroy');
+    });
+
+    Route::delete('workorders/{workOrder}', 'WorkOrdersController@destroy')->middleware('permission:Delete Work Order');
+});
 
 // TEST ROUTES
 Route::get('tests/{test}', 'TestsController@show')->name('test_show');
@@ -195,9 +211,6 @@ Route::put('components/photos/{photo}/rotateleft', 'Photos\ComponentPhotosContro
     ->middleware('auth', 'permission:Edit Component');
 Route::put('components/photos/{photo}/rotateright', 'Photos\ComponentPhotosController@rotateRight')
     ->middleware('auth', 'permission:Edit Component');
-
-// AJAX ROUTES
-Route::post('get_sites', 'WorkOrdersController@getSites');
 
 Route::get('/home', 'HomeController@index');
 

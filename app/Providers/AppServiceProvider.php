@@ -2,8 +2,6 @@
 
 namespace App\Providers;
 
-use App\WorkOrder;
-use App\Observers\WorkOrderObserver;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\ServiceProvider;
@@ -21,7 +19,5 @@ class AppServiceProvider extends ServiceProvider
         Validator::extend('hash', function ($attribute, $value, $parameters) {
             return isset($parameters[0]) && Hash::check($value, $parameters[0]);
         });
-
-        WorkOrder::observe(WorkOrderObserver::class);
     }
 }

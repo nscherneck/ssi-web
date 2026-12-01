@@ -3,6 +3,7 @@ namespace App\Http\Controllers;
 
 use App\State;
 use App\Customer;
+use App\WorkOrder;
 use App\BranchOffice;
 use Illuminate\Http\Request;
 use App\Filters\CustomerFilter;
@@ -63,7 +64,19 @@ class CustomerController extends Controller
     {
         $states = State::all();
         $branchOffices = BranchOffice::all();
-        return view('customers.show', compact('customer', 'states', 'branchOffices'));
+
+        // Work Orders tab: filterable, sortable table of this customer's work orders.
+        $workOrders = null;
+        $sort = $dir = null;
+        if (request()->user()->can('View Work Order')) {
+            $input = request()->only(['q', 'status', 'category', 'site', 'warranty', 'billed', 'paid', 'sort', 'dir']);
+            $input['customer'] = $customer->id;
+            [$workOrders, $sort, $dir] = WorkOrder::listing(WorkOrder::query(), $input);
+            // Pager and sort links stay on this page and keep the tab open.
+            $workOrders->appends(['customer' => null, 'tab' => 'workorders']);
+        }
+
+        return view('customers.show', compact('customer', 'states', 'branchOffices', 'workOrders', 'sort', 'dir'));
     }
 
     public function update(Request $request, Customer $customer)

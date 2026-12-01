@@ -2,84 +2,186 @@
 
 namespace App\Http\Controllers;
 
-use App\Site;
-use App\User;
 use App\Customer;
+use App\Document;
+use App\Photo;
+use App\Site;
+use App\System;
 use App\WorkOrder;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Validation\Rule;
+use Spatie\Activitylog\Models\Activity;
 
 class WorkOrdersController extends Controller
 {
-    public function __construct()
+    /**
+     * Query string keys used by the work order tables (here and on the customer page).
+     */
+    const LIST_KEYS = ['q', 'status', 'category', 'site', 'customer', 'warranty', 'billed', 'paid', 'sort', 'dir'];
+
+    /**
+     * Work Order Queue: every work order, filterable and sortable.
+     */
+    public function index(Request $request)
     {
-        $this->middleware('auth');
+        [$workOrders, $sort, $dir] = WorkOrder::listing(WorkOrder::query(), $request->only(self::LIST_KEYS));
+        $customers = Customer::withoutGlobalScopes()->orderBy('name')->get(['id', 'name']);
+
+        return view('workorders.index', compact('workOrders', 'sort', 'dir', 'customers'));
     }
 
-    public function index()
+    public function create(Request $request)
     {
-        $workOrders = WorkOrder::orderBy('created_at', 'desc')->get();
+        $workOrder = new WorkOrder([
+            'site_id' => $request->query('site'),
+            'system_id' => $request->query('system'),
+        ]);
 
-        return view('workorders.index', compact('workOrders'));
-    }
+        if (! $workOrder->site_id && $workOrder->system_id && ($system = System::withoutGlobalScopes()->find($workOrder->system_id))) {
+            $workOrder->site_id = $system->site_id;
+        }
 
-    public function create()
-    {
-        $customers = Customer::orderBy('name')->get();
-        $workOrderTypes = DB::table('work_order_types')->get();
-        $technicians = User::orderBy('first_name')->get();
-        return view('workorders.create', compact('customers', 'workOrderTypes', 'technicians'));
+        $customerId = $request->query('customer')
+            ?: optional(Site::withoutGlobalScopes()->find($workOrder->site_id))->customer_id;
+
+        return view('workorders.create', array_merge(
+            compact('workOrder', 'customerId'),
+            $this->formChoices()
+        ));
     }
 
     public function store(Request $request)
     {
-        $this->validate($request, [
-            'title' => 'required',
-            'scope_of_work' => 'required'
-            ]);
+        $data = $this->validated($request);
+        $data['added_by'] = Auth::id();
 
-        // see app/Observers/WorkOrderObserver@creating for additional fields
-        $workOrder = WorkOrder::create([
-            'type_id' => request('type_id'),
-            'site_id' => request('site_id'),
-            'created_by' => auth()->id(),
-            'assigned_to' => request('assigned_to'),
-            'point_of_contact' => request('point_of_contact'),
-            'customer_purchase_order' => request('customer_purchase_order'),
-            'title' => request('title'),
-            'scope_of_work' => request('scope_of_work'),
-            ]);
+        // Two people saving at the same moment could pick the same number; the unique
+        // index stops the second one, so try again with the next number.
+        for ($attempt = 1; ; $attempt++) {
+            try {
+                $workOrder = WorkOrder::create($data);
+                break;
+            } catch (UniqueConstraintViolationException $e) {
+                if ($attempt >= 5) {
+                    throw $e;
+                }
+            }
+        }
+
+        flash('Success!', 'Work order ' . $workOrder->number . ' created.');
 
         return redirect($workOrder->path());
     }
 
     public function show(WorkOrder $workOrder)
     {
-        return view('workorders.show', compact('workOrder'));
+        $photos = Photo::where('photoable_type', 'App\WorkOrder')
+            ->where('photoable_id', $workOrder->id)
+            ->orderBy('created_at', 'desc')
+            ->get();
+        $documents = Document::where('documentable_type', 'App\WorkOrder')
+            ->where('documentable_id', $workOrder->id)
+            ->orderBy('created_at', 'desc')
+            ->get();
+        $history = Activity::forSubject($workOrder)->with('causer')->latest('id')->get();
+
+        return view('workorders.show', compact('workOrder', 'photos', 'documents', 'history'));
     }
 
     public function edit(WorkOrder $workOrder)
     {
-        //
+        $customerId = optional($workOrder->site)->customer_id;
+
+        return view('workorders.edit', array_merge(
+            compact('workOrder', 'customerId'),
+            $this->formChoices()
+        ));
     }
 
     public function update(Request $request, WorkOrder $workOrder)
     {
-        $workOrder->update($request->all());
+        $data = $this->validated($request, true);
+        $data['updated_by'] = Auth::id();
+
+        $workOrder->update($data);
+
+        flash('Success!', 'Work order updated.');
+
+        return redirect($workOrder->path());
+    }
+
+    /**
+     * Quick status change from the work order page.
+     */
+    public function updateStatus(Request $request, WorkOrder $workOrder)
+    {
+        $request->validate(['status' => ['required', Rule::in(WorkOrder::STATUSES)]]);
+
+        $workOrder->update(['status' => $request->status, 'updated_by' => Auth::id()]);
+
+        flash('Success!', 'Status set to ' . $workOrder->status . '.');
+
+        return redirect($workOrder->path());
     }
 
     public function destroy(WorkOrder $workOrder)
     {
-        //
+        if (Photo::where('photoable_type', 'App\WorkOrder')->where('photoable_id', $workOrder->id)->exists()
+            || Document::where('documentable_type', 'App\WorkOrder')->where('documentable_id', $workOrder->id)->exists()) {
+            flash('Not deleted', 'Delete its photos and files first.', 'warning');
+
+            return redirect($workOrder->path());
+        }
+
+        $customer = $workOrder->customer;
+        $workOrder->delete();
+
+        flash('Success!', 'Work order ' . $workOrder->number . ' deleted.', 'danger');
+
+        return redirect($customer ? $customer->path() . '?tab=workorders' : '/workorders');
     }
 
-    public function getSites(Request $request)
+    protected function validated(Request $request, $editing = false)
     {
-        // ajax call for site form select
-        $customer = Customer::find($request->customer_id);
-        $sites = $customer->sites()
-            ->orderBy('name')
-            ->get();
-        return $sites;
+        $data = $request->validate([
+            'site_id' => ['required', 'integer', Rule::exists('sites', 'id')],
+            'system_id' => [
+                'nullable', 'integer',
+                Rule::exists('systems', 'id')->where('site_id', (int) $request->input('site_id')),
+            ],
+            'category' => ['required', Rule::in(WorkOrder::CATEGORIES)],
+            'status' => [$editing ? 'required' : 'nullable', Rule::in(WorkOrder::STATUSES)],
+            'scope' => ['required', 'string', 'max:20000'],
+            'customer_order' => ['nullable', 'string', 'max:255'],
+            'diagnosis' => ['nullable', 'string', 'max:20000'],
+            'work_performed' => ['nullable', 'string', 'max:20000'],
+        ], [
+            'system_id.exists' => 'That system is not at the chosen site.',
+        ]);
+
+        $data['status'] = $data['status'] ?? 'Open';
+        foreach (['warranty', 'billed', 'paid'] as $flag) {
+            $data[$flag] = $request->boolean($flag);
+        }
+
+        return $data;
+    }
+
+    /**
+     * Customers, sites and systems for the linked pickers on the form.
+     */
+    protected function formChoices()
+    {
+        $customers = Customer::withoutGlobalScopes()->orderBy('name')->get(['id', 'name']);
+        $sites = Site::withoutGlobalScopes()->setEagerLoads([])->orderBy('name')->get(['id', 'customer_id', 'name']);
+        $systems = System::withoutGlobalScopes()->setEagerLoads([])->orderBy('name')->get(['id', 'site_id', 'name']);
+
+        return [
+            'customers' => $customers,
+            'sitesJson' => $sites->map(function ($s) { return [$s->id, $s->customer_id, $s->name]; })->values(),
+            'systemsJson' => $systems->map(function ($s) { return [$s->id, $s->site_id, $s->name]; })->values(),
+        ];
     }
 }

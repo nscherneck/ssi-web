@@ -83,9 +83,9 @@ class User extends Authenticatable
         return $this->hasMany('App\Manufacturer');
     }
 
-    public function workOrder()
+    public function workOrders()
     {
-        return $this->hasMany('App\WorkOrder');
+        return $this->hasMany('App\WorkOrder', 'added_by');
     }
 
     public function getFullNameAttribute()

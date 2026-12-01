@@ -33,4 +33,14 @@ return [
             'thumbnailImageWidth'                   => 300,
         ],
 
+        'workOrderImage' => [
+            'destinationFullSizeImageFolder'        => '/customer-data/work_order_photos',
+            'destinationThumbnailImageFolder'       => '/customer-data/work_order_photos/thumbnails/',
+            'fullSizeImagePath'                     => '/customer-data/work_order_photos/',
+            'thumbnailImagePath'                    => '/customer-data/work_order_photos/thumbnails/thumb-',
+            'thumbnailImagePrefix'                  => 'thumb-',
+            'thumbnailImageHeight'                  => 300,
+            'thumbnailImageWidth'                   => 300,
+        ],
+
 ];

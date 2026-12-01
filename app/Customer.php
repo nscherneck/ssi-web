@@ -98,6 +98,14 @@ class Customer extends Model
     }
 
     /**
+     * Work orders at any of this Customer's sites.
+     */
+    public function workOrders()
+    {
+        return $this->hasManyThrough('App\WorkOrder', 'App\Site');
+    }
+
+    /**
      * Get the State where this Customer is located (address).
      *
      * @link https://laravel.com/docs/5.4/eloquent-relationships#one-to-many-inverse Laravel documentation.
