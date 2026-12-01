@@ -30,7 +30,9 @@
   <div class="navbar mx-auto max-w-6xl min-h-14 gap-2"
        style="padding-left: max(1rem, env(safe-area-inset-left, 0px)); padding-right: max(1rem, env(safe-area-inset-right, 0px));">
     <a href="{{ url('/') }}" class="flex items-center gap-2 font-semibold tracking-tight">
-      <span class="grid h-7 w-7 place-items-center rounded-md bg-primary text-[11px] font-bold text-primary-content">SSI</span>
+      <span class="grid h-8 place-items-center rounded-md bg-white px-1.5">
+        <img src="{{ versioned_asset('images/pb-mark.png') }}" alt="Pye-Barker" class="block h-5 w-auto" width="41" height="20">
+      </span>
       <span class="text-[15px]">SSI-Extranet</span>
     </a>
 

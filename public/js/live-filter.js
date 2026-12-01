@@ -1,5 +1,5 @@
 /*
- * Live filters for server-rendered, sortable tables (ITM at /tests, Systems Lookup at /systems).
+ * Live filters for server-rendered, sortable tables (ITM, Systems, Sites, Customers, Work Orders).
  *
  * The page has one <form data-live-filter> (a normal GET form, so it still works without JS)
  * and one or more [data-live-region] elements with ids. When a filter changes, this fetches
@@ -10,6 +10,7 @@
  *   - a[data-live-link] (sort headers, Previous/Next) load in place and add a history entry
  *   - a[data-live-clear] empties the filters (or sets them back to their data-default) but keeps the sort
  *   - empty fields are left out of the URL, and so are hidden fields still at data-default
+ *   - after new results are swapped in, document gets a live-filter:loaded event (the /sites map listens)
  */
 (function () {
     'use strict';
@@ -86,6 +87,7 @@
                     if (fresh) { el.innerHTML = fresh.innerHTML; }
                 });
                 current = url;
+                document.dispatchEvent(new CustomEvent('live-filter:loaded', { detail: { url: url } }));
                 if (history === 'push') { window.history.pushState({ liveFilter: true }, '', url); }
                 if (history === 'replace') { window.history.replaceState({ liveFilter: true }, '', url); }
                 busy(false);
