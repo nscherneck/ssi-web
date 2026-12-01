@@ -90,7 +90,9 @@ class WorkOrdersController extends Controller
             ->get();
         $history = Activity::forSubject($workOrder)->with('causer')->latest('id')->get();
 
-        return view('workorders.show', compact('workOrder', 'photos', 'documents', 'history'));
+        $contacts = request()->user()->can('View Contact') ? $workOrder->contacts()->get() : null;
+
+        return view('workorders.show', compact('workOrder', 'photos', 'documents', 'history', 'contacts'));
     }
 
     public function edit(WorkOrder $workOrder)

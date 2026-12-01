@@ -57,10 +57,12 @@
       'scope' => ['Scope', 'notes', null, 'What the customer asked for.'],
       'diagnosis' => ['Diagnosis', 'search', null, 'What was found.'],
       'work' => ['Work Performed', 'check-circle', null, 'What was done.'],
+      'contacts' => ['Contacts', 'contact', $contacts ? $contacts->count() : 0, 'People to call or email about this work order.'],
       'files' => ['Files', 'folder', $documents->count(), 'Reports, quotes and other files.'],
       'photos' => ['Photos', 'camera', $photos->count(), 'Photos taken on this job.'],
       'history' => ['History', 'calendar', $history->count(), 'When it was created and each status change.'],
     ];
+    if ($contacts === null) { unset($woTabs['contacts']); }
     $openTab = isset($woTabs[request('tab')]) ? request('tab') : 'details';
     $woRows = [
       ['ID', '<span class="num font-semibold text-base-content">' . e($workOrder->number) . '</span>'],
@@ -111,6 +113,13 @@
           @endif
         </div>
       @endforeach
+
+      @if ($contacts !== null)
+        <div id="panel-contacts" role="tabpanel" aria-labelledby="tab-contacts" @if ($openTab !== 'contacts') hidden @endif>
+          @include('partials.tw.sections.heading', ['tab' => $woTabs['contacts']])
+          @include('contacts.partials.linked', ['contacts' => $contacts, 'linkTarget' => $workOrder])
+        </div>
+      @endif
 
       <div id="panel-files" role="tabpanel" aria-labelledby="tab-files" @if ($openTab !== 'files') hidden @endif>
         @component('partials.tw.sections.heading', ['tab' => $woTabs['files']])

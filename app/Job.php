@@ -1,0 +1,163 @@
+<?php
+
+namespace App;
+
+use App\Traits\CreatedUpdatedInfo;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Str;
+use Spatie\Activitylog\LogOptions;
+use Spatie\Activitylog\Traits\LogsActivity;
+
+/**
+ * A job at one site, done by a contractor. The job number is typed in and must be unique.
+ * The customer is the site's customer (not stored). Table: site_jobs (Laravel's queue
+ * uses the name `jobs`).
+ *
+ * Activity: "created" when it is made, and "updated" only when the status changes.
+ */
+class Job extends Model
+{
+    use LogsActivity, CreatedUpdatedInfo;
+
+    const STATUSES = ['Open', 'On Hold', 'Closed'];
+
+    protected $table = 'site_jobs';
+
+    protected $fillable = [
+        'job_number', 'site_id', 'system_id', 'contractor_id', 'status', 'scope', 'added_by', 'updated_by',
+    ];
+
+    protected $casts = [
+        'created_at' => 'datetime',
+        'updated_at' => 'datetime',
+    ];
+
+    protected $attributes = [
+        'status' => 'Open',
+    ];
+
+    public function getActivitylogOptions(): LogOptions
+    {
+        return LogOptions::defaults()
+            ->logOnly(['status'])
+            ->logOnlyDirty()
+            ->dontSubmitEmptyLogs();
+    }
+
+    public function site()
+    {
+        return $this->belongsTo('App\Site');
+    }
+
+    public function system()
+    {
+        return $this->belongsTo('App\System')->setEagerLoads([]);
+    }
+
+    public function contractor()
+    {
+        return $this->belongsTo('App\Contractor');
+    }
+
+    public function categories()
+    {
+        return $this->belongsToMany('App\JobCategory', 'site_job_categories', 'site_job_id', 'job_category_id')
+            ->orderBy('job_categories.name');
+    }
+
+    public function getCustomerAttribute()
+    {
+        return $this->site ? $this->site->customer : null;
+    }
+
+    public function path()
+    {
+        return '/jobs/' . $this->id;
+    }
+
+    public function getPathAttribute()
+    {
+        return $this->path();
+    }
+
+    public function shortScope($limit = 80)
+    {
+        return Str::limit(preg_replace('/\s+/', ' ', (string) $this->scope), $limit);
+    }
+
+    public static function statusBadge($status)
+    {
+        return WorkOrder::statusBadge($status);
+    }
+
+    // ---- Filtering and sorting for the jobs tables ----
+
+    const SORTS = [
+        'job_number' => 'site_jobs.job_number',
+        'customer' => '(select customers.name from sites join customers on customers.id = sites.customer_id where sites.id = site_jobs.site_id)',
+        'site' => '(select sites.name from sites where sites.id = site_jobs.site_id)',
+        'contractor' => '(select contractors.name from contractors where contractors.id = site_jobs.contractor_id)',
+        'status' => "field(site_jobs.status, 'Open', 'On Hold', 'Closed')",
+        'created' => 'site_jobs.created_at',
+    ];
+
+    /**
+     * Filters: q (job number or scope), status, category (id), contractor (id), customer (id), site (id).
+     */
+    public function scopeFilter($query, array $filters)
+    {
+        $value = function ($key) use ($filters) {
+            return isset($filters[$key]) && $filters[$key] !== '' ? $filters[$key] : null;
+        };
+
+        if ($q = $value('q')) {
+            $like = '%' . str_replace(['%', '_'], ['\%', '\_'], $q) . '%';
+            $query->where(function ($w) use ($like) {
+                $w->where('site_jobs.job_number', 'like', $like)->orWhere('site_jobs.scope', 'like', $like);
+            });
+        }
+        if (($status = $value('status')) && in_array($status, self::STATUSES)) {
+            $query->where('site_jobs.status', $status);
+        }
+        if ($category = $value('category')) {
+            $query->whereIn('site_jobs.id', function ($sub) use ($category) {
+                $sub->select('site_job_id')->from('site_job_categories')->where('job_category_id', (int) $category);
+            });
+        }
+        if ($contractor = $value('contractor')) {
+            $query->where('site_jobs.contractor_id', (int) $contractor);
+        }
+        if ($site = $value('site')) {
+            $query->where('site_jobs.site_id', (int) $site);
+        }
+        if ($customer = $value('customer')) {
+            $query->whereIn('site_jobs.site_id', function ($sub) use ($customer) {
+                $sub->select('id')->from('sites')->where('customer_id', (int) $customer);
+            });
+        }
+
+        return $query;
+    }
+
+    /**
+     * One page of jobs for a filterable, sortable table. Returns [paginator, sort, dir].
+     * Newest first by default.
+     */
+    public static function listing($query, array $input, $perPage = 25)
+    {
+        $sort = isset($input['sort']) && array_key_exists($input['sort'], self::SORTS) ? $input['sort'] : 'created';
+        $dir = isset($input['dir']) && in_array($input['dir'], ['asc', 'desc'], true)
+            ? $input['dir']
+            : ($sort === 'created' ? 'desc' : 'asc');
+
+        $jobs = $query->filter($input)
+            ->select('site_jobs.*')
+            ->with(['site.customer', 'system', 'contractor', 'categories'])
+            ->orderByRaw(self::SORTS[$sort] . ' ' . $dir)
+            ->orderBy('site_jobs.id', 'desc')
+            ->paginate($perPage)
+            ->appends(array_filter($input, function ($v) { return $v !== null && $v !== ''; }));
+
+        return [$jobs, $sort, $dir];
+    }
+}

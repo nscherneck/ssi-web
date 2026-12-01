@@ -256,4 +256,18 @@ class Site extends Model
     {
         return $filters->apply($query);
     }
+
+    /**
+     * Contacts linked to this record (a contact can belong to many records).
+     */
+    public function contacts()
+    {
+        return $this->morphToMany('App\Contact', 'contactable')->withTimestamps()
+            ->orderBy('contacts.last_name')->orderBy('contacts.first_name');
+    }
+
+    public function jobs()
+    {
+        return $this->hasMany('App\Job');
+    }
 }

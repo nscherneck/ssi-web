@@ -13,6 +13,7 @@
     ],
     'Setup' => [
       ['Branch Offices', '/admin/branchoffices'],
+      ['Job Categories', '/admin/jobcategories'],
       ['System Types', '/admin/systemtypes'],
     ],
   ];
