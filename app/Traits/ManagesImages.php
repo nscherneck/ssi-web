@@ -59,6 +59,15 @@ trait ManagesImages
         $this->imageName .= date('Ymd_Gis');
     }
 
+    /**
+     * File name for a work order photo: number_timestamp.
+     */
+    private function setWorkOrderFileName($workOrder)
+    {
+        $this->imageName = 'wo_' . $this->processString($workOrder->number);
+        $this->imageName .= date('Ymd_Gis');
+    }
+
     private function processString($string)
     {
         // 1. strip special characters

@@ -10,8 +10,8 @@
       ['Service Home', '/service/home', null],
       ['Service Metrics', '/service/metrics', null],
       ['ITM', '/tests', 'check-circle', 'Inspection, Tests & Maintenance'],
-      ['Work Order Queue', null, null],
-      ['New Work Order', null, null],
+      ['Work Order Queue', '/workorders', 'clipboard'],
+      ['New Work Order', '/workorders/create', 'plus'],
     ],
     'Components' => [
       ['Manufacturer Lookup', '/manufacturers', 'manufacturer'],

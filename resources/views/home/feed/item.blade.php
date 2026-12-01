@@ -42,7 +42,7 @@
       if ($type === 'test') {
         $trail[] = [$subject->testType->name . ' – ' . $subject->formatted_test_date, $subject->path()];
       } elseif ($type === 'workorder') {
-        $trail[] = [$subject->work_order_number, $subject->path()];
+        $trail[] = [$subject->number, $subject->path()];
       } elseif ($type !== 'photo') {
         $trail[] = [$subject->name, $subject->path()];
       }
@@ -59,10 +59,18 @@
         [$subject->testType->name . ' – ' . $subject->formatted_test_date, $subject->path()],
       ]);
     } elseif ($type === 'workorder') {
-      $trail = array_merge($siteTrail($subject->site), [[$subject->work_order_number, $subject->path()]]);
+      $trail = array_merge($siteTrail($subject->site), [[$subject->number, $subject->path()]]);
+      $newStatus = data_get($event->properties, 'attributes.status');
+      if ($verb === 'updated' && $newStatus) {
+        $object = 'a work order to ' . $newStatus;
+        $verb = 'set';
+      }
     } elseif ($type === 'photo') {
       $owner = $subject->photoable;
-      if ($subject->isComponentPhoto()) {
+      if ($subject->isWorkOrderPhoto()) {
+        $object = 'a photo on work order';
+        $trail = array_merge($siteTrail($owner->site), [[$owner->number, $owner->path()]]);
+      } elseif ($subject->isComponentPhoto()) {
         $object = 'a photo on component';
         $trail[] = [trim(($owner->manufacturer ? $owner->manufacturer->name : '') . ' ' . $owner->model), $owner->path()];
       } else {

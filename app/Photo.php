@@ -92,12 +92,27 @@ class Photo extends Model
     }
 
     /**
+     * Whether this Photo belongs to a Work Order.
+     *
+     * @return bool
+     */
+    public function isWorkOrderPhoto()
+    {
+        return $this->photoable_type === 'App\WorkOrder';
+    }
+
+    /**
      * Get the url path of this Photo's page, for system or component photos.
+     * Work order photos have no page of their own: this is the work order's photos.
      *
      * @return string
      */
     public function pagePath()
     {
+        if ($this->isWorkOrderPhoto()) {
+            return $this->photoable ? $this->photoable->path() . '#photos' : '/workorders';
+        }
+
         return $this->isComponentPhoto() ? $this->pathToComponentPhoto() : $this->pathToSystemPhoto();
     }
 
@@ -128,6 +143,10 @@ class Photo extends Model
      */
     protected function photoConfigKey()
     {
+        if ($this->isWorkOrderPhoto()) {
+            return 'constants.WORK_ORDER_PHOTO';
+        }
+
         return $this->isComponentPhoto() ? 'constants.COMPONENT_PHOTO' : 'constants.PHOTO';
     }
 

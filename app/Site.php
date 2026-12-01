@@ -93,6 +93,14 @@ class Site extends Model
     }
 
     /**
+     * Work orders at this Site.
+     */
+    public function workOrders()
+    {
+        return $this->hasMany('App\WorkOrder');
+    }
+
+    /**
      * Get all the system types associated with this Site
      *
      * @link https://laravel.com/docs/5.4/eloquent-relationships#has-many-through Laravel documentation

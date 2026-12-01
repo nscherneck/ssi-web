@@ -14,6 +14,9 @@
   ])
     @include('sites.partials.google-map-link', ['latitude' => $site->lat, 'longitude' => $site->lon, 'linkClass' => 'btn btn-sm btn-primary'])
     @include('partials.tw.pin-button', ['item' => $site, 'type' => 'site'])
+    @can('Create Work Order')
+      <a href="/workorders/create?site={{ $site->id }}" class="btn btn-sm">@include('partials.icon', ['name' => 'clipboard']) New Work Order</a>
+    @endcan
     @include('partials.tw.edit-delete-buttons', [
       'editPermission' => 'Edit Site', 'editTarget' => 'updateSiteModal',
       'deletePermission' => 'Delete Site', 'deleteTarget' => 'deleteSiteModal',

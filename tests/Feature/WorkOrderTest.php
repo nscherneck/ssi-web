@@ -1,0 +1,176 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\WorkOrder;
+use Carbon\Carbon;
+use Illuminate\Foundation\Testing\DatabaseTransactions;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
+use Spatie\Activitylog\Models\Activity;
+use Tests\TestCase;
+
+/**
+ * Work orders: numbering, create / edit / status, activity, the customer page tab,
+ * photos and files. Reuses SmokeTest's sample data (customer, site, system, user).
+ */
+class WorkOrderTest extends TestCase
+{
+    use DatabaseTransactions, SeedsSampleData;
+
+    protected function tearDown(): void
+    {
+        Carbon::setTestNow();
+        parent::tearDown();
+    }
+
+    protected function createWorkOrder(array $overrides = [])
+    {
+        return $this->post('/workorders', $overrides + [
+            'site_id' => $this->ids['site'], 'system_id' => $this->ids['system'],
+            'category' => 'Break Fix', 'scope' => 'Panel in trouble, find out why',
+            'customer_order' => 'PO-123', 'warranty' => '1',
+        ]);
+    }
+
+    public function test_numbers_are_the_pacific_date_and_a_daily_sequence()
+    {
+        // 7:30 AM UTC on Dec 2 is still Dec 1 in Oregon.
+        Carbon::setTestNow(Carbon::parse('2026-12-02 07:30:00', 'UTC'));
+
+        $this->createWorkOrder()->assertRedirect('/workorders/20261201-0001');
+        $this->createWorkOrder()->assertRedirect('/workorders/20261201-0002');
+
+        Carbon::setTestNow(Carbon::parse('2026-12-02 09:00:00', 'UTC'));
+        $this->createWorkOrder()->assertRedirect('/workorders/20261202-0001');
+    }
+
+    public function test_create_stores_fields_and_logs_activity()
+    {
+        $this->createWorkOrder()->assertRedirect();
+
+        $wo = WorkOrder::latest('id')->first();
+        $this->assertSame('Open', $wo->status);
+        $this->assertSame('Break Fix', $wo->category);
+        $this->assertSame('PO-123', $wo->customer_order);
+        $this->assertTrue($wo->warranty);
+        $this->assertFalse($wo->billed);
+        $this->assertSame($this->ids['customer'], $wo->customer->id);
+        $this->assertSame(1, Activity::forSubject($wo)->where('description', 'created')->count());
+
+        $this->get($wo->path())->assertStatus(200)->assertSee($wo->number)->assertSee('Acme Corp')->assertSee('created it as Open');
+        $this->get('/')->assertStatus(200)->assertSee($wo->number);
+    }
+
+    public function test_system_must_be_at_the_chosen_site()
+    {
+        $otherSite = DB::table('sites')->insertGetId([
+            'customer_id' => $this->ids['customer'], 'name' => 'Other', 'slug' => 'other', 'address1' => 'x',
+            'city' => 'x', 'state_id' => $this->ids['state'], 'zip' => '1', 'added_by' => $this->user->id,
+        ]);
+
+        $this->withExceptionHandling()
+            ->createWorkOrder(['site_id' => $otherSite])
+            ->assertSessionHasErrors('system_id');
+    }
+
+    public function test_only_status_changes_are_logged()
+    {
+        $this->createWorkOrder();
+        $wo = WorkOrder::latest('id')->first();
+        $fields = [
+            'site_id' => $wo->site_id, 'category' => 'Troubleshoot', 'status' => 'Open',
+            'scope' => 'New scope', 'diagnosis' => 'Bad detector', 'work_performed' => 'Replaced it', 'billed' => '1',
+        ];
+
+        $this->put($wo->path(), $fields)->assertRedirect($wo->path());
+        $wo->refresh();
+        $this->assertSame('Bad detector', $wo->diagnosis);
+        $this->assertTrue($wo->billed);
+        $this->assertFalse($wo->warranty, 'unticked box saves as false');
+        $this->assertSame(0, Activity::forSubject($wo)->where('description', 'updated')->count());
+
+        $this->put($wo->path(), ['status' => 'On Hold'] + $fields)->assertRedirect();
+        $this->put($wo->path() . '/status', ['status' => 'Closed'])->assertRedirect($wo->path());
+
+        $updates = Activity::forSubject($wo)->where('description', 'updated')->oldest('id')->get();
+        $this->assertCount(2, $updates);
+        $this->assertSame('Open', $updates[0]->properties['old']['status']);
+        $this->assertSame('Closed', $updates[1]->properties['attributes']['status']);
+        $this->get($wo->path())->assertSee('from On Hold to Closed');
+        $this->get('/')->assertSee('a work order to Closed');
+    }
+
+    public function test_customer_page_lists_and_filters_work_orders()
+    {
+        $this->createWorkOrder(['scope' => 'Alpha job']);
+        $this->createWorkOrder(['scope' => 'Bravo job', 'category' => 'ITM']);
+        $customer = '/customers/' . $this->ids['customer'];
+
+        $this->get($customer)->assertStatus(200)->assertSee('Work Orders (3)')->assertSee('Alpha job');
+        $this->get($customer . '?tab=workorders&category=ITM')
+            ->assertSee('Bravo job')->assertDontSee('Alpha job');
+        $this->get($customer . '?q=alpha')->assertSee('Alpha job')->assertDontSee('Bravo job');
+        $this->get('/workorders?status=Closed')->assertSee('No work orders match');
+    }
+
+    public function test_photo_and_file_upload()
+    {
+        Storage::fake('s3');
+        $this->createWorkOrder();
+        $wo = WorkOrder::latest('id')->first();
+
+        $this->post($wo->path() . '/photos', [
+            'image' => UploadedFile::fake()->image('panel.jpg', 800, 600), 'caption' => 'Panel',
+        ])->assertRedirect($wo->path() . '#photos');
+        $photo = \App\Photo::latest('id')->first();
+        $this->assertSame('App\WorkOrder', $photo->photoable_type);
+        Storage::disk('s3')->assertExists("{$photo->path}/{$photo->file_name}.jpg");
+        Storage::disk('s3')->assertExists("{$photo->path}/thumbnails/thumb-{$photo->file_name}.jpg");
+
+        $this->post($wo->path() . '/documents', ['document' => UploadedFile::fake()->create('quote.pdf', 10)])->assertRedirect();
+        $this->post($wo->path() . '/documents', ['document' => UploadedFile::fake()->create('quote.pdf', 10)])->assertRedirect();
+        $names = \App\Document::where('documentable_type', 'App\WorkOrder')->pluck('file_name')->all();
+        $this->assertSame(['quote', 'quote (2)'], $names);
+
+        $this->get($wo->path())->assertStatus(200)->assertSee('quote (2).pdf')->assertSee('Panel');
+        $this->get('/')->assertSee('a photo on work order');
+
+        // Can't delete a work order that still has photos or files.
+        $this->delete($wo->path())->assertRedirect($wo->path());
+        $this->assertNotNull($wo->fresh());
+
+        $this->delete('/workorders/photos/' . $photo->id)->assertRedirect();
+        foreach (\App\Document::where('documentable_type', 'App\WorkOrder')->get() as $doc) {
+            $this->delete('/workorders/documents/' . $doc->id)->assertRedirect();
+        }
+        $this->delete($wo->path())->assertRedirect('/customers/' . $this->ids['customer'] . '?tab=workorders');
+        $this->assertNull($wo->fresh());
+    }
+
+    public function test_users_without_the_permission_cannot_see_work_orders()
+    {
+        $this->user->revokePermissionTo('View Work Order');
+        app(\Spatie\Permission\PermissionRegistrar::class)->forgetCachedPermissions();
+
+        // Spatie's "not authorized" is shown as a flash message and a redirect back.
+        $this->withExceptionHandling()->get('/workorders')->assertRedirect();
+        $this->get('/customers/' . $this->ids['customer'])->assertStatus(200)->assertDontSee('Work Orders (');
+    }
+
+    public function test_permission_migration_grants_to_roles_that_edit_systems()
+    {
+        $role = \Spatie\Permission\Models\Role::create(['name' => 'Office', 'guard_name' => 'web']);
+        $role->givePermissionTo('Edit System');
+        \Spatie\Permission\Models\Permission::whereIn('name', ['View Work Order', 'Create Work Order', 'Edit Work Order', 'Delete Work Order'])->get()
+            ->each(function ($p) use ($role) { $role->revokePermissionTo($p); });
+
+        $migration = require database_path('migrations/2026_12_01_000003_add_work_order_permissions.php');
+        $migration->up();
+
+        $role = $role->fresh();
+        $this->assertTrue($role->hasPermissionTo('Edit Work Order'));
+        $this->assertFalse($role->hasPermissionTo('Delete Work Order'));
+    }
+}
