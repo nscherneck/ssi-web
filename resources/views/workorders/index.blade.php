@@ -8,7 +8,7 @@
 
   <div id="workorders-header" data-live-region>
   @component('ui.page-header', [
-    'title' => 'Work Order Queue',
+    'title' => 'Work Orders',
     'subtitle' => number_format($workOrders->total()) . ' ' . \Illuminate\Support\Str::plural('work order', $workOrders->total()),
     'icon' => 'clipboard',
   ])
@@ -18,7 +18,7 @@
   @endcomponent
   </div>
 
-  @include('workorders.partials.filters', ['action' => '/workorders', 'customers' => $customers])
+  @include('workorders.partials.filters', ['action' => '/workorders', 'customers' => $customers, 'statusDefault' => 'Open'])
 
   <div id="workorders-results" data-live-region class="flex flex-col gap-6">
     @include('workorders.partials.table', ['showCustomer' => true])

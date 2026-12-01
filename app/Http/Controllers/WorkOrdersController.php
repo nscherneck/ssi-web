@@ -22,11 +22,14 @@ class WorkOrdersController extends Controller
     const LIST_KEYS = ['q', 'status', 'category', 'site', 'customer', 'warranty', 'billed', 'paid', 'sort', 'dir'];
 
     /**
-     * Work Order Queue: every work order, filterable and sortable.
+     * Work Orders page: every work order, filterable and sortable. Status defaults to Open.
      */
     public function index(Request $request)
     {
-        [$workOrders, $sort, $dir] = WorkOrder::listing(WorkOrder::query(), $request->only(self::LIST_KEYS));
+        // Shows Open work orders unless another Status (or status=any) is picked.
+        $input = $request->only(self::LIST_KEYS);
+        $input['status'] = $input['status'] ?? 'Open';
+        [$workOrders, $sort, $dir] = WorkOrder::listing(WorkOrder::query(), $input);
         $customers = Customer::withoutGlobalScopes()->orderBy('name')->get(['id', 'name']);
 
         return view('workorders.index', compact('workOrders', 'sort', 'dir', 'customers'));
