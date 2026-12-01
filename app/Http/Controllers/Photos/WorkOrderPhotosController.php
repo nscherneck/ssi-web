@@ -41,9 +41,9 @@ class WorkOrderPhotosController extends \App\Http\Controllers\Controller
             'added_by'       => Auth::id(),
         ]);
 
-        $photo->save();
-
         $this->saveImageFiles($photo);
+        // Saved only after the image files are stored, so a failed upload leaves no broken photo.
+        $photo->save();
 
         flash('Success!', 'Photo added.');
 

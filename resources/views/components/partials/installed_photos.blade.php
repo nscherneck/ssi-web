@@ -1,11 +1,9 @@
 {{--
-  Photos of the systems this component is installed in (system photos, not
-  the component's own uploads). Needs: $installedPhotos (paginator), $component.
+  Photos of the systems this component is installed in (system photos, not the component's own
+  uploads), shown in the component page's Photos Where Installed section. Needs: $installedPhotos
+  (paginator), $component.
 --}}
-@component('ui.card', ['id' => 'installed-photos', 'title' => 'Photos where installed', 'icon' => 'camera', 'count' => $installedPhotos->total()])
-  <p class="mb-3 text-xs text-base-content/60">
-    System photos from every system this {{ $component->model }} is attached to, newest first.
-  </p>
+@if ($installedPhotos->total() > 0)
 
   <div class="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-6">
     @foreach ($installedPhotos as $installedPhoto)
@@ -44,4 +42,6 @@
       </div>
     </nav>
   @endif
-@endcomponent
+@else
+  <p class="text-sm text-base-content/60">None of the systems this is installed in have photos yet.</p>
+@endif

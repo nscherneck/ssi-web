@@ -39,19 +39,19 @@ class ComponentPhotosController extends \App\Http\Controllers\Controller
             'path'            => $this->destinationFullSizeImageFolder,
             'file_name'       => $this->imageName,
             'ext'             => $request->file('image')->getClientOriginalExtension(),
-            'caption'         => $request->caption,
+            'caption'         => (string) $request->caption,
             'photoable_type'  => 'App\Component',
             'photoable_id'    => $component->id,
             'added_by'        => Auth::id()
         ]);
 
-        $photo->save();
-
         $this->saveImageFiles($photo);
+        // Saved only after the image files are stored, so a failed upload leaves no broken photo.
+        $photo->save();
 
         flash('Success!', 'Photo added.');
 
-        return redirect($component->path() . '#photos');
+        return redirect($component->path() . '?tab=photos');
     }
 
     /**
@@ -91,7 +91,7 @@ class ComponentPhotosController extends \App\Http\Controllers\Controller
 
         flash('Success!', 'Photo deleted.', 'danger');
 
-        return redirect($component->path() . '#photos');
+        return redirect($component->path() . '?tab=photos');
     }
 
     public function rotateLeft(Photo $photo)

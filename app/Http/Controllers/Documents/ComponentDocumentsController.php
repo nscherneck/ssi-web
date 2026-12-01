@@ -57,7 +57,7 @@ class ComponentDocumentsController extends \App\Http\Controllers\Controller
 
         flash('Success!', 'Document added.');
 
-        return redirect()->route('component_show', [$component->id]);
+        return redirect($component->path() . '?tab=documents');
     }
 
     private function generateFileName()
@@ -114,6 +114,6 @@ class ComponentDocumentsController extends \App\Http\Controllers\Controller
 
         flash('Success!', 'Document deleted.', 'danger');
 
-        return redirect()->route('component_show', [$component->id]);
+        return redirect($component->path() . '?tab=documents');
     }
 }
