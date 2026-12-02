@@ -125,9 +125,10 @@ class JobsContractorsContactsTest extends TestCase
 
         $this->get($job->path() . '?tab=history')->assertSee('changed the status from Open to Closed');
         $this->get('/')->assertStatus(200)->assertSee('Job J-1001');
-        // Closed jobs are hidden from the default (Open) Jobs page.
-        $this->get('/jobs')->assertDontSee('J-1001');
+        // The Jobs page shows every status unless one is picked.
+        $this->get('/jobs')->assertSee('J-1001')->assertSee('<option value="" selected>Any status</option>', false);
         $this->get('/jobs?status=any')->assertSee('J-1001');
+        $this->get('/jobs?status=Open')->assertDontSee('J-1001');
     }
 
     public function test_system_must_be_at_the_jobs_site()
@@ -195,7 +196,7 @@ class JobsContractorsContactsTest extends TestCase
         $this->put($job->path() . '/status', ['status' => 'Scheduled'])->assertRedirect($job->path());
         $this->assertSame('Scheduled', $job->fresh()->status);
         $this->get('/jobs?status=Scheduled')->assertSee('J-1001')->assertSee('badge-secondary', false);
-        $this->get('/jobs')->assertDontSee('J-1001');
+        $this->get('/jobs?status=Open')->assertDontSee('J-1001');
 
         // Not a status: refused.
         $this->withExceptionHandling()->put($job->path() . '/status', ['status' => 'Nope'])->assertSessionHasErrors('status');
@@ -311,5 +312,18 @@ class JobsContractorsContactsTest extends TestCase
     public function test_admin_menu_lists_the_status_pages()
     {
         $this->get('/admin')->assertSee('Design Statuses')->assertSee('Fire Permit Statuses')->assertSee('Electrical Permit Statuses');
+    }
+
+    public function test_contractor_is_optional_on_a_job()
+    {
+        $this->post('/jobs', [
+            'job_number' => 'J-NC1', 'site_id' => $this->ids['site'], 'status' => 'Open', 'contractor_id' => '',
+        ])->assertRedirect();
+        $job = Job::where('job_number', 'J-NC1')->first();
+        $this->assertNull($job->contractor_id);
+
+        $this->get($job->path())->assertStatus(200)->assertSee('No contractor');
+        $this->get('/jobs')->assertStatus(200)->assertSee('J-NC1');
+        $this->get('/customers/' . $this->ids['customer'] . '?tab=jobs')->assertStatus(200)->assertSee('J-NC1');
     }
 }

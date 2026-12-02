@@ -9,8 +9,7 @@ use Illuminate\Database\Eloquent\Model;
  * A job status (managed on Admin > Job Statuses). Jobs store the status by NAME in
  * site_jobs.status, so renaming a status also renames it on its jobs (see rename()).
  *
- * The first status in the list is the one new jobs start in, and the one the Jobs page
- * shows by default.
+ * The first status in the list is the one new jobs start in.
  */
 class JobStatus extends Model
 {
@@ -58,7 +57,7 @@ class JobStatus extends Model
     }
 
     /**
-     * The status new jobs start in, and the Jobs page's default filter.
+     * The status new jobs start in.
      */
     public static function defaultName()
     {
