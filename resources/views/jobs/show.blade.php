@@ -45,7 +45,7 @@
       <details class="dropdown dropdown-end">
         <summary class="btn btn-sm">Set Status @include('partials.icon', ['name' => 'caret', 'iconSize' => 14])</summary>
         <ul class="menu dropdown-content z-30 mt-1 w-40 rounded-box border border-base-300 bg-base-100 p-1.5 shadow-lg">
-          @foreach (\App\Job::STATUSES as $jbStatus)
+          @foreach (\App\JobStatus::names() as $jbStatus)
             @if ($jbStatus !== $job->status)
               <li>
                 <form method="POST" action="{{ $job->path() }}/status" class="p-0">
