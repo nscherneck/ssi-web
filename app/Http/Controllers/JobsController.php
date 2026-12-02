@@ -133,7 +133,7 @@ class JobsController extends Controller
                 'nullable', 'integer',
                 Rule::exists('systems', 'id')->where('site_id', (int) $request->input('site_id')),
             ],
-            'contractor_id' => ['required', 'integer', Rule::exists('contractors', 'id')],
+            'contractor_id' => ['nullable', 'integer', Rule::exists('contractors', 'id')],
             'status' => ['required', Rule::in(JobStatus::names())],
             'scope' => ['nullable', 'string', 'max:20000'],
             'design_status_id' => ['nullable', 'integer', Rule::exists('job_tracking_statuses', 'id')->where('kind', 'design')],

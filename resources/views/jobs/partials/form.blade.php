@@ -8,16 +8,16 @@
 <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
   @include('partials.tw.field', ['label' => 'Job Number', 'name' => 'job_number', 'value' => $jbOld('job_number'), 'required' => true, 'attrs' => 'autocomplete="off" maxlength="50"'])
   <label class="flex flex-col gap-1">
-    <span class="text-sm font-medium">Contractor<span class="text-error"> *</span></span>
-    <select name="contractor_id" class="select w-full" required>
-      <option value="">Choose a contractor</option>
+    <span class="text-sm font-medium">Contractor <span class="font-normal text-base-content/60">(optional)</span></span>
+    <select name="contractor_id" class="select w-full">
+      <option value="">None</option>
       @foreach ($contractors as $jbContractor)
         <option value="{{ $jbContractor->id }}" @selected((string) $jbOld('contractor_id') === (string) $jbContractor->id)>{{ $jbContractor->name }}</option>
       @endforeach
     </select>
     @error('contractor_id')<span class="text-xs text-error">{{ $message }}</span>@enderror
     @if ($contractors->isEmpty())
-      <span class="text-xs text-base-content/60">No contractors yet. <a href="/contractors/create" class="ssi-link">Add one first</a>.</span>
+      <span class="text-xs text-base-content/60">No contractors yet. <a href="/contractors/create" class="ssi-link">Add one</a> if this job needs one.</span>
     @endif
   </label>
   <label class="flex flex-col gap-1">

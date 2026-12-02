@@ -312,4 +312,17 @@ class JobsContractorsContactsTest extends TestCase
     {
         $this->get('/admin')->assertSee('Design Statuses')->assertSee('Fire Permit Statuses')->assertSee('Electrical Permit Statuses');
     }
+
+    public function test_contractor_is_optional_on_a_job()
+    {
+        $this->post('/jobs', [
+            'job_number' => 'J-NC1', 'site_id' => $this->ids['site'], 'status' => 'Open', 'contractor_id' => '',
+        ])->assertRedirect();
+        $job = Job::where('job_number', 'J-NC1')->first();
+        $this->assertNull($job->contractor_id);
+
+        $this->get($job->path())->assertStatus(200)->assertSee('No contractor');
+        $this->get('/jobs')->assertStatus(200)->assertSee('J-NC1');
+        $this->get('/customers/' . $this->ids['customer'] . '?tab=jobs')->assertStatus(200)->assertSee('J-NC1');
+    }
 }
