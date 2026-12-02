@@ -7,6 +7,7 @@ use App\Contractor;
 use App\Job;
 use App\JobCategory;
 use App\JobStatus;
+use App\JobTrackingStatus;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\DB;
 use Spatie\Activitylog\Models\Activity;
@@ -232,5 +233,83 @@ class JobsContractorsContactsTest extends TestCase
         $this->assertDatabaseMissing('job_statuses', ['name' => 'On Hold']);
         $this->assertSame(['Open', 'Closed'], JobStatus::names());
         $this->get('/admin/jobstatuses')->assertStatus(200);
+    }
+
+    protected function tracking($kind, $name)
+    {
+        return JobTrackingStatus::where('kind', $kind)->where('name', $name)->first();
+    }
+
+    public function test_design_and_permit_statuses_are_saved_on_a_job()
+    {
+        $contractorId = Contractor::where('number', '00001')->value('id');
+        $data = [
+            'job_number' => 'J-5005', 'site_id' => $this->ids['site'], 'contractor_id' => $contractorId, 'status' => 'Open',
+            'design_work' => '1',
+            'design_status_id' => $this->tracking('design', 'In Progress')->id,
+            'fire_permit_status_id' => $this->tracking('fire_permit', 'Applied')->id,
+            'electrical_permit_status_id' => $this->tracking('electrical_permit', 'Not Required')->id,
+        ];
+        $this->post('/jobs', $data)->assertRedirect();
+        $job = Job::where('job_number', 'J-5005')->first();
+        $this->assertTrue($job->design_work);
+        $this->assertSame('In Progress', $job->designStatus->name);
+        $this->assertSame('Applied', $job->firePermitStatus->name);
+        $this->assertSame('Not Required', $job->electricalPermitStatus->name);
+        $this->get($job->path())->assertSee('Design Status')->assertSee('In Progress')->assertSee('Applied');
+
+        $this->get('/jobs?status=any&fire_permit=' . $this->tracking('fire_permit', 'Applied')->id)
+            ->assertSee('J-5005')->assertDontSee('J-1001');
+        $this->get('/jobs?status=any&design_work=no')->assertSee('J-1001')->assertDontSee('J-5005');
+
+        // Unticking Design Work clears the Design Status.
+        $this->put($job->path(), ['design_work' => null] + $data)->assertRedirect($job->path());
+        $job->refresh();
+        $this->assertFalse($job->design_work);
+        $this->assertNull($job->design_status_id);
+        $this->get($job->path())->assertDontSee('Design Status');
+    }
+
+    public function test_a_status_of_the_wrong_kind_is_refused()
+    {
+        $job = Job::find($this->ids['job']);
+        $this->withExceptionHandling()->from($job->path() . '/edit')->put($job->path(), [
+            'job_number' => 'J-1001', 'site_id' => $this->ids['site'], 'contractor_id' => $job->contractor_id, 'status' => 'Open',
+            'fire_permit_status_id' => $this->tracking('design', 'Complete')->id,
+        ])->assertSessionHasErrors('fire_permit_status_id');
+    }
+
+    public function test_permit_status_admin_pages()
+    {
+        $this->post('/admin/firepermitstatuses', ['name' => 'Waiting on AHJ', 'color' => 'warning'])->assertRedirect('/admin/firepermitstatuses');
+        $added = $this->tracking('fire_permit', 'Waiting on AHJ');
+        $this->assertNotNull($added);
+        // Same name is fine in another list.
+        $this->post('/admin/electricalpermitstatuses', ['name' => 'Waiting on AHJ', 'color' => 'warning']);
+        $this->assertNotNull($this->tracking('electrical_permit', 'Waiting on AHJ'));
+        $this->withExceptionHandling()->post('/admin/firepermitstatuses', ['name' => 'Waiting on AHJ', 'color' => 'info'])
+            ->assertSessionHasErrors('name');
+
+        $this->put('/admin/firepermitstatuses/' . $added->id, ['name' => 'With AHJ', 'color' => 'info']);
+        $this->assertSame('With AHJ', $added->fresh()->name);
+        $this->get('/admin/firepermitstatuses')->assertSee('With AHJ')->assertDontSee('Waiting on AHJ');
+
+        // An id from another list is not found here.
+        $this->withExceptionHandling()->put('/admin/designstatuses/' . $added->id, ['name' => 'X', 'color' => 'info'])->assertStatus(404);
+
+        $this->put('/admin/firepermitstatuses/' . $added->id . '/move', ['direction' => 'up']);
+        $this->assertSame('With AHJ', JobTrackingStatus::ofKind('fire_permit')->reverse()->values()[1]->name);
+
+        Job::where('id', $this->ids['job'])->update(['fire_permit_status_id' => $added->id]);
+        $this->delete('/admin/firepermitstatuses/' . $added->id);
+        $this->assertNotNull($added->fresh());
+        Job::where('id', $this->ids['job'])->update(['fire_permit_status_id' => null]);
+        $this->delete('/admin/firepermitstatuses/' . $added->id);
+        $this->assertNull($added->fresh());
+    }
+
+    public function test_admin_menu_lists_the_status_pages()
+    {
+        $this->get('/admin')->assertSee('Design Statuses')->assertSee('Fire Permit Statuses')->assertSee('Electrical Permit Statuses');
     }
 }

@@ -62,6 +62,13 @@ Route::post('admin/jobstatuses', 'Admin\JobStatusController@store');
 Route::put('admin/jobstatuses/{jobstatus}', 'Admin\JobStatusController@update');
 Route::put('admin/jobstatuses/{jobstatus}/move', 'Admin\JobStatusController@move');
 Route::delete('admin/jobstatuses/{jobstatus}', 'Admin\JobStatusController@destroy');
+// Design, Fire Permit and Electrical Permit Statuses (one controller, {kind} picks the list)
+Route::pattern('trackingKind', 'designstatuses|firepermitstatuses|electricalpermitstatuses');
+Route::get('admin/{trackingKind}', 'Admin\JobTrackingStatusController@index');
+Route::post('admin/{trackingKind}', 'Admin\JobTrackingStatusController@store');
+Route::put('admin/{trackingKind}/{id}', 'Admin\JobTrackingStatusController@update')->whereNumber('id');
+Route::put('admin/{trackingKind}/{id}/move', 'Admin\JobTrackingStatusController@move')->whereNumber('id');
+Route::delete('admin/{trackingKind}/{id}', 'Admin\JobTrackingStatusController@destroy')->whereNumber('id');
 });
 
 // USER ROUTES

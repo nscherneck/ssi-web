@@ -58,6 +58,26 @@
     @error('system_id')<span class="text-xs text-error">{{ $message }}</span>@enderror
   </label>
 
+  @php $jbDesign = old('_token') ? (bool) old('design_work') : (bool) $job->design_work; @endphp
+  <div class="flex flex-col justify-end gap-1">
+    <label class="flex min-h-10 cursor-pointer items-center gap-2">
+      <input type="checkbox" name="design_work" id="job-design-work" value="1" class="checkbox checkbox-sm" @checked($jbDesign)>
+      <span class="text-sm font-medium">Design Work</span>
+    </label>
+  </div>
+  @foreach (\App\JobTrackingStatus::KINDS as $jbKind => $jbKindInfo)
+    <label class="flex flex-col gap-1" @if ($jbKind === 'design') id="job-design-status" @if (! $jbDesign) hidden @endif @endif>
+      <span class="text-sm font-medium">{{ $jbKindInfo[1] }}</span>
+      <select name="{{ $jbKindInfo[2] }}" class="select w-full">
+        <option value="">Not set</option>
+        @foreach ($trackingStatuses[$jbKind] as $jbTracking)
+          <option value="{{ $jbTracking->id }}" @selected((string) $jbOld($jbKindInfo[2]) === (string) $jbTracking->id)>{{ $jbTracking->name }}</option>
+        @endforeach
+      </select>
+      @error($jbKindInfo[2])<span class="text-xs text-error">{{ $message }}</span>@enderror
+    </label>
+  @endforeach
+
   <fieldset class="flex flex-col gap-2 sm:col-span-3">
     <legend class="mb-1 text-sm font-medium">Categories</legend>
     @if ($categories->count())
@@ -120,6 +140,13 @@
     if (!site.value && site.options.length === 2) { site.selectedIndex = 1; }
     onSite(keepSystem);
   }
+
+  var designWork = document.getElementById('job-design-work');
+  var designStatus = document.getElementById('job-design-status');
+  designWork.addEventListener('change', function () {
+    designStatus.hidden = !designWork.checked;
+    if (!designWork.checked) { designStatus.querySelector('select').value = ''; }
+  });
 
   customer.addEventListener('change', function () { onCustomer('', ''); });
   site.addEventListener('change', function () { onSite(''); });

@@ -24,9 +24,11 @@ class Job extends Model
 
     protected $fillable = [
         'job_number', 'site_id', 'system_id', 'contractor_id', 'status', 'scope', 'added_by', 'updated_by',
+        'design_work', 'design_status_id', 'fire_permit_status_id', 'electrical_permit_status_id',
     ];
 
     protected $casts = [
+        'design_work' => 'boolean',
         'created_at' => 'datetime',
         'updated_at' => 'datetime',
     ];
@@ -52,6 +54,21 @@ class Job extends Model
     public function contractor()
     {
         return $this->belongsTo('App\Contractor');
+    }
+
+    public function designStatus()
+    {
+        return $this->belongsTo('App\JobTrackingStatus', 'design_status_id');
+    }
+
+    public function firePermitStatus()
+    {
+        return $this->belongsTo('App\JobTrackingStatus', 'fire_permit_status_id');
+    }
+
+    public function electricalPermitStatus()
+    {
+        return $this->belongsTo('App\JobTrackingStatus', 'electrical_permit_status_id');
     }
 
     public function categories()
@@ -97,7 +114,8 @@ class Job extends Model
     ];
 
     /**
-     * Filters: q (job number or scope), status, category (id), contractor (id), customer (id), site (id).
+     * Filters: q (job number or scope), status, category (id), contractor (id), customer (id), site (id),
+     * design_work (yes/no), and design / fire_permit / electrical_permit (status ids).
      */
     public function scopeFilter($query, array $filters)
     {
@@ -118,6 +136,14 @@ class Job extends Model
             $query->whereIn('site_jobs.id', function ($sub) use ($category) {
                 $sub->select('site_job_id')->from('site_job_categories')->where('job_category_id', (int) $category);
             });
+        }
+        foreach (['design' => 'design_status_id', 'fire_permit' => 'fire_permit_status_id', 'electrical_permit' => 'electrical_permit_status_id'] as $key => $column) {
+            if ($id = $value($key)) {
+                $query->where('site_jobs.' . $column, (int) $id);
+            }
+        }
+        if (in_array($value('design_work'), ['yes', 'no'], true)) {
+            $query->where('site_jobs.design_work', $value('design_work') === 'yes');
         }
         if ($contractor = $value('contractor')) {
             $query->where('site_jobs.contractor_id', (int) $contractor);
@@ -147,7 +173,7 @@ class Job extends Model
 
         $jobs = $query->filter($input)
             ->select('site_jobs.*')
-            ->with(['site.customer', 'system', 'contractor', 'categories'])
+            ->with(['site.customer', 'system', 'contractor', 'categories', 'designStatus', 'firePermitStatus', 'electricalPermitStatus'])
             ->orderByRaw(self::SORTS[$sort] . ' ' . $dir)
             ->orderBy('site_jobs.id', 'desc')
             ->paginate($perPage)

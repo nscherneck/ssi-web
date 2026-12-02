@@ -11,7 +11,7 @@
   $jbCrumbs[$job->job_number] = null;
   $jbNone = '<span class="text-base-content/50">None</span>';
   $jbTabs = [
-    'details' => ['Details', 'tag', null, 'Customer, site, system, contractor and categories.'],
+    'details' => ['Details', 'tag', null, 'Customer, site, contractor, categories, design and permits.'],
     'scope' => ['Scope', 'notes', null, 'What the job covers.'],
     'history' => ['History', 'calendar', $history->count(), 'When it was created and each status change.'],
   ];
@@ -29,7 +29,14 @@
       ? $job->categories->map(function ($c) { return '<span class="badge badge-ghost badge-sm mr-1">' . e($c->name) . '</span>'; })->implode('')
       : $jbNone],
     ['Status', '<span class="badge badge-soft badge-sm ' . \App\Job::statusBadge($job->status) . '">' . e($job->status) . '</span>'],
+    ['Design Work', $job->design_work ? 'Yes' : 'No'],
   ];
+  $jbTrackingBadge = function ($status) use ($jbNone) {
+      return $status ? '<span class="badge badge-soft badge-sm ' . $status->badgeClass() . '">' . e($status->name) . '</span>' : '<span class="text-base-content/50">Not set</span>';
+  };
+  if ($job->design_work) { $jbRows[] = ['Design Status', $jbTrackingBadge($job->designStatus)]; }
+  $jbRows[] = ['Fire Permit Status', $jbTrackingBadge($job->firePermitStatus)];
+  $jbRows[] = ['Electrical Permit Status', $jbTrackingBadge($job->electricalPermitStatus)];
 @endphp
 <main class="page">
   @include('partials.tw.flash')
