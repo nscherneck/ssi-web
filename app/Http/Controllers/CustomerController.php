@@ -124,7 +124,7 @@ class CustomerController extends Controller
             'zip' => 'required|string|max:20',
             'phone' => ['nullable', new \App\Rules\PhoneNumber($customer->phone)],
             'fax' => ['nullable', new \App\Rules\PhoneNumber($customer->fax)],
-            'email' => 'email'
+            'email' => 'nullable|email|max:255',
         ]);
 
         $customer->name = $request->name;
