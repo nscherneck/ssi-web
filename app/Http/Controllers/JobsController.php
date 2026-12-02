@@ -23,13 +23,12 @@ class JobsController extends Controller
     ];
 
     /**
-     * Jobs page: every job, filterable and sortable. Status defaults to the first status
-     * on Admin > Job Statuses (status=any shows all).
+     * Jobs page: every job, filterable and sortable. Shows every status unless one is picked
+     * (old links with status=any still work).
      */
     public function index(Request $request)
     {
         $input = $request->only(self::LIST_KEYS);
-        $input['status'] = $input['status'] ?? JobStatus::defaultName();
 
         [$jobs, $sort, $dir] = Job::listing(Job::query(), $input);
         $customers = Customer::withoutGlobalScopes()->orderBy('name')->get(['id', 'name']);

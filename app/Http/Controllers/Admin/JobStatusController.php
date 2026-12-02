@@ -10,7 +10,7 @@ use Illuminate\Validation\Rule;
 
 /**
  * Admin > Job Statuses: add, rename / recolor, reorder, and delete (only when no job has it).
- * The first status is the one new jobs start in and the Jobs page shows by default.
+ * The first status is the one new jobs start in.
  */
 class JobStatusController extends Controller
 {

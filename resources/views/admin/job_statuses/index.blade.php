@@ -18,7 +18,7 @@
 
 @section('admin-content')
   <p class="text-sm text-base-content/70">
-    The first status is the one new jobs start in, and the one the Jobs page shows by default.
+    The first status is the one new jobs start in.
     Renaming a status renames it on every job that has it.
   </p>
 
