@@ -7,6 +7,7 @@ use App\Customer;
 use App\Job;
 use App\JobCategory;
 use App\JobStatus;
+use App\JobTrackingStatus;
 use App\Site;
 use App\System;
 use Illuminate\Http\Request;
@@ -16,7 +17,10 @@ use Spatie\Activitylog\Models\Activity;
 
 class JobsController extends Controller
 {
-    const LIST_KEYS = ['q', 'status', 'category', 'contractor', 'customer', 'site', 'sort', 'dir'];
+    const LIST_KEYS = [
+        'q', 'status', 'category', 'contractor', 'customer', 'site',
+        'design_work', 'design', 'fire_permit', 'electrical_permit', 'sort', 'dir',
+    ];
 
     /**
      * Jobs page: every job, filterable and sortable. Status defaults to the first status
@@ -32,7 +36,10 @@ class JobsController extends Controller
         $contractors = Contractor::orderBy('name')->get(['id', 'name']);
         $categories = JobCategory::orderBy('name')->get(['id', 'name']);
 
-        return view('jobs.index', compact('jobs', 'sort', 'dir', 'customers', 'contractors', 'categories'));
+        $trackingStatuses = collect(array_keys(JobTrackingStatus::KINDS))
+            ->mapWithKeys(function ($kind) { return [$kind => JobTrackingStatus::ofKind($kind)]; });
+
+        return view('jobs.index', compact('jobs', 'sort', 'dir', 'customers', 'contractors', 'categories', 'trackingStatuses'));
     }
 
     public function create(Request $request)
@@ -129,6 +136,9 @@ class JobsController extends Controller
             'contractor_id' => ['required', 'integer', Rule::exists('contractors', 'id')],
             'status' => ['required', Rule::in(JobStatus::names())],
             'scope' => ['nullable', 'string', 'max:20000'],
+            'design_status_id' => ['nullable', 'integer', Rule::exists('job_tracking_statuses', 'id')->where('kind', 'design')],
+            'fire_permit_status_id' => ['nullable', 'integer', Rule::exists('job_tracking_statuses', 'id')->where('kind', 'fire_permit')],
+            'electrical_permit_status_id' => ['nullable', 'integer', Rule::exists('job_tracking_statuses', 'id')->where('kind', 'electrical_permit')],
             'categories' => ['nullable', 'array'],
             'categories.*' => ['integer', Rule::exists('job_categories', 'id')],
         ], [
@@ -136,6 +146,11 @@ class JobsController extends Controller
             'system_id.exists' => 'That system is not at the chosen site.',
         ]);
 
+        // Design Status only applies to jobs with design work.
+        $data['design_work'] = $request->boolean('design_work');
+        if (! $data['design_work']) {
+            $data['design_status_id'] = null;
+        }
         $categoryIds = array_map('intval', $data['categories'] ?? []);
         unset($data['categories']);
         $data['job_number'] = trim($data['job_number']);
@@ -153,6 +168,8 @@ class JobsController extends Controller
             'customers' => $customers,
             'contractors' => Contractor::orderBy('name')->get(['id', 'number', 'name']),
             'categories' => JobCategory::orderBy('name')->get(['id', 'name']),
+            'trackingStatuses' => collect(array_keys(JobTrackingStatus::KINDS))
+                ->mapWithKeys(function ($kind) { return [$kind => JobTrackingStatus::ofKind($kind)]; }),
             'sitesJson' => $sites->map(function ($s) { return [$s->id, $s->customer_id, $s->name]; })->values(),
             'systemsJson' => $systems->map(function ($s) { return [$s->id, $s->site_id, $s->name]; })->values(),
         ];

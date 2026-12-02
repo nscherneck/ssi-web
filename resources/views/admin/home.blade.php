@@ -15,6 +15,9 @@
       ['Branch Offices', '/admin/branchoffices'],
       ['Job Categories', '/admin/jobcategories'],
       ['Job Statuses', '/admin/jobstatuses'],
+      ['Design Statuses', '/admin/designstatuses'],
+      ['Fire Permit Statuses', '/admin/firepermitstatuses'],
+      ['Electrical Permit Statuses', '/admin/electricalpermitstatuses'],
       ['System Types', '/admin/systemtypes'],
     ],
   ];
