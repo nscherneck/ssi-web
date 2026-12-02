@@ -18,12 +18,12 @@
 @endif
 
 {{-- Errors after a redirect back from forms that live in dialogs (which are closed again on the
-     reloaded page): a photo or file that was too big or couldn't be read, or a phone number that
-     isn't 10 digits. Other forms show their errors by each field; pages with such a form pass
-     'fieldErrors' => true so phone errors aren't shown twice. --}}
+     reloaded page): a photo or file that was too big or couldn't be read, a phone number that
+     isn't 10 digits, or an email address that isn't valid. Other forms show their errors by each
+     field; pages with such a form pass 'fieldErrors' => true so errors aren't shown twice. --}}
 @php
   $dialogErrorKeys = empty($fieldErrors)
-    ? ['image', 'document', 'phone', 'fax', 'mobile_phone', 'office_phone']
+    ? ['image', 'document', 'phone', 'fax', 'mobile_phone', 'office_phone', 'email']
     : ['image', 'document'];
 @endphp
 @if (isset($errors) && $errors->hasAny($dialogErrorKeys))

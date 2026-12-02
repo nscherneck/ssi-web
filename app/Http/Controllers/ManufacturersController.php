@@ -32,7 +32,7 @@ class ManufacturersController extends Controller
             'zip' => 'required|string|max:20',
             'phone' => ['nullable', new \App\Rules\PhoneNumber],
             'fax' => ['nullable', new \App\Rules\PhoneNumber],
-            'email' => 'email'
+            'email' => 'nullable|email|max:255',
             ]);
 
         $manufacturer = new Manufacturer;
@@ -83,7 +83,7 @@ class ManufacturersController extends Controller
             'zip' => 'required|string|max:20',
             'phone' => ['nullable', new \App\Rules\PhoneNumber($manufacturer->phone)],
             'fax' => ['nullable', new \App\Rules\PhoneNumber($manufacturer->fax)],
-            'email' => 'email'
+            'email' => 'nullable|email|max:255',
             ]);
 
         $manufacturer->name = $request->name;
