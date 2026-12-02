@@ -6,6 +6,12 @@ use Illuminate\Database\Eloquent\Model;
 
 class BranchOffice extends Model
 {
+    /** Phone numbers are saved as (555) 555-5555. */
+    protected $casts = [
+        'phone' => \App\Casts\PhoneNumber::class,
+        'fax' => \App\Casts\PhoneNumber::class,
+    ];
+
     protected $fillable = [
         'name',
         'address1',

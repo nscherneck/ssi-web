@@ -15,8 +15,8 @@
       </select>
     </label>
     @include('partials.tw.field', ['label' => 'Zip', 'name' => 'zip', 'required' => true])
-    @include('partials.tw.field', ['label' => 'Phone', 'name' => 'phone', 'type' => 'tel'])
-    @include('partials.tw.field', ['label' => 'Fax', 'name' => 'fax', 'type' => 'tel'])
+    @include('partials.tw.field', ['label' => 'Phone', 'name' => 'phone', 'type' => 'tel', 'placeholder' => '(555) 555-5555'])
+    @include('partials.tw.field', ['label' => 'Fax', 'name' => 'fax', 'type' => 'tel', 'placeholder' => '(555) 555-5555'])
     @include('partials.tw.field', ['label' => 'Website', 'name' => 'web', 'type' => 'url', 'placeholder' => 'http://www.example.com'])
     <div class="full">@include('partials.tw.field', ['label' => 'Email', 'name' => 'email', 'type' => 'email'])</div>
     <label class="full flex flex-col gap-1">

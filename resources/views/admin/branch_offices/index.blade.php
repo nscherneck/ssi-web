@@ -45,8 +45,8 @@
         </select>
       </label>
       @include('partials.tw.field', ['label' => 'Zip Code', 'name' => 'zip', 'value' => old('zip'), 'attrs' => 'autocomplete="off"'])
-      @include('partials.tw.field', ['label' => 'Phone', 'name' => 'phone', 'type' => 'tel', 'value' => old('phone'), 'attrs' => 'autocomplete="off"'])
-      @include('partials.tw.field', ['label' => 'Fax', 'name' => 'fax', 'type' => 'tel', 'value' => old('fax'), 'attrs' => 'autocomplete="off"'])
+      @include('partials.tw.field', ['label' => 'Phone', 'name' => 'phone', 'type' => 'tel', 'placeholder' => '(555) 555-5555', 'value' => old('phone'), 'attrs' => 'autocomplete="off"'])
+      @include('partials.tw.field', ['label' => 'Fax', 'name' => 'fax', 'type' => 'tel', 'placeholder' => '(555) 555-5555', 'value' => old('fax'), 'attrs' => 'autocomplete="off"'])
       <div></div>
       @include('partials.tw.field', ['label' => 'Latitude', 'name' => 'latitude', 'value' => old('latitude'), 'required' => true, 'placeholder' => '45.123456', 'attrs' => 'inputmode="decimal" autocomplete="off"'])
       @include('partials.tw.field', ['label' => 'Longitude', 'name' => 'longitude', 'value' => old('longitude'), 'required' => true, 'placeholder' => '-125.123456', 'attrs' => 'inputmode="decimal" autocomplete="off"'])

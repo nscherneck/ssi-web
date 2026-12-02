@@ -17,13 +17,20 @@
   </div>
 @endif
 
-{{-- Upload errors after a redirect back (a photo or file that was too big or couldn't be read).
-     Upload forms are in dialogs, so their errors show here; other forms show theirs by each field. --}}
-@if (isset($errors) && $errors->hasAny(['image', 'document']))
+{{-- Errors after a redirect back from forms that live in dialogs (which are closed again on the
+     reloaded page): a photo or file that was too big or couldn't be read, or a phone number that
+     isn't 10 digits. Other forms show their errors by each field; pages with such a form pass
+     'fieldErrors' => true so phone errors aren't shown twice. --}}
+@php
+  $dialogErrorKeys = empty($fieldErrors)
+    ? ['image', 'document', 'phone', 'fax', 'mobile_phone', 'office_phone']
+    : ['image', 'document'];
+@endphp
+@if (isset($errors) && $errors->hasAny($dialogErrorKeys))
   <div role="alert" class="alert alert-soft alert-error" data-flash>
     <span>
       <strong>Sorry!</strong>
-      {{ implode(' ', array_merge($errors->get('image'), $errors->get('document'))) }}
+      {{ implode(' ', array_merge(...array_map(fn ($key) => $errors->get($key), $dialogErrorKeys))) }}
     </span>
     <button type="button" class="btn btn-ghost btn-sm btn-square" data-flash-close aria-label="Close">
       @include('partials.icon', ['name' => 'remove'])

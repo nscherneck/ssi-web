@@ -8,6 +8,12 @@ class Manufacturer extends Model
 {
     use CreatedUpdatedInfo;
 
+    /** Phone numbers are saved as (555) 555-5555. */
+    protected $casts = [
+        'phone' => \App\Casts\PhoneNumber::class,
+        'fax' => \App\Casts\PhoneNumber::class,
+    ];
+
     /**
      * Get the Components associated with this Manufacturer
      *

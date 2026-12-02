@@ -32,6 +32,8 @@ class Site extends Model
     protected $casts = [
         'created_at' => 'datetime',
         'updated_at' => 'datetime',
+        'phone' => \App\Casts\PhoneNumber::class,
+        'fax' => \App\Casts\PhoneNumber::class,
     ];
 
     /**

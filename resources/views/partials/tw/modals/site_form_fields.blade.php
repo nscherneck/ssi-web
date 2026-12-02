@@ -25,8 +25,8 @@
 </label>
 @include('partials.tw.field', ['label' => 'Latitude', 'name' => 'lat', 'required' => ! $s, 'placeholder' => '45.0000', 'value' => $s ? $s->lat : '', 'attrs' => 'inputmode="decimal"'])
 @include('partials.tw.field', ['label' => 'Longitude', 'name' => 'lon', 'required' => ! $s, 'placeholder' => '-125.0000', 'value' => $s ? $s->lon : '', 'attrs' => 'inputmode="decimal"'])
-@include('partials.tw.field', ['label' => 'Phone', 'name' => 'phone', 'type' => 'tel', 'placeholder' => 'XXX-XXX-XXXX', 'value' => $s ? $s->phone : ''])
-@include('partials.tw.field', ['label' => 'Fax', 'name' => 'fax', 'type' => 'tel', 'value' => $s ? $s->fax : ''])
+@include('partials.tw.field', ['label' => 'Phone', 'name' => 'phone', 'type' => 'tel', 'placeholder' => '(555) 555-5555', 'value' => $s ? $s->phone : ''])
+@include('partials.tw.field', ['label' => 'Fax', 'name' => 'fax', 'type' => 'tel', 'placeholder' => '(555) 555-5555', 'value' => $s ? $s->fax : ''])
 <label class="full flex flex-col gap-1">
   <span class="text-sm font-medium">Notes</span>
   <textarea name="notes" rows="5" class="textarea w-full">{{ $s ? $s->notes : '' }}</textarea>

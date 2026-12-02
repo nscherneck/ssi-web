@@ -43,6 +43,8 @@ class BranchOfficeController extends Controller
             'name' => 'required|unique:branch_offices|string|max:255',
             'latitude' => 'required',
             'longitude' => 'required',
+            'phone' => ['nullable', new \App\Rules\PhoneNumber],
+            'fax' => ['nullable', new \App\Rules\PhoneNumber],
         ]);
 
         $branchoffice = new BranchOffice([

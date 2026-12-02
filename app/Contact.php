@@ -32,6 +32,8 @@ class Contact extends Model
     protected $casts = [
         'created_at' => 'datetime',
         'updated_at' => 'datetime',
+        'mobile_phone' => \App\Casts\PhoneNumber::class,
+        'office_phone' => \App\Casts\PhoneNumber::class,
     ];
 
     /** Sortable columns of the Contacts table: key => SQL. */

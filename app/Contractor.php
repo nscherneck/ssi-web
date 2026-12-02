@@ -22,6 +22,7 @@ class Contractor extends Model
     protected $casts = [
         'created_at' => 'datetime',
         'updated_at' => 'datetime',
+        'phone' => \App\Casts\PhoneNumber::class,
     ];
 
     /** Sortable columns of the Contractors table: key => SQL. */

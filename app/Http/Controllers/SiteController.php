@@ -141,7 +141,9 @@ class SiteController extends Controller
             'city' => 'required|string|max:255',
             'state_id' => 'required',
             'zip' => 'required|string|max:20',
-            'branch_office_id' => 'required'
+            'branch_office_id' => 'required',
+            'phone' => ['nullable', new \App\Rules\PhoneNumber],
+            'fax' => ['nullable', new \App\Rules\PhoneNumber],
         ]);
 
         $site = new Site;
@@ -175,6 +177,8 @@ class SiteController extends Controller
             'state_id' => 'required',
             'zip' => 'required|string|max:20',
             'branch_office_id' => 'required',
+            'phone' => ['nullable', new \App\Rules\PhoneNumber($site->phone)],
+            'fax' => ['nullable', new \App\Rules\PhoneNumber($site->fax)],
             ]);
 
         $site->name = $request->name;
