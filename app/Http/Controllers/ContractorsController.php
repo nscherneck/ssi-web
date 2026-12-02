@@ -110,7 +110,7 @@ class ContractorsController extends Controller
             'city' => ['nullable', 'string', 'max:255'],
             'state_id' => ['nullable', 'integer', 'exists:states,id'],
             'zip' => ['nullable', 'string', 'max:20'],
-            'phone' => ['nullable', 'string', 'max:30'],
+            'phone' => ['nullable', 'string', 'max:30', new \App\Rules\PhoneNumber(optional($request->route('contractor'))->phone)],
             'email' => ['nullable', 'email', 'max:255'],
             'web' => ['nullable', 'string', 'max:255'],
         ]);

@@ -14,8 +14,8 @@
   </select>
 </label>
 @include('partials.tw.field', ['label' => 'Zip Code', 'name' => 'zip', 'required' => ! $m, 'value' => $m ? $m->zip : ''])
-@include('partials.tw.field', ['label' => 'Phone', 'name' => 'phone', 'type' => 'tel', 'value' => $m ? $m->phone : ''])
-@include('partials.tw.field', ['label' => 'Fax', 'name' => 'fax', 'type' => 'tel', 'value' => $m ? $m->fax : ''])
+@include('partials.tw.field', ['label' => 'Phone', 'name' => 'phone', 'type' => 'tel', 'placeholder' => '(555) 555-5555', 'value' => $m ? $m->phone : ''])
+@include('partials.tw.field', ['label' => 'Fax', 'name' => 'fax', 'type' => 'tel', 'placeholder' => '(555) 555-5555', 'value' => $m ? $m->fax : ''])
 <div class="full">@include('partials.tw.field', ['label' => 'Website', 'name' => 'web', 'type' => 'url', 'placeholder' => 'https://www.manufacturer.com', 'value' => $m ? $m->web : ''])</div>
 <div class="full">@include('partials.tw.field', ['label' => 'Distributor Website', 'name' => 'distributor_login', 'type' => 'url', 'placeholder' => 'https://distributor-extranet.com', 'value' => $m ? $m->distributor_login : ''])</div>
 <div class="full">@include('partials.tw.field', ['label' => 'Email', 'name' => 'email', 'type' => 'email', 'value' => $m ? $m->email : ''])</div>

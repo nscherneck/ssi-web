@@ -4,7 +4,7 @@
 
 @section('content')
 <main class="page">
-  @include('partials.tw.flash')
+  @include('partials.tw.flash', ['fieldErrors' => true])
 
   @component('ui.page-header', [
     'title' => 'Edit ' . $contact->full_name,

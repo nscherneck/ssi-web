@@ -61,8 +61,8 @@ class CustomerController extends Controller
             'city' => 'required|string|max:255',
             'state_id' => 'required|string|max:10',
             'zip' => 'required|string|max:20',
-            'phone' => 'nullable',
-            'fax' => 'nullable',
+            'phone' => ['nullable', new \App\Rules\PhoneNumber],
+            'fax' => ['nullable', new \App\Rules\PhoneNumber],
             'web' => 'nullable',
             'email' => 'nullable|email',
             'notes' => 'nullable'
@@ -122,6 +122,8 @@ class CustomerController extends Controller
             'city' => 'required|string|max:255',
             'state_id' => 'required',
             'zip' => 'required|string|max:20',
+            'phone' => ['nullable', new \App\Rules\PhoneNumber($customer->phone)],
+            'fax' => ['nullable', new \App\Rules\PhoneNumber($customer->fax)],
             'email' => 'email'
         ]);
 

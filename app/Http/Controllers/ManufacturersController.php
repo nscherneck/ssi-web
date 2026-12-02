@@ -30,6 +30,8 @@ class ManufacturersController extends Controller
             'city' => 'required|string|max:255',
             'state_id' => 'required',
             'zip' => 'required|string|max:20',
+            'phone' => ['nullable', new \App\Rules\PhoneNumber],
+            'fax' => ['nullable', new \App\Rules\PhoneNumber],
             'email' => 'email'
             ]);
 
@@ -79,6 +81,8 @@ class ManufacturersController extends Controller
             'city' => 'required|string|max:255',
             'state_id' => 'required',
             'zip' => 'required|string|max:20',
+            'phone' => ['nullable', new \App\Rules\PhoneNumber($manufacturer->phone)],
+            'fax' => ['nullable', new \App\Rules\PhoneNumber($manufacturer->fax)],
             'email' => 'email'
             ]);
 

@@ -16,8 +16,8 @@
       </select>
     </label>
     @include('partials.tw.field', ['label' => 'Zip', 'name' => 'zip', 'value' => $customer->zip])
-    @include('partials.tw.field', ['label' => 'Phone', 'name' => 'phone', 'type' => 'tel', 'value' => $customer->phone])
-    @include('partials.tw.field', ['label' => 'Fax', 'name' => 'fax', 'type' => 'tel', 'value' => $customer->fax])
+    @include('partials.tw.field', ['label' => 'Phone', 'name' => 'phone', 'type' => 'tel', 'placeholder' => '(555) 555-5555', 'value' => $customer->phone])
+    @include('partials.tw.field', ['label' => 'Fax', 'name' => 'fax', 'type' => 'tel', 'placeholder' => '(555) 555-5555', 'value' => $customer->fax])
     @include('partials.tw.field', ['label' => 'Website', 'name' => 'web', 'value' => $customer->web])
     <div class="full">@include('partials.tw.field', ['label' => 'Email', 'name' => 'email', 'value' => $customer->email])</div>
     <label class="full flex flex-col gap-1">
