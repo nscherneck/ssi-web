@@ -14,12 +14,11 @@ use Spatie\Activitylog\Traits\LogsActivity;
  * uses the name `jobs`).
  *
  * Activity: "created" when it is made, and "updated" only when the status changes.
+ * Statuses come from the job_statuses table (Admin > Job Statuses); the name is stored here.
  */
 class Job extends Model
 {
     use LogsActivity, CreatedUpdatedInfo;
-
-    const STATUSES = ['Open', 'On Hold', 'Closed'];
 
     protected $table = 'site_jobs';
 
@@ -30,10 +29,6 @@ class Job extends Model
     protected $casts = [
         'created_at' => 'datetime',
         'updated_at' => 'datetime',
-    ];
-
-    protected $attributes = [
-        'status' => 'Open',
     ];
 
     public function getActivitylogOptions(): LogOptions
@@ -87,7 +82,7 @@ class Job extends Model
 
     public static function statusBadge($status)
     {
-        return WorkOrder::statusBadge($status);
+        return JobStatus::badgeFor($status);
     }
 
     // ---- Filtering and sorting for the jobs tables ----
@@ -97,7 +92,7 @@ class Job extends Model
         'customer' => '(select customers.name from sites join customers on customers.id = sites.customer_id where sites.id = site_jobs.site_id)',
         'site' => '(select sites.name from sites where sites.id = site_jobs.site_id)',
         'contractor' => '(select contractors.name from contractors where contractors.id = site_jobs.contractor_id)',
-        'status' => "field(site_jobs.status, 'Open', 'On Hold', 'Closed')",
+        'status' => '(select job_statuses.sort_order from job_statuses where job_statuses.name = site_jobs.status)',
         'created' => 'site_jobs.created_at',
     ];
 
@@ -116,7 +111,7 @@ class Job extends Model
                 $w->where('site_jobs.job_number', 'like', $like)->orWhere('site_jobs.scope', 'like', $like);
             });
         }
-        if (($status = $value('status')) && in_array($status, self::STATUSES)) {
+        if (($status = $value('status')) && in_array($status, JobStatus::names(), true)) {
             $query->where('site_jobs.status', $status);
         }
         if ($category = $value('category')) {

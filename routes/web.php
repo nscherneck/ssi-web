@@ -57,6 +57,11 @@ Route::get('admin/jobcategories', 'Admin\JobCategoryController@index');
 Route::post('admin/jobcategories', 'Admin\JobCategoryController@store');
 Route::put('admin/jobcategories/{jobcategory}', 'Admin\JobCategoryController@update');
 Route::delete('admin/jobcategories/{jobcategory}', 'Admin\JobCategoryController@destroy');
+Route::get('admin/jobstatuses', 'Admin\JobStatusController@index');
+Route::post('admin/jobstatuses', 'Admin\JobStatusController@store');
+Route::put('admin/jobstatuses/{jobstatus}', 'Admin\JobStatusController@update');
+Route::put('admin/jobstatuses/{jobstatus}/move', 'Admin\JobStatusController@move');
+Route::delete('admin/jobstatuses/{jobstatus}', 'Admin\JobStatusController@destroy');
 });
 
 // USER ROUTES

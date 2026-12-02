@@ -95,6 +95,7 @@ class SmokeTest extends TestCase
             ['/contacts/{contact}?tab=links'],
             ['/contacts/{contact}/edit'],
             ['/admin/jobcategories'],
+            ['/admin/jobstatuses'],
         ];
     }
 

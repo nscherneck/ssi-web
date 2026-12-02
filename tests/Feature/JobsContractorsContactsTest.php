@@ -6,6 +6,7 @@ use App\Contact;
 use App\Contractor;
 use App\Job;
 use App\JobCategory;
+use App\JobStatus;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\DB;
 use Spatie\Activitylog\Models\Activity;
@@ -175,5 +176,61 @@ class JobsContractorsContactsTest extends TestCase
     {
         $this->get('/')->assertSee('href="/jobs"', false)->assertSee('href="/contractors"', false)->assertSee('href="/contacts"', false);
         $this->get('/admin')->assertSee('href="/admin/jobcategories"', false);
+    }
+
+    public function test_job_statuses_start_with_open_on_hold_closed()
+    {
+        $this->assertSame(['Open', 'On Hold', 'Closed'], JobStatus::names());
+        $this->assertSame('Open', JobStatus::defaultName());
+        $this->assertSame('badge-warning', JobStatus::badgeFor('On Hold'));
+    }
+
+    public function test_added_status_can_be_used_on_jobs_and_filtered()
+    {
+        $this->post('/admin/jobstatuses', ['name' => 'Scheduled', 'color' => 'secondary'])->assertRedirect('/admin/jobstatuses');
+        $this->assertSame('00004', JobStatus::where('name', 'Scheduled')->value('number'));
+
+        $job = Job::find($this->ids['job']);
+        $this->put($job->path() . '/status', ['status' => 'Scheduled'])->assertRedirect($job->path());
+        $this->assertSame('Scheduled', $job->fresh()->status);
+        $this->get('/jobs?status=Scheduled')->assertSee('J-1001')->assertSee('badge-secondary', false);
+        $this->get('/jobs')->assertDontSee('J-1001');
+
+        // Not a status: refused.
+        $this->withExceptionHandling()->put($job->path() . '/status', ['status' => 'Nope'])->assertSessionHasErrors('status');
+    }
+
+    public function test_renaming_a_status_renames_it_on_its_jobs()
+    {
+        $open = JobStatus::where('name', 'Open')->first();
+        $this->put('/admin/jobstatuses/' . $open->id, ['name' => 'Active', 'color' => 'info'])->assertRedirect('/admin/jobstatuses');
+
+        $this->assertSame('Active', Job::find($this->ids['job'])->status);
+        $this->assertSame('Active', JobStatus::defaultName());
+        $this->get('/jobs')->assertSee('J-1001');
+    }
+
+    public function test_reordering_changes_the_default_status()
+    {
+        $closed = JobStatus::where('name', 'Closed')->first();
+        $this->put('/admin/jobstatuses/' . $closed->id . '/move', ['direction' => 'up']);
+        $this->put('/admin/jobstatuses/' . $closed->id . '/move', ['direction' => 'up']);
+        $this->put('/admin/jobstatuses/' . $closed->id . '/move', ['direction' => 'up']); // already first
+
+        $this->assertSame(['Closed', 'Open', 'On Hold'], JobStatus::orderBy('sort_order')->pluck('name')->all());
+        $this->get('/jobs/create')->assertSee('<option value="Closed" selected', false);
+    }
+
+    public function test_status_in_use_cannot_be_deleted()
+    {
+        $open = JobStatus::where('name', 'Open')->first();
+        $this->delete('/admin/jobstatuses/' . $open->id);
+        $this->assertDatabaseHas('job_statuses', ['name' => 'Open']);
+
+        $onHold = JobStatus::where('name', 'On Hold')->first();
+        $this->delete('/admin/jobstatuses/' . $onHold->id);
+        $this->assertDatabaseMissing('job_statuses', ['name' => 'On Hold']);
+        $this->assertSame(['Open', 'Closed'], JobStatus::names());
+        $this->get('/admin/jobstatuses')->assertStatus(200);
     }
 }

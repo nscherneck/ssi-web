@@ -23,9 +23,12 @@
   <label class="flex flex-col gap-1">
     <span class="text-sm font-medium">Status<span class="text-error"> *</span></span>
     <select name="status" class="select w-full" required>
-      @foreach (\App\Job::STATUSES as $jbStatus)
-        <option value="{{ $jbStatus }}" @selected(($jbOld('status') ?: 'Open') === $jbStatus)>{{ $jbStatus }}</option>
+      @foreach (\App\JobStatus::names() as $jbStatus)
+        <option value="{{ $jbStatus }}" @selected(($jbOld('status') ?: \App\JobStatus::defaultName()) === $jbStatus)>{{ $jbStatus }}</option>
       @endforeach
+      @if ($jbOld('status') && ! in_array($jbOld('status'), \App\JobStatus::names(), true))
+        <option value="{{ $jbOld('status') }}" selected disabled>{{ $jbOld('status') }} (no longer a status)</option>
+      @endif
     </select>
     @error('status')<span class="text-xs text-error">{{ $message }}</span>@enderror
   </label>

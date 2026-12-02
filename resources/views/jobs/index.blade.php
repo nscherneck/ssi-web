@@ -5,7 +5,8 @@
 @section('content')
 @php
   $jbSelected = function ($key, $id) { return (string) request($key) === (string) $id ? 'selected' : ''; };
-  $jbStatusNow = request()->has('status') ? (string) request('status') : 'Open';
+  $jbDefaultStatus = (string) \App\JobStatus::defaultName();
+  $jbStatusNow = request()->has('status') ? (string) request('status') : $jbDefaultStatus;
   $jbFiltering = count(array_filter(request()->only(['q', 'category', 'contractor', 'customer', 'site'])));
 @endphp
 <main class="page">
@@ -58,9 +59,9 @@
     </label>
     <label class="flex flex-col gap-1">
       <span class="text-sm font-medium">Status</span>
-      <select name="status" class="select select-sm w-full" data-default="Open">
+      <select name="status" class="select select-sm w-full" data-default="{{ $jbDefaultStatus }}">
         <option value="any" {{ in_array($jbStatusNow, ['', 'any'], true) ? 'selected' : '' }}>Any status</option>
-        @foreach (\App\Job::STATUSES as $jbStatus)
+        @foreach (\App\JobStatus::names() as $jbStatus)
           <option value="{{ $jbStatus }}" {{ $jbStatusNow === $jbStatus ? 'selected' : '' }}>{{ $jbStatus }}</option>
         @endforeach
       </select>

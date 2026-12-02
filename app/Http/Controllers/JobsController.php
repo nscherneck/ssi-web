@@ -6,6 +6,7 @@ use App\Contractor;
 use App\Customer;
 use App\Job;
 use App\JobCategory;
+use App\JobStatus;
 use App\Site;
 use App\System;
 use Illuminate\Http\Request;
@@ -18,12 +19,13 @@ class JobsController extends Controller
     const LIST_KEYS = ['q', 'status', 'category', 'contractor', 'customer', 'site', 'sort', 'dir'];
 
     /**
-     * Jobs page: every job, filterable and sortable. Status defaults to Open.
+     * Jobs page: every job, filterable and sortable. Status defaults to the first status
+     * on Admin > Job Statuses (status=any shows all).
      */
     public function index(Request $request)
     {
         $input = $request->only(self::LIST_KEYS);
-        $input['status'] = $input['status'] ?? 'Open';
+        $input['status'] = $input['status'] ?? JobStatus::defaultName();
 
         [$jobs, $sort, $dir] = Job::listing(Job::query(), $input);
         $customers = Customer::withoutGlobalScopes()->orderBy('name')->get(['id', 'name']);
@@ -39,6 +41,7 @@ class JobsController extends Controller
             'site_id' => $request->query('site'),
             'system_id' => $request->query('system'),
             'contractor_id' => $request->query('contractor'),
+            'status' => JobStatus::defaultName(),
         ]);
         if (! $job->site_id && $job->system_id && ($system = System::withoutGlobalScopes()->find($job->system_id))) {
             $job->site_id = $system->site_id;
@@ -91,7 +94,7 @@ class JobsController extends Controller
 
     public function updateStatus(Request $request, Job $job)
     {
-        $request->validate(['status' => ['required', Rule::in(Job::STATUSES)]]);
+        $request->validate(['status' => ['required', Rule::in(JobStatus::names())]]);
         $job->update(['status' => $request->status, 'updated_by' => Auth::id()]);
 
         flash('Success!', 'Status set to ' . $job->status . '.');
@@ -124,7 +127,7 @@ class JobsController extends Controller
                 Rule::exists('systems', 'id')->where('site_id', (int) $request->input('site_id')),
             ],
             'contractor_id' => ['required', 'integer', Rule::exists('contractors', 'id')],
-            'status' => ['required', Rule::in(Job::STATUSES)],
+            'status' => ['required', Rule::in(JobStatus::names())],
             'scope' => ['nullable', 'string', 'max:20000'],
             'categories' => ['nullable', 'array'],
             'categories.*' => ['integer', Rule::exists('job_categories', 'id')],
