@@ -48,11 +48,13 @@
           ['ID', '<span class="num font-semibold text-base-content">' . e($contact->number) . '</span>'],
           ['Mobile Phone', $csLink($contact->mobile_phone, 'tel:')],
           ['Office Phone', $csLink($contact->office_phone, 'tel:')],
+          ['Fax', e($contact->fax)],
           ['Email 1', $csLink($contact->email1, 'mailto:')],
           ['Email 2', $csLink($contact->email2, 'mailto:')],
           ['Address', e(trim(implode("\n", array_filter([$contact->address1, $contact->address2,
               trim($contact->city . ($contact->city && $contact->state ? ', ' : '') . ($contact->state ? $contact->state->state : '') . ' ' . $contact->zip)]))))],
           ['Web', $csWeb],
+          ['Notes', e($contact->notes)],
         ], 'detailModel' => $contact])
       </div>
 

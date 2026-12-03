@@ -89,6 +89,23 @@ class JobsContractorsContactsTest extends TestCase
         $this->assertSame(0, DB::table('contactables')->count());
     }
 
+    public function test_notes_on_contractors_and_contacts_and_fax_on_contacts()
+    {
+        $this->get('/contractors/create')->assertSee('name="notes"', false);
+        $this->post('/contractors', ['name' => 'Delta Alarm', 'notes' => "Gate code 1234\nAsk for Pat"])
+            ->assertRedirect('/contractors/00002');
+        $this->get('/contractors/00002')->assertSee('Gate code 1234')->assertSee('Ask for Pat');
+
+        $this->get('/contacts/create')->assertSee('name="fax"', false)->assertSee('name="notes"', false);
+        $this->post('/contacts', ['first_name' => 'Rae', 'fax' => '503.555.0199', 'notes' => 'Prefers email.'])
+            ->assertRedirect('/contacts/00002');
+        $contact = Contact::where('first_name', 'Rae')->first();
+        $this->assertSame('(503) 555-0199', $contact->fax);
+        $this->get('/contacts/00002')->assertSee('(503) 555-0199')->assertSee('Prefers email.');
+
+        $this->withExceptionHandling()->from('/contacts/create')->post('/contacts', ['first_name' => 'Bad', 'fax' => '12'])->assertSessionHasErrors('fax');
+    }
+
     public function test_job_create_with_categories_and_unique_number()
     {
         $second = JobCategory::createNumbered(['name' => 'Service']);

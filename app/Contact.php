@@ -26,7 +26,7 @@ class Contact extends Model
 
     protected $fillable = [
         'first_name', 'last_name', 'address1', 'address2', 'city', 'state_id', 'zip',
-        'mobile_phone', 'office_phone', 'email1', 'email2', 'web', 'added_by', 'updated_by',
+        'mobile_phone', 'office_phone', 'fax', 'email1', 'email2', 'web', 'notes', 'added_by', 'updated_by',
     ];
 
     protected $casts = [
@@ -34,6 +34,7 @@ class Contact extends Model
         'updated_at' => 'datetime',
         'mobile_phone' => \App\Casts\PhoneNumber::class,
         'office_phone' => \App\Casts\PhoneNumber::class,
+        'fax' => \App\Casts\PhoneNumber::class,
     ];
 
     /** Sortable columns of the Contacts table: key => SQL. */

@@ -113,6 +113,7 @@ class ContractorsController extends Controller
             'phone' => ['nullable', 'string', 'max:30', new \App\Rules\PhoneNumber(optional($request->route('contractor'))->phone)],
             'email' => ['nullable', 'email', 'max:255'],
             'web' => ['nullable', 'string', 'max:255'],
+            'notes' => ['nullable', 'string', 'max:10000'],
         ]);
     }
 }

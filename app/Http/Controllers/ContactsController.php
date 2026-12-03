@@ -152,9 +152,11 @@ class ContactsController extends Controller
             'zip' => ['nullable', 'string', 'max:20'],
             'mobile_phone' => ['nullable', 'string', 'max:30', new \App\Rules\PhoneNumber(optional($request->route('contact'))->mobile_phone)],
             'office_phone' => ['nullable', 'string', 'max:30', new \App\Rules\PhoneNumber(optional($request->route('contact'))->office_phone)],
+            'fax' => ['nullable', 'string', 'max:30', new \App\Rules\PhoneNumber(optional($request->route('contact'))->fax)],
             'email1' => ['nullable', 'email', 'max:255'],
             'email2' => ['nullable', 'email', 'max:255'],
             'web' => ['nullable', 'string', 'max:255'],
+            'notes' => ['nullable', 'string', 'max:10000'],
         ]);
     }
 }
