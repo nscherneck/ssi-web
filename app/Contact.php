@@ -25,7 +25,7 @@ class Contact extends Model
     ];
 
     protected $fillable = [
-        'first_name', 'last_name', 'address1', 'address2', 'city', 'state_id', 'zip',
+        'first_name', 'last_name', 'title', 'address1', 'address2', 'city', 'state_id', 'zip',
         'mobile_phone', 'office_phone', 'fax', 'email1', 'email2', 'web', 'notes', 'added_by', 'updated_by',
     ];
 
@@ -153,7 +153,7 @@ class Contact extends Model
         if ($q !== '') {
             $like = '%' . str_replace(['%', '_'], ['\%', '\_'], $q) . '%';
             $query->where(function ($w) use ($like) {
-                foreach (['number', 'first_name', 'last_name', 'city', 'email1', 'email2', 'mobile_phone', 'office_phone'] as $col) {
+                foreach (['number', 'first_name', 'last_name', 'title', 'city', 'email1', 'email2', 'mobile_phone', 'office_phone'] as $col) {
                     $w->orWhere('contacts.' . $col, 'like', $like);
                 }
                 $w->orWhereRaw("concat(contacts.first_name, ' ', coalesce(contacts.last_name, '')) like ?", [$like]);

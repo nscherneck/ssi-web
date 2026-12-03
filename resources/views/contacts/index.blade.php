@@ -71,7 +71,7 @@
                 @endphp
                 <tr class="hover:bg-base-200/60">
                   <td class="num whitespace-nowrap"><a href="{{ $contact->path() }}" class="ssi-link">{{ $contact->number }}</a></td>
-                  <td class="min-w-40"><a href="{{ $contact->path() }}" class="ssi-link font-semibold">{{ $contact->sort_name }}</a></td>
+                  <td class="min-w-40"><a href="{{ $contact->path() }}" class="ssi-link font-semibold">{{ $contact->sort_name }}</a>@if ($contact->title)<div class="text-xs text-base-content/60">{{ $contact->title }}</div>@endif</td>
                   <td class="hidden whitespace-nowrap md:table-cell">{{ $contact->mobile_phone ?: $contact->office_phone }}</td>
                   <td class="hidden lg:table-cell">
                     @if ($contact->email1)<a href="mailto:{{ $contact->email1 }}" class="ssi-link">{{ $contact->email1 }}</a>@endif

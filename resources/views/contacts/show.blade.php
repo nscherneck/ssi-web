@@ -46,6 +46,7 @@
         @include('partials.tw.sections.heading', ['tab' => $csTabs['details']])
         @include('partials.tw.contact-details', ['detailRows' => [
           ['ID', '<span class="num font-semibold text-base-content">' . e($contact->number) . '</span>'],
+          ['Title', e($contact->title)],
           ['Mobile Phone', $csLink($contact->mobile_phone, 'tel:')],
           ['Office Phone', $csLink($contact->office_phone, 'tel:')],
           ['Fax', e($contact->fax)],

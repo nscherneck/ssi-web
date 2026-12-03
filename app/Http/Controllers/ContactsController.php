@@ -147,6 +147,7 @@ class ContactsController extends Controller
         return $request->validate([
             'first_name' => ['required', 'string', 'max:100'],
             'last_name' => ['nullable', 'string', 'max:100'],
+            'title' => ['nullable', 'string', 'max:100'],
             'address1' => ['nullable', 'string', 'max:255'],
             'address2' => ['nullable', 'string', 'max:255'],
             'city' => ['nullable', 'string', 'max:255'],
