@@ -141,3 +141,9 @@
     --btn-bg: var(--color-base-200);
   }
 }
+
+/* Checkboxes are square-ish. The theme's --radius-selector (1rem) made daisyUI checkboxes
+   fully round, so they looked like radio buttons (one choice) instead of checkboxes. */
+@layer utilities {
+  .checkbox { --radius-selector: 0.25rem; }
+}

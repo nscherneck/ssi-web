@@ -204,6 +204,22 @@ class SmokeTest extends TestCase
         $this->assertDatabaseHas('activity_log', ['description' => 'updated', 'subject_type' => 'App\System', 'subject_id' => $this->ids['system']]);
     }
 
+    public function test_system_components_table_shortens_description_and_category()
+    {
+        $component = \Illuminate\Support\Facades\DB::table('components_systems')->where('system_id', $this->ids['system'])->value('component_id');
+        \Illuminate\Support\Facades\DB::table('components')->where('id', $component)
+            ->update(['description' => 'Photoelectric smoke detector with base']);
+        // Category 1 is one of the "Detection & controls" categories the System page lists.
+        \Illuminate\Support\Facades\DB::table('component_category')->updateOrInsert(['id' => 1], ['name' => 'Initiating Device Detector']);
+        \Illuminate\Support\Facades\DB::table('components')->where('id', $component)->update(['component_category_id' => 1]);
+
+        $this->get('/systems/' . $this->ids['system'] . '?tab=components')
+            ->assertSee('Photoelectric smoke...')
+            ->assertSee('title="Photoelectric smoke detector with base"', false)
+            ->assertSee('Initiating Device De...')
+            ->assertSee('title="Initiating Device Detector"', false);
+    }
+
     public function test_pin_and_unpin()
     {
         $this->post('/pins', ['type' => 'site', 'id' => $this->ids['site']])->assertRedirect();
