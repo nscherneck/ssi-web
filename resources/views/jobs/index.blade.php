@@ -47,11 +47,11 @@
       </select>
     </label>
     @include('partials.tw.multi-select', [
-      'msName' => 'category', 'msLabel' => 'Category', 'msAny' => 'All',
+      'msName' => 'category', 'msLabel' => 'Category',
       'msOptions' => $categories->pluck('name', 'id')->all(),
     ])
     @include('partials.tw.multi-select', [
-      'msName' => 'status', 'msLabel' => 'Status', 'msAny' => 'All',
+      'msName' => 'status', 'msLabel' => 'Status',
       'msOptions' => array_combine(\App\JobStatus::names(), \App\JobStatus::names()) ?: [],
     ])
     <label class="flex flex-col gap-1">
@@ -64,7 +64,7 @@
     </label>
     @foreach (\App\JobTrackingStatus::KINDS as $jbKind => $jbKindInfo)
       @include('partials.tw.multi-select', [
-        'msName' => $jbKind, 'msLabel' => $jbKindInfo[1], 'msAny' => 'All',
+        'msName' => $jbKind, 'msLabel' => $jbKindInfo[1],
         'msOptions' => $trackingStatuses[$jbKind]->pluck('name', 'id')->all(),
       ])
     @endforeach

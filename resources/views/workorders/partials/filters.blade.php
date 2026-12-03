@@ -1,8 +1,8 @@
 {{-- GET filter form for a work order table, reloaded in place by public/js/live-filter.js.
      Needs $action (this page's path), $sort, $dir. Optional: $plain (no box, for use inside a panel), $customers (customer picker,
      on the queue), $sites (site picker, on a customer page), $hidden ([name => value]),
-     $statusDefault (the Status used when none is picked, e.g. 'Open' on the all work orders page;
-     "Any status" is then sent as status=any). --}}
+     $statusDefault (the Status ticked when the URL has none, e.g. 'Open' on the all work orders page;
+     All is then sent as status=any). Status and Category are multi-selects (partials.tw.multi-select). --}}
 @php
   $woSelected = function ($key, $id) { return (string) request($key) === (string) $id ? 'selected' : ''; };
 @endphp
@@ -34,25 +34,15 @@
       </select>
     </label>
   @endif
-  <label class="flex flex-col gap-1">
-    <span class="text-sm font-medium">Status</span>
-    @php $woStatusNow = request()->has('status') ? (string) request('status') : (string) ($statusDefault ?? ''); @endphp
-    <select name="status" class="select select-sm w-full" @if (!empty($statusDefault)) data-default="{{ $statusDefault }}" @endif>
-      <option value="{{ !empty($statusDefault) ? 'any' : '' }}" {{ in_array($woStatusNow, ['', 'any'], true) ? 'selected' : '' }}>Any status</option>
-      @foreach (\App\WorkOrder::STATUSES as $woStatus)
-        <option value="{{ $woStatus }}" {{ $woStatusNow === $woStatus ? 'selected' : '' }}>{{ $woStatus }}</option>
-      @endforeach
-    </select>
-  </label>
-  <label class="flex flex-col gap-1">
-    <span class="text-sm font-medium">Category</span>
-    <select name="category" class="select select-sm w-full">
-      <option value="">Any category</option>
-      @foreach (\App\WorkOrder::CATEGORIES as $woCategory)
-        <option value="{{ $woCategory }}" {{ $woSelected('category', $woCategory) }}>{{ $woCategory }}</option>
-      @endforeach
-    </select>
-  </label>
+  @include('partials.tw.multi-select', [
+    'msName' => 'status', 'msLabel' => 'Status',
+    'msOptions' => array_combine(\App\WorkOrder::STATUSES, \App\WorkOrder::STATUSES),
+    'msDefault' => !empty($statusDefault) ? [$statusDefault] : null,
+  ])
+  @include('partials.tw.multi-select', [
+    'msName' => 'category', 'msLabel' => 'Category',
+    'msOptions' => array_combine(\App\WorkOrder::CATEGORIES, \App\WorkOrder::CATEGORIES),
+  ])
   @foreach (['warranty' => 'Warranty', 'billed' => 'Billed', 'paid' => 'Paid'] as $woFlag => $woFlagLabel)
     <label class="flex flex-col gap-1">
       <span class="text-sm font-medium">{{ $woFlagLabel }}</span>
