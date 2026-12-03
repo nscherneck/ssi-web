@@ -114,13 +114,25 @@ class Job extends Model
     ];
 
     /**
-     * Filters: q (job number or scope), status, category (id), contractor (id), customer (id), site (id),
-     * design_work (yes/no), and design / fire_permit / electrical_permit (status ids).
+     * Filters: q (job number or scope), contractor (id), customer (id), site (id), design_work (yes/no),
+     * and these, which take one value or several (status[]=...): status (names), category (ids),
+     * design / fire_permit / electrical_permit (status ids).
      */
     public function scopeFilter($query, array $filters)
     {
         $value = function ($key) use ($filters) {
-            return isset($filters[$key]) && $filters[$key] !== '' ? $filters[$key] : null;
+            return isset($filters[$key]) && is_string($filters[$key]) && $filters[$key] !== '' ? $filters[$key] : null;
+        };
+        // Filters that can have several values: status[]=Open&status[]=Closed (a single
+        // status=Open still works). Empty when nothing is picked, which means "any".
+        $list = function ($key) use ($filters) {
+            $raw = $filters[$key] ?? [];
+            return array_values(array_filter(array_map('strval', is_array($raw) ? $raw : [$raw]), function ($v) {
+                return $v !== '';
+            }));
+        };
+        $ids = function ($key) use ($list) {
+            return array_values(array_filter(array_map('intval', $list($key))));
         };
 
         if ($q = $value('q')) {
@@ -129,17 +141,19 @@ class Job extends Model
                 $w->where('site_jobs.job_number', 'like', $like)->orWhere('site_jobs.scope', 'like', $like);
             });
         }
-        if (($status = $value('status')) && in_array($status, JobStatus::names(), true)) {
-            $query->where('site_jobs.status', $status);
+        // Unknown names (e.g. the old status=any) are ignored.
+        if ($statuses = array_values(array_intersect($list('status'), JobStatus::names()))) {
+            $query->whereIn('site_jobs.status', $statuses);
         }
-        if ($category = $value('category')) {
-            $query->whereIn('site_jobs.id', function ($sub) use ($category) {
-                $sub->select('site_job_id')->from('site_job_categories')->where('job_category_id', (int) $category);
+        // A job matches if it has ANY of the picked categories.
+        if ($categories = $ids('category')) {
+            $query->whereIn('site_jobs.id', function ($sub) use ($categories) {
+                $sub->select('site_job_id')->from('site_job_categories')->whereIn('job_category_id', $categories);
             });
         }
         foreach (['design' => 'design_status_id', 'fire_permit' => 'fire_permit_status_id', 'electrical_permit' => 'electrical_permit_status_id'] as $key => $column) {
-            if ($id = $value($key)) {
-                $query->where('site_jobs.' . $column, (int) $id);
+            if ($picked = $ids($key)) {
+                $query->whereIn('site_jobs.' . $column, $picked);
             }
         }
         if (in_array($value('design_work'), ['yes', 'no'], true)) {

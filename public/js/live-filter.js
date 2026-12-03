@@ -1,5 +1,5 @@
 /*
- * Live filters for server-rendered, sortable tables (ITM, Systems, Sites, Customers, Work Orders).
+ * Live filters for server-rendered, sortable tables (ITM, Systems, Sites, Customers, Work Orders, Jobs).
  *
  * The page has one <form data-live-filter> (a normal GET form, so it still works without JS)
  * and one or more [data-live-region] elements with ids. When a filter changes, this fetches
@@ -48,6 +48,17 @@
     }
 
     // Put the form back in step with a URL (after Back/Forward, or a sort link).
+    // All values of a field from a URL. For list fields (name[]) this also reads the
+    // name[0]=..&name[1]=.. form that server-built sort and page links use.
+    function allValues(p, name) {
+        if (name.slice(-2) !== '[]') { return p.getAll(name); }
+        var base = name.slice(0, -2), out = [];
+        p.forEach(function (v, k) {
+            if (k === name || k === base || new RegExp('^' + base.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\[\\d*\\]$').test(k)) { out.push(v); }
+        });
+        return out;
+    }
+
     function syncForm(url) {
         var p = new URL(url, location.href).searchParams;
         Array.prototype.forEach.call(form.elements, function (field) {
@@ -55,7 +66,7 @@
             var value = p.get(field.name);
             if (value === null) { value = field.getAttribute('data-default') || ''; }
             if (field.type === 'checkbox' || field.type === 'radio') {
-                field.checked = p.getAll(field.name).indexOf(field.value) !== -1;
+                field.checked = allValues(p, field.name).indexOf(field.value) !== -1;
             } else {
                 field.value = value;
             }

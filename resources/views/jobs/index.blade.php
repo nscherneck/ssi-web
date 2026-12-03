@@ -5,7 +5,6 @@
 @section('content')
 @php
   $jbSelected = function ($key, $id) { return (string) request($key) === (string) $id ? 'selected' : ''; };
-  $jbStatusNow = (string) request('status');
   $jbFiltering = count(array_filter(request()->only(['q', 'status', 'category', 'contractor', 'customer', 'site', 'design_work', 'design', 'fire_permit', 'electrical_permit'])));
 @endphp
 <main class="page">
@@ -47,24 +46,14 @@
         @endforeach
       </select>
     </label>
-    <label class="flex flex-col gap-1">
-      <span class="text-sm font-medium">Category</span>
-      <select name="category" class="select select-sm w-full">
-        <option value="">Any category</option>
-        @foreach ($categories as $jbCategory)
-          <option value="{{ $jbCategory->id }}" {{ $jbSelected('category', $jbCategory->id) }}>{{ $jbCategory->name }}</option>
-        @endforeach
-      </select>
-    </label>
-    <label class="flex flex-col gap-1">
-      <span class="text-sm font-medium">Status</span>
-      <select name="status" class="select select-sm w-full">
-        <option value="" {{ in_array($jbStatusNow, ['', 'any'], true) ? 'selected' : '' }}>Any status</option>
-        @foreach (\App\JobStatus::names() as $jbStatus)
-          <option value="{{ $jbStatus }}" {{ $jbStatusNow === $jbStatus ? 'selected' : '' }}>{{ $jbStatus }}</option>
-        @endforeach
-      </select>
-    </label>
+    @include('partials.tw.multi-select', [
+      'msName' => 'category', 'msLabel' => 'Category', 'msAny' => 'Any category',
+      'msOptions' => $categories->pluck('name', 'id')->all(),
+    ])
+    @include('partials.tw.multi-select', [
+      'msName' => 'status', 'msLabel' => 'Status', 'msAny' => 'Any status',
+      'msOptions' => array_combine(\App\JobStatus::names(), \App\JobStatus::names()) ?: [],
+    ])
     <label class="flex flex-col gap-1">
       <span class="text-sm font-medium">Design Work</span>
       <select name="design_work" class="select select-sm w-full">
@@ -74,15 +63,10 @@
       </select>
     </label>
     @foreach (\App\JobTrackingStatus::KINDS as $jbKind => $jbKindInfo)
-      <label class="flex flex-col gap-1">
-        <span class="text-sm font-medium">{{ $jbKindInfo[1] }}</span>
-        <select name="{{ $jbKind }}" class="select select-sm w-full">
-          <option value="">Any</option>
-          @foreach ($trackingStatuses[$jbKind] as $jbTracking)
-            <option value="{{ $jbTracking->id }}" {{ $jbSelected($jbKind, $jbTracking->id) }}>{{ $jbTracking->name }}</option>
-          @endforeach
-        </select>
-      </label>
+      @include('partials.tw.multi-select', [
+        'msName' => $jbKind, 'msLabel' => $jbKindInfo[1], 'msAny' => 'Any',
+        'msOptions' => $trackingStatuses[$jbKind]->pluck('name', 'id')->all(),
+      ])
     @endforeach
     <div class="flex gap-2">
       @if (request('site'))<input type="hidden" name="site" value="{{ request('site') }}">@endif
