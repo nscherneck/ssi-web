@@ -6,9 +6,8 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
 /**
- * Lets each user pin up to five customers, sites, systems, manufacturers or
- * components to their
- * activity page, and remove or reorder them from their profile page.
+ * Lets each user pin up to five customers, sites, systems, manufacturers,
+ * components, jobs or work orders to their activity page, and remove or reorder them from their profile page.
  */
 class PinsController extends Controller
 {
@@ -22,6 +21,10 @@ class PinsController extends Controller
      */
     public function store(Request $request)
     {
+        if ($request->filled('page')) {
+            return $this->storePage($request);
+        }
+
         $this->validate($request, [
             'type' => 'required|in:' . implode(',', array_keys(Pin::TYPES)),
             'id'   => 'required|integer',
@@ -61,6 +64,63 @@ class PinsController extends Controller
 
         flash('Pinned!', $this->itemName($item) . ' was added to your activity page.', 'success');
         return redirect()->back();
+    }
+
+    /**
+     * Pin a list page (a key of Pin::PAGES, e.g. jobs) for the current user.
+     */
+    protected function storePage(Request $request)
+    {
+        $this->validate($request, ['page' => 'required|in:' . implode(',', array_keys(Pin::PAGES))]);
+
+        $user = Auth::user();
+        $key = $request->input('page');
+        $page = Pin::PAGES[$key];
+
+        if (! $user->can($page[4])) {
+            abort(403);
+        }
+        if (Pin::findPageFor($user, $key)) {
+            flash('Already pinned', $page[1] . ' is already pinned.');
+            return redirect()->back();
+        }
+        if (! $this->roomForAnother($user)) {
+            return redirect()->back();
+        }
+
+        Pin::create([
+            'user_id'       => $user->id,
+            'pinnable_type' => Pin::PAGE_TYPE,
+            'pinnable_id'   => $page[0],
+            'sort_order'    => $this->nextSortOrder($user),
+        ]);
+
+        flash('Pinned!', $page[1] . ' was added to your activity page.', 'success');
+        return redirect()->back();
+    }
+
+    /**
+     * False (with a warning) when the user already has the most pins allowed.
+     */
+    protected function roomForAnother($user)
+    {
+        if (Pin::forUser($user)->count() >= Pin::MAX_PER_USER) {
+            flash(
+                'Pin limit reached',
+                'You can pin up to ' . Pin::MAX_PER_USER . ' items. Remove one from your profile page first.',
+                'warning'
+            );
+            return false;
+        }
+
+        return true;
+    }
+
+    protected function nextSortOrder($user)
+    {
+        $pins = Pin::forUser($user);
+
+        return $pins->count() ? $pins->max('sort_order') + 1 : 0;
     }
 
     /**

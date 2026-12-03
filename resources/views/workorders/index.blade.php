@@ -12,6 +12,7 @@
     'subtitle' => number_format($workOrders->total()) . ' ' . \Illuminate\Support\Str::plural('work order', $workOrders->total()),
     'icon' => 'clipboard',
   ])
+    @include('partials.tw.pin-button', ['pageKey' => 'workorders'])
     @can('Create Work Order')
       <a href="/workorders/create" class="btn btn-sm btn-primary">@include('partials.icon', ['name' => 'plus']) New Work Order</a>
     @endcan

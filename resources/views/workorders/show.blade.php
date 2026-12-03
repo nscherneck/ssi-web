@@ -21,6 +21,7 @@
     'crumbs' => $woCrumbs,
   ])
     <span class="badge {{ \App\WorkOrder::statusBadge($workOrder->status) }}">{{ $workOrder->status }}</span>
+    @include('partials.tw.pin-button', ['item' => $workOrder, 'type' => 'workorder'])
     @can('Edit Work Order')
       <details class="dropdown dropdown-end">
         <summary class="btn btn-sm">Set Status @include('partials.icon', ['name' => 'caret', 'iconSize' => 14])</summary>

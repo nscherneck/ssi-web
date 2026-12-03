@@ -16,6 +16,7 @@
     'subtitle' => number_format($jobs->total()) . ' ' . \Illuminate\Support\Str::plural('job', $jobs->total()),
     'icon' => 'job',
   ])
+    @include('partials.tw.pin-button', ['pageKey' => 'jobs'])
     @can('Create Job')
       <a href="/jobs/create" class="btn btn-sm btn-primary">@include('partials.icon', ['name' => 'plus']) New Job</a>
     @endcan
