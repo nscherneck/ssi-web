@@ -126,7 +126,7 @@ class JobsContractorsContactsTest extends TestCase
         $this->get($job->path() . '?tab=history')->assertSee('changed the status from Open to Closed');
         $this->get('/')->assertStatus(200)->assertSee('Job J-1001');
         // The Jobs page shows every status unless one is picked.
-        $this->get('/jobs')->assertSee('J-1001')->assertSee('Any status');
+        $this->get('/jobs')->assertSee('J-1001')->assertSee('data-multi-select-all', false);
         $this->get('/jobs?status=any')->assertSee('J-1001');
         $this->get('/jobs?status=Open')->assertDontSee('J-1001');
     }
