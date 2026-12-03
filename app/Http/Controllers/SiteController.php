@@ -5,6 +5,7 @@ use App\Site;
 use App\State;
 use App\Customer;
 use App\SystemType;
+use App\WorkOrder;
 use App\BranchOffice;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -81,12 +82,32 @@ class SiteController extends Controller
         $systemTypes = SystemType::orderBy('type')->get();
         $contacts = request()->user()->can('View Contact') ? $site->contacts()->get() : null;
 
+        // Work Orders tab: filterable, sortable table of this site's work orders.
+        $workOrders = null;
+        $sort = $dir = null;
+        if (request()->user()->can('View Work Order')) {
+            $input = request()->only(['q', 'status', 'category', 'warranty', 'billed', 'paid', 'sort', 'dir']);
+            $input['site'] = $site->id;
+            [$workOrders, $sort, $dir] = WorkOrder::listing(WorkOrder::query(), $input);
+            // Pager and sort links stay on this page and keep the tab open.
+            $workOrders->appends(['site' => null, 'tab' => 'workorders']);
+        }
+
+        // Jobs tab (a plain list; the Jobs page has the filters).
+        $jobs = request()->user()->can('View Job')
+            ? $site->jobs()->with(['site', 'contractor', 'categories'])->orderBy('site_jobs.id', 'desc')->get()
+            : null;
+
         return view('sites.show', compact(
             'site',
             'states',
             'branchOffices',
             'systemTypes',
-            'contacts'
+            'contacts',
+            'workOrders',
+            'sort',
+            'dir',
+            'jobs'
         ));
     }
 
