@@ -27,6 +27,7 @@
       var bounds = new google.maps.LatLngBounds();
       var mapOptions = {
           mapTypeId: 'roadmap',
+          gestureHandling: 'greedy'
       };
 
       // Display a map on the page
