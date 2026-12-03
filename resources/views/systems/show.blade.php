@@ -126,7 +126,7 @@
             </button>
           @endcan
         @endcomponent
-        <div class="overflow-hidden rounded-box border border-base-300">
+        <div>
           <div class="px-4 pt-3 text-xs font-semibold uppercase tracking-wider text-base-content/60">Detection &amp; controls</div>
           @include('systems.partials.components_table', ['categoryIds' => $detectionCategories])
           @if ($system->getComponent(5)->count() > 0)
@@ -149,7 +149,7 @@
             </button>
           @endcan
         @endcomponent
-        <div class="table-wrap overflow-hidden rounded-box border border-base-300">
+        <div class="table-wrap">
           <table class="table table-sm">
             <thead>
               <tr><th>Date</th><th>Type</th><th>Result</th><th class="hidden sm:table-cell">Technician</th><th class="hidden md:table-cell">Added by</th></tr>

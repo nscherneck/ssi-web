@@ -1,5 +1,5 @@
 {{-- Job table. Needs $jobs (paginator or collection). Optional: $showCustomer, $showContractor (default
-     true), $plain (bordered table, no card), $sortable (sort links from partials.tw.sort-th; needs
+     true), $plain (no card or border, for tabbed panels), $sortable (sort links from partials.tw.sort-th; needs
      $sort and $dir), $emptyText. --}}
 @php
   $jbShowContractor = $showContractor ?? true;
@@ -12,7 +12,7 @@
   $jbColumns[] = ['status', 'Status', 'asc', ''];
 @endphp
 @if (!empty($plain))
-<div class="overflow-hidden rounded-box border border-base-300">
+<div>
 @else
 @component('ui.card', ['flush' => true])
 @endif

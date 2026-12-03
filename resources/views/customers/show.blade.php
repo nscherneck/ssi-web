@@ -142,7 +142,7 @@
       @if ($contacts !== null)
         <div id="panel-contacts" role="tabpanel" aria-labelledby="tab-contacts" @if ($openTab !== 'contacts') hidden @endif>
           @include('partials.tw.sections.heading', ['tab' => $customerTabs['contacts']])
-          @include('contacts.partials.linked', ['contacts' => $contacts, 'linkTarget' => $customer])
+          @include('contacts.partials.linked', ['contacts' => $contacts, 'linkTarget' => $customer, 'plain' => true])
         </div>
       @endif
 
@@ -155,7 +155,7 @@
             </button>
           @endcan
         @endcomponent
-        <div class="table-wrap overflow-hidden rounded-box border border-base-300">
+        <div class="table-wrap">
           <table class="table table-sm">
             <thead>
               <tr><th>Site</th><th class="hidden md:table-cell">Address</th><th>City</th><th class="hidden sm:table-cell">State</th><th></th></tr>

@@ -136,7 +136,7 @@
 
           <div id="installed-results" data-live-region>
             @if ($installed->count())
-              <div class="table-wrap overflow-hidden rounded-box border border-base-300">
+              <div class="table-wrap">
                 <table class="table table-sm">
                   <thead>
                     <tr>
