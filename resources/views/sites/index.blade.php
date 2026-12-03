@@ -48,24 +48,14 @@
         @endforeach
       </select>
     </label>
-    <label class="flex flex-col gap-1">
-      <span class="text-sm font-medium">State</span>
-      <select name="state" class="select select-sm w-full">
-        <option value="">Any state</option>
-        @foreach ($states as $state)
-          <option value="{{ $state->id }}" {{ $selected('state', $state->id) }}>{{ $state->state }}</option>
-        @endforeach
-      </select>
-    </label>
-    <label class="flex flex-col gap-1">
-      <span class="text-sm font-medium">Servicing Branch</span>
-      <select name="branch" class="select select-sm w-full">
-        <option value="">Any branch</option>
-        @foreach ($branchOffices as $office)
-          <option value="{{ $office->id }}" {{ $selected('branch', $office->id) }}>{{ $office->name }}</option>
-        @endforeach
-      </select>
-    </label>
+    @include('partials.tw.multi-select', [
+      'msName' => 'state', 'msLabel' => 'State',
+      'msOptions' => $states->pluck('state', 'id')->all(),
+    ])
+    @include('partials.tw.multi-select', [
+      'msName' => 'branch', 'msLabel' => 'Servicing Branch',
+      'msOptions' => $branchOffices->pluck('name', 'id')->all(),
+    ])
     <label class="flex flex-col gap-1">
       <span class="text-sm font-medium">Systems</span>
       <select name="systems" class="select select-sm w-full">

@@ -177,11 +177,17 @@ class WorkOrder extends Model
                     ->orWhere('site_work_orders.work_performed', 'like', $like);
             });
         }
-        if (($status = $value('status')) && in_array($status, self::STATUSES)) {
-            $query->where('site_work_orders.status', $status);
+        // Status and Category take one value or a list (status[]=Open&status[]=On Hold);
+        // unknown values such as 'any' are ignored, so they mean no filter.
+        $list = function ($key, array $allowed) use ($filters) {
+            $picked = isset($filters[$key]) ? array_map('strval', array_filter((array) $filters[$key], 'is_scalar')) : [];
+            return array_values(array_intersect($picked, $allowed));
+        };
+        if ($statuses = $list('status', self::STATUSES)) {
+            $query->whereIn('site_work_orders.status', $statuses);
         }
-        if (($category = $value('category')) && in_array($category, self::CATEGORIES)) {
-            $query->where('site_work_orders.category', $category);
+        if ($categories = $list('category', self::CATEGORIES)) {
+            $query->whereIn('site_work_orders.category', $categories);
         }
         if ($site = $value('site')) {
             $query->where('site_work_orders.site_id', (int) $site);

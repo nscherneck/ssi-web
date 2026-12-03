@@ -10,6 +10,8 @@
  *   - a[data-live-link] (sort headers, Previous/Next) load in place and add a history entry
  *   - a[data-live-clear] empties the filters (or sets them back to their data-default) but keeps the sort
  *   - empty fields are left out of the URL, and so are hidden fields still at data-default
+ *   - multi-selects (partials.tw.multi-select): all ticked sends nothing (or name=any), none
+ *     ticked waits for a pick
  *   - after new results are swapped in, document gets a live-filter:loaded event (the /sites map listens)
  */
 (function () {
@@ -34,10 +36,30 @@
         });
     }
 
+    // Multi-select filters (partials.tw.multi-select): the value checkboxes of one box.
+    function multiValues(box) {
+        return box.querySelectorAll('input[type=checkbox]:not([data-multi-select-all])');
+    }
+    function multiFull(box) {
+        var boxes = multiValues(box);
+        return Array.prototype.every.call(boxes, function (c) { return c.checked; });
+    }
+
     function urlFromForm() {
         var p = new URLSearchParams();
+        var fullSent = [];
         Array.prototype.forEach.call(form.elements, function (field) {
             if (!field.name || field.disabled) { return; }
+            // A multi-select with every option ticked means no filter: send nothing, or
+            // its data-all-value (name=any) when the filter has a default of its own.
+            var box = field.type === 'checkbox' && field.closest ? field.closest('[data-multi-select]') : null;
+            if (box && multiFull(box)) {
+                if (box.hasAttribute('data-all-value') && fullSent.indexOf(box) === -1) {
+                    p.append(box.getAttribute('data-name'), box.getAttribute('data-all-value'));
+                }
+                fullSent.push(box);
+                return;
+            }
             if ((field.type === 'checkbox' || field.type === 'radio') && !field.checked) { return; }
             var value = (field.value || '').trim();
             if (value === '' || value === field.getAttribute('data-default')) { return; }
@@ -109,6 +131,11 @@
     }
 
     function refresh() {
+        // A multi-select with nothing ticked waits for a pick (Clear Filters still works).
+        var waiting = Array.prototype.some.call(form.querySelectorAll('[data-multi-select]'), function (box) {
+            return multiValues(box).length && !Array.prototype.some.call(multiValues(box), function (c) { return c.checked; });
+        });
+        if (waiting) { return; }
         // Filters change in place (no history entry per keystroke); paging starts over.
         load(urlFromForm(), 'replace');
     }

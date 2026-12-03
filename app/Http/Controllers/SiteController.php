@@ -47,9 +47,11 @@ class SiteController extends Controller
                     });
             });
         }
+        // Customer is one id; State and Servicing Branch take one id or a list (state[]=1&state[]=4).
         foreach (['customer' => 'customer_id', 'state' => 'state_id', 'branch' => 'branch_office_id'] as $key => $column) {
-            if ($request->filled($key)) {
-                $query->where('sites.' . $column, (int) $request->input($key));
+            $picked = array_values(array_filter(array_map('intval', array_filter((array) $request->input($key), 'is_scalar'))));
+            if ($picked) {
+                $query->whereIn('sites.' . $column, $picked);
             }
         }
         if ($request->input('systems') === 'yes') {

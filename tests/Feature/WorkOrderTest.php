@@ -152,9 +152,13 @@ class WorkOrderTest extends TestCase
         $this->createWorkOrder(['scope' => 'Bravo job', 'status' => 'Closed']);
 
         $this->get('/workorders')->assertStatus(200)->assertSee('Alpha job')->assertDontSee('Bravo job')
-            ->assertSee('data-default="Open"', false);
+            ->assertSee('data-default="[&quot;Open&quot;]"', false)->assertSee('data-multi-select-all', false);
         $this->get('/workorders?status=Closed')->assertSee('Bravo job')->assertDontSee('Alpha job');
         $this->get('/workorders?status=any')->assertSee('Alpha job')->assertSee('Bravo job');
+        // Several statuses at once (the multi-select sends status[]=...).
+        $this->createWorkOrder(['scope' => 'Charlie job', 'status' => 'On Hold']);
+        $this->get('/workorders?status[]=Closed&status[]=On+Hold')
+            ->assertSee('Bravo job')->assertSee('Charlie job')->assertDontSee('Alpha job');
         $this->get('/')->assertSee('>Main', false)->assertSee('href="/workorders"', false);
     }
 

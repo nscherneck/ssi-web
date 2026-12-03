@@ -52,33 +52,18 @@
         @endforeach
       </select>
     </label>
-    <label class="flex flex-col gap-1">
-      <span class="text-sm font-medium">System Type</span>
-      <select name="type" class="select select-sm w-full">
-        <option value="">Any system type</option>
-        @foreach ($systemTypes as $systemType)
-          <option value="{{ $systemType->id }}" {{ $selected('type', $systemType->id) }}>{{ $systemType->type }}</option>
-        @endforeach
-      </select>
-    </label>
-    <label class="flex flex-col gap-1">
-      <span class="text-sm font-medium">Panel Model</span>
-      <select name="panel" class="select select-sm w-full">
-        <option value="">Any panel</option>
-        @foreach ($panels as $panel)
-          <option value="{{ $panel->id }}" {{ $selected('panel', $panel->id) }}>{{ $panel->manufacturer->name }} {{ $panel->description }}</option>
-        @endforeach
-      </select>
-    </label>
-    <label class="flex flex-col gap-1">
-      <span class="text-sm font-medium">Servicing Branch</span>
-      <select name="branch_office" class="select select-sm w-full">
-        <option value="">Any branch</option>
-        @foreach ($branchOffices as $office)
-          <option value="{{ $office->id }}" {{ $selected('branch_office', $office->id) }}>{{ $office->name }}</option>
-        @endforeach
-      </select>
-    </label>
+    @include('partials.tw.multi-select', [
+      'msName' => 'type', 'msLabel' => 'System Type',
+      'msOptions' => $systemTypes->pluck('type', 'id')->all(),
+    ])
+    @include('partials.tw.multi-select', [
+      'msName' => 'panel', 'msLabel' => 'Panel Model',
+      'msOptions' => $panels->mapWithKeys(function ($panel) { return [$panel->id => trim(($panel->manufacturer->name ?? '') . ' ' . $panel->description)]; })->all(),
+    ])
+    @include('partials.tw.multi-select', [
+      'msName' => 'branch_office', 'msLabel' => 'Servicing Branch',
+      'msOptions' => $branchOffices->pluck('name', 'id')->all(),
+    ])
     @foreach ($yesNo as $flag)
       <label class="flex flex-col gap-1">
         <span class="text-sm font-medium">{{ $flag[1] }}</span>
