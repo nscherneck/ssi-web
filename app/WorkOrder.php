@@ -219,7 +219,7 @@ class WorkOrder extends Model
 
         $workOrders = $query->filter($input)
             ->select('site_work_orders.*')
-            ->with(['site.customer', 'system'])
+            ->with(['site.customer', 'site.state', 'system'])
             ->orderByRaw(self::SORTS[$sort] . ' ' . $dir)
             ->orderBy('site_work_orders.number', 'desc')
             ->paginate($perPage)

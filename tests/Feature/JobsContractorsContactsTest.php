@@ -117,6 +117,18 @@ class JobsContractorsContactsTest extends TestCase
         $this->assertStringNotContainsString('Verizon Wireless', $cards);
     }
 
+    public function test_contractor_page_has_directions_to_its_address()
+    {
+        $this->post('/contractors', ['name' => 'Far Away Fire', 'address1' => '12 Elm St', 'city' => 'Bend',
+            'state_id' => $this->ids['state'], 'zip' => '97701'])->assertRedirect('/contractors/00002');
+        $this->get('/contractors/00002')->assertSee('js-map-chooser', false)
+            ->assertSee('data-address="12 Elm St, Bend, OR 97701"', false);
+
+        // No address: no button.
+        $this->post('/contractors', ['name' => 'Nowhere Inc']);
+        $this->get('/contractors/00003')->assertDontSee('js-map-chooser', false);
+    }
+
     public function test_job_create_with_categories_and_unique_number()
     {
         $second = JobCategory::createNumbered(['name' => 'Service']);

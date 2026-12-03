@@ -162,6 +162,14 @@ class WorkOrderTest extends TestCase
         $this->get('/')->assertSee('>Main', false)->assertSee('href="/workorders"', false);
     }
 
+    public function test_work_orders_queue_rows_have_directions_to_the_site()
+    {
+        \Illuminate\Support\Facades\DB::table('sites')->where('id', $this->ids['site'])->update(['lat' => 45.52, 'lon' => -122.68]);
+        $this->createWorkOrder(['scope' => 'Directions test']);
+        $this->get('/workorders')->assertSee('Directions test')
+            ->assertSee('data-lat="45.52" data-lon="-122.68"', false);
+    }
+
     public function test_photo_and_file_upload()
     {
         Storage::fake('s3');
