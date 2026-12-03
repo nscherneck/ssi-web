@@ -72,4 +72,16 @@ class Contractor extends Model
     {
         return trim(implode(', ', array_filter([$this->city, $this->state ? $this->state->abbreviated : null])));
     }
+
+    /**
+     * One-line street address for map apps, e.g. "1 Main St, Bend, OR 97701" ('' if none is set).
+     */
+    public function directionsAddress()
+    {
+        if (! trim((string) $this->address1) && ! trim((string) $this->city) && ! trim((string) $this->zip)) {
+            return '';
+        }
+
+        return trim(implode(', ', array_filter([trim((string) $this->address1), $this->location()])) . ' ' . trim((string) $this->zip));
+    }
 }

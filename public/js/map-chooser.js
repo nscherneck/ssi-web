@@ -4,23 +4,27 @@
  * Web pages can't make iOS show its own "open with" prompt for a location, so this shows a
  * small chooser instead: Apple Maps, Google Maps or Waze. The app picked last is listed
  * first (remembered in localStorage on this device). Links marked with class
- * "js-map-chooser" and data-lat / data-lon attributes get the chooser; without JavaScript
- * they still open Google Maps.
+ * "js-map-chooser" and data-lat / data-lon attributes (or a data-address, for places with no
+ * coordinates, such as contractors) get the chooser; without JavaScript they still open
+ * Google Maps.
  */
 (function () {
     'use strict';
 
     var STORAGE_KEY = 'ssi.mapApp';
 
+    // Each url() gets a destination: { lat, lon } (already URL-encoded) or { address } (encoded).
     var APPS = [
-        { id: 'apple', label: 'Apple Maps', url: function (lat, lon) {
-            return 'https://maps.apple.com/?daddr=' + lat + ',' + lon;
+        { id: 'apple', label: 'Apple Maps', url: function (d) {
+            return 'https://maps.apple.com/?daddr=' + (d.address || d.lat + ',' + d.lon);
         } },
-        { id: 'google', label: 'Google Maps', url: function (lat, lon) {
-            return 'https://www.google.com/maps/dir/?api=1&destination=' + lat + ',' + lon;
+        { id: 'google', label: 'Google Maps', url: function (d) {
+            return 'https://www.google.com/maps/dir/?api=1&destination=' + (d.address || d.lat + ',' + d.lon);
         } },
-        { id: 'waze', label: 'Waze', url: function (lat, lon) {
-            return 'https://waze.com/ul?ll=' + lat + ',' + lon + '&navigate=yes';
+        { id: 'waze', label: 'Waze', url: function (d) {
+            return d.address
+                ? 'https://waze.com/ul?q=' + d.address + '&navigate=yes'
+                : 'https://waze.com/ul?ll=' + d.lat + ',' + d.lon + '&navigate=yes';
         } }
     ];
 
@@ -82,7 +86,7 @@
 
     // Same look as the site's other dialogs (resources/views/ui/modal.blade.php):
     // a daisyUI <dialog class="modal">, bottom sheet on phones, centred on wider screens.
-    function open(lat, lon) {
+    function open(dest) {
         close();
         var last = getLast();
 
@@ -112,7 +116,7 @@
         orderedApps().forEach(function (app) {
             var isLast = app.id === last;
             var a = el('a', 'btn justify-between ' + (isLast ? 'btn-primary' : ''));
-            a.href = app.url(lat, lon);
+            a.href = app.url(dest);
             // On phones, open in place so iOS/Android hand off to the app without leaving a
             // blank tab behind. On desktop, open a new tab like the old link did.
             if (!isMobile) {
@@ -159,11 +163,14 @@
             if (target.classList && target.classList.contains('js-map-chooser')) {
                 var lat = (target.getAttribute('data-lat') || '').trim();
                 var lon = (target.getAttribute('data-lon') || '').trim();
-                if (!lat || !lon) { return; } // fall back to the plain link
+                var address = (target.getAttribute('data-address') || '').trim();
+                if ((!lat || !lon) && !address) { return; } // fall back to the plain link
                 // Let ctrl/cmd-click and middle-click behave like a normal link.
                 if (e.metaKey || e.ctrlKey || e.shiftKey || e.button === 1) { return; }
                 e.preventDefault();
-                open(encodeURIComponent(lat), encodeURIComponent(lon));
+                open(lat && lon
+                    ? { lat: encodeURIComponent(lat), lon: encodeURIComponent(lon) }
+                    : { address: encodeURIComponent(address) });
                 return;
             }
             target = target.parentNode;

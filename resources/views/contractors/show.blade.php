@@ -12,6 +12,7 @@
     'icon' => 'contractor',
     'crumbs' => ['Contractors' => '/contractors', $contractor->name => null],
   ])
+    @include('partials.tw.directions-link', ['address' => $contractor->directionsAddress(), 'linkClass' => 'btn btn-sm btn-primary'])
     @can('Edit Contractor')
       <a href="{{ $contractor->path() }}/edit" class="btn btn-sm">@include('partials.icon', ['name' => 'edit']) Edit</a>
     @endcan
