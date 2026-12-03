@@ -30,6 +30,7 @@ class TableSortTest extends TestCase
             'jobs' => ['/jobs', 'status'],
             'contractors' => ['/contractors', 'location'],
             'contacts' => ['/contacts', 'email'],
+            'manufacturers' => ['/manufacturers', 'components'],
         ];
 
         foreach ($pages as $table => [$url, $sort]) {
