@@ -30,7 +30,6 @@
                 <span class="num">{{ $customer->sites_count }}</span> {{ \Illuminate\Support\Str::plural('site', $customer->sites_count) }}
                 &middot;
                 <span class="num">{{ $customer->systems_count }}</span> {{ \Illuminate\Support\Str::plural('system', $customer->systems_count) }}
-                @if ($customer->name !== $label) &middot; {{ $customer->name }} @endif
               </span>
             </span>
             @include('partials.icon', ['name' => 'chevron-right', 'iconClass' => 'text-base-content/40 transition-transform group-hover:translate-x-0.5'])

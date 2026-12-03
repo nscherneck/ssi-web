@@ -97,13 +97,24 @@ class JobsContractorsContactsTest extends TestCase
         $this->get('/contractors/00002')->assertSee('Gate code 1234')->assertSee('Ask for Pat');
 
         $this->get('/contacts/create')->assertSee('name="fax"', false)->assertSee('name="notes"', false);
-        $this->post('/contacts', ['first_name' => 'Rae', 'fax' => '503.555.0199', 'notes' => 'Prefers email.'])
+        $this->post('/contacts', ['first_name' => 'Rae', 'title' => 'Facilities Manager', 'fax' => '503.555.0199', 'notes' => 'Prefers email.'])
             ->assertRedirect('/contacts/00002');
         $contact = Contact::where('first_name', 'Rae')->first();
         $this->assertSame('(503) 555-0199', $contact->fax);
-        $this->get('/contacts/00002')->assertSee('(503) 555-0199')->assertSee('Prefers email.');
+        $this->get('/contacts/00002')->assertSee('(503) 555-0199')->assertSee('Prefers email.')->assertSee('Facilities Manager');
+        $this->get('/contacts?q=facilities')->assertSee('Rae')->assertSee('Facilities Manager');
 
         $this->withExceptionHandling()->from('/contacts/create')->post('/contacts', ['first_name' => 'Bad', 'fax' => '12'])->assertSessionHasErrors('fax');
+    }
+
+    public function test_quick_link_cards_show_the_label_without_the_customer_name()
+    {
+        \Illuminate\Support\Facades\DB::table('customers')->where('id', $this->ids['customer'])->update(['name' => 'Verizon Wireless']);
+        $html = $this->get('/')->assertSee('Quick Links')->getContent();
+        $cards = substr($html, strpos($html, 'id="h-quick"'));
+        $cards = substr($cards, 0, strpos($cards, '</section>'));
+        $this->assertStringContainsString('>Verizon</span>', $cards);
+        $this->assertStringNotContainsString('Verizon Wireless', $cards);
     }
 
     public function test_job_create_with_categories_and_unique_number()

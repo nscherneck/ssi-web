@@ -27,6 +27,7 @@
         <tr class="hover:bg-base-200/60">
           <td class="min-w-40">
             <a href="{{ $lnContact->path() }}" class="ssi-link font-medium">{{ $lnContact->full_name }}</a>
+            @if ($lnContact->title)<div class="text-xs text-base-content/60">{{ $lnContact->title }}</div>@endif
             <div class="text-xs text-base-content/60 sm:hidden">{{ $lnContact->mobile_phone ?: $lnContact->office_phone }}</div>
           </td>
           <td class="hidden whitespace-nowrap text-sm sm:table-cell">
