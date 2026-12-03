@@ -28,15 +28,15 @@ class JobStatus extends Model
 
     protected $fillable = ['name', 'color', 'sort_order'];
 
-    /** @var \Illuminate\Support\Collection|null statuses in order, cached per request */
-    protected static $cache;
+    /** Container key for the statuses in order, so the list is cached once per app instance (request / test). */
+    const CACHE_KEY = 'job-statuses.ordered';
 
     public static function boot()
     {
         parent::boot();
 
-        static::saved(function () { static::$cache = null; });
-        static::deleted(function () { static::$cache = null; });
+        static::saved(function () { app()->forgetInstance(self::CACHE_KEY); });
+        static::deleted(function () { app()->forgetInstance(self::CACHE_KEY); });
     }
 
     /**
@@ -44,11 +44,11 @@ class JobStatus extends Model
      */
     public static function ordered()
     {
-        if (static::$cache === null) {
-            static::$cache = static::orderBy('sort_order')->orderBy('id')->get();
+        if (! app()->bound(self::CACHE_KEY)) {
+            app()->instance(self::CACHE_KEY, static::orderBy('sort_order')->orderBy('id')->get());
         }
 
-        return static::$cache;
+        return app(self::CACHE_KEY);
     }
 
     public static function names(): array

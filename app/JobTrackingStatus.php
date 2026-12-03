@@ -25,15 +25,16 @@ class JobTrackingStatus extends Model
 
     protected $fillable = ['kind', 'name', 'color', 'sort_order'];
 
-    /** @var array kind => Collection, cached per request */
-    protected static $cache = [];
+    /** Container key prefix: each kind's list is cached once per app instance (request / test). */
+    const CACHE_KEY = 'job-tracking-statuses.';
 
     public static function boot()
     {
         parent::boot();
 
-        static::saved(function () { static::$cache = []; });
-        static::deleted(function () { static::$cache = []; });
+        $forget = function ($status) { app()->forgetInstance(self::CACHE_KEY . $status->kind); };
+        static::saved($forget);
+        static::deleted($forget);
     }
 
     /**
@@ -41,11 +42,11 @@ class JobTrackingStatus extends Model
      */
     public static function ofKind($kind)
     {
-        if (! isset(static::$cache[$kind])) {
-            static::$cache[$kind] = static::where('kind', $kind)->orderBy('sort_order')->orderBy('id')->get();
+        if (! app()->bound(self::CACHE_KEY . $kind)) {
+            app()->instance(self::CACHE_KEY . $kind, static::where('kind', $kind)->orderBy('sort_order')->orderBy('id')->get());
         }
 
-        return static::$cache[$kind];
+        return app(self::CACHE_KEY . $kind);
     }
 
     public static function kindFromSlug($slug)

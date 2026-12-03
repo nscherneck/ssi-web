@@ -126,7 +126,7 @@ class JobsContractorsContactsTest extends TestCase
         $this->get($job->path() . '?tab=history')->assertSee('changed the status from Open to Closed');
         $this->get('/')->assertStatus(200)->assertSee('Job J-1001');
         // The Jobs page shows every status unless one is picked.
-        $this->get('/jobs')->assertSee('J-1001')->assertSee('<option value="" selected>Any status</option>', false);
+        $this->get('/jobs')->assertSee('J-1001')->assertSee('Any status');
         $this->get('/jobs?status=any')->assertSee('J-1001');
         $this->get('/jobs?status=Open')->assertDontSee('J-1001');
     }
@@ -325,5 +325,40 @@ class JobsContractorsContactsTest extends TestCase
         $this->get($job->path())->assertStatus(200)->assertSee('No contractor');
         $this->get('/jobs')->assertStatus(200)->assertSee('J-NC1');
         $this->get('/customers/' . $this->ids['customer'] . '?tab=jobs')->assertStatus(200)->assertSee('J-NC1');
+    }
+
+    public function test_jobs_page_filters_take_several_values()
+    {
+        $contractorId = Contractor::where('number', '00001')->value('id');
+        $service = JobCategory::createNumbered(['name' => 'Service']);
+        $base = ['site_id' => $this->ids['site'], 'contractor_id' => $contractorId];
+        $this->post('/jobs', $base + ['job_number' => 'J-HOLD', 'status' => 'On Hold', 'categories' => [$service->id],
+            'fire_permit_status_id' => $this->tracking('fire_permit', 'Issued')->id]);
+        $this->post('/jobs', $base + ['job_number' => 'J-CLOSED', 'status' => 'Closed',
+            'fire_permit_status_id' => $this->tracking('fire_permit', 'Applied')->id]);
+
+        // Nothing picked: every job.
+        $this->get('/jobs')->assertSee('J-1001')->assertSee('J-HOLD')->assertSee('J-CLOSED');
+
+        // Several statuses.
+        $this->get('/jobs?status[]=Open&status[]=On+Hold')
+            ->assertSee('J-1001')->assertSee('J-HOLD')->assertDontSee('J-CLOSED')
+            ->assertSee('Open, On Hold');
+        // Indexed form (what sort and page links build) and the old single value both work.
+        $this->get('/jobs?status[0]=Closed&status[1]=On+Hold')->assertSee('J-CLOSED')->assertSee('J-HOLD')->assertDontSee('J-1001');
+        $this->get('/jobs?status=Closed')->assertSee('J-CLOSED')->assertDontSee('J-HOLD');
+        $this->get('/jobs?status=any')->assertSee('J-1001')->assertSee('J-CLOSED');
+
+        // Several categories: a job with any of them.
+        $this->get('/jobs?category[]=' . $this->ids['job_category'] . '&category[]=' . $service->id)
+            ->assertSee('J-1001')->assertSee('J-HOLD')->assertDontSee('J-CLOSED');
+
+        // Several permit statuses.
+        $this->get('/jobs?fire_permit[]=' . $this->tracking('fire_permit', 'Issued')->id . '&fire_permit[]=' . $this->tracking('fire_permit', 'Applied')->id)
+            ->assertSee('J-HOLD')->assertSee('J-CLOSED')->assertDontSee('J-1001');
+
+        // Sort links keep every picked value.
+        $this->get('/jobs?status[]=Open&status[]=Closed')
+            ->assertSee(htmlspecialchars('status%5B0%5D=Open&status%5B1%5D=Closed'), false);
     }
 }
