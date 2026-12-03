@@ -16,11 +16,45 @@ class ManufacturersController extends Controller
         $this->middleware('auth');
     }
 
-    public function index()
+    /** Sortable columns of the Manufacturers table: key => SQL to order by. */
+    const SORTS = [
+        'name' => 'manufacturers.name',
+        'phone' => 'manufacturers.phone',
+        'web' => 'manufacturers.web',
+        'distributor' => 'manufacturers.distributor_login',
+        'components' => 'components_count',
+    ];
+
+    /**
+     * Manufacturers table: name, phone, website, distributor website and component count.
+     * Search (q) and sort/dir come from the URL; public/js/live-filter.js reloads it in place.
+     */
+    public function index(Request $request)
     {
-        $manufacturers = Manufacturer::orderBy('name')->get();
+        $sortIn = TableSort::remember('manufacturers', $request->only(['sort', 'dir']), array_keys(self::SORTS));
+        $sort = array_key_exists($sortIn['sort'] ?? null, self::SORTS) ? $sortIn['sort'] : 'name';
+        $dir = in_array($sortIn['dir'] ?? null, ['asc', 'desc'], true)
+            ? ($sortIn['dir'] ?? null)
+            : ($sort === 'components' ? 'desc' : 'asc');
+
+        $query = Manufacturer::query()->withCount('components');
+        if (($q = trim((string) $request->input('q'))) !== '') {
+            $like = '%' . str_replace(['%', '_'], ['\%', '\_'], $q) . '%';
+            $query->where(function ($w) use ($like) {
+                $w->where('manufacturers.name', 'like', $like)
+                    ->orWhere('manufacturers.web', 'like', $like)
+                    ->orWhere('manufacturers.distributor_login', 'like', $like);
+            });
+        }
+
+        // Blank values sort last whichever way the column is sorted.
+        $column = self::SORTS[$sort];
+        $blankLast = $sort === 'components' ? '' : "COALESCE({$column}, '') = '', ";
+        $manufacturers = $query->orderByRaw($blankLast . $column . ' ' . $dir)->orderBy('manufacturers.name')->get();
+        $total = $q === '' ? $manufacturers->count() : Manufacturer::count();
         $states = DB::table('states')->orderBy('state')->get();
-        return view('manufacturers.index', compact('manufacturers', 'states'));
+
+        return view('manufacturers.index', compact('manufacturers', 'states', 'sort', 'dir', 'total'));
     }
 
     public function store(Request $request)

@@ -3,61 +3,104 @@
 @section('title', 'SSI-Extranet | Manufacturers')
 
 @section('content')
+@php
+  // [sort key, label, first-click direction, th class]
+  $columns = [
+      ['name', 'Name', 'asc', ''],
+      ['phone', 'Phone', 'asc', 'hidden md:table-cell'],
+      ['web', 'Website', 'asc', 'hidden lg:table-cell'],
+      ['distributor', 'Distributor Website', 'asc', 'hidden lg:table-cell'],
+      ['components', 'Components', 'desc', 'text-right'],
+  ];
+  // Show a web address without https://, www. or a trailing slash.
+  $shortUrl = function ($url) {
+      return rtrim(preg_replace('#^(https?://)?(www\.)?#i', '', trim($url)), '/');
+  };
+  $href = function ($url) {
+      $url = trim($url);
+      return preg_match('#^https?://#i', $url) ? $url : 'https://' . $url;
+  };
+@endphp
 <main class="page">
   @include('partials.tw.flash')
 
+  <div id="manufacturers-header" data-live-region>
   @component('ui.page-header', [
     'title' => 'Manufacturers',
-    'subtitle' => $manufacturers->count() . ' manufacturers',
+    'subtitle' => ($manufacturers->count() === $total ? number_format($total) : number_format($manufacturers->count()) . ' of ' . number_format($total))
+        . ' ' . \Illuminate\Support\Str::plural('manufacturer', $total),
     'icon' => 'manufacturer',
   ])
     <button type="button" class="btn btn-sm btn-primary" data-toggle="modal" data-target="#addManufacturerModal">
       @include('partials.icon', ['name' => 'plus']) New Manufacturer
     </button>
   @endcomponent
-
-  <label class="input w-full sm:max-w-sm">
-    @include('partials.icon', ['name' => 'search'])
-    <input type="search" id="manufacturer-filter" placeholder="Filter manufacturers" autocomplete="off">
-  </label>
-
-  <div id="manufacturer-list" class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-    @foreach ($manufacturers as $manufacturer)
-      @php $count = $manufacturer->components->count(); @endphp
-      <a href="/manufacturer/{{ $manufacturer->id }}" data-name="{{ strtolower($manufacturer->name) }}"
-         class="flex items-center gap-3 rounded-box border border-base-300 bg-base-100 px-4 py-3 shadow-xs transition hover:border-primary/50 hover:shadow-sm">
-        <span class="grid h-10 w-10 flex-none place-items-center rounded-lg bg-info/10 text-info">
-          @include('partials.icon', ['name' => 'manufacturer'])
-        </span>
-        <span class="min-w-0 flex-1 truncate font-medium">{{ $manufacturer->name }}</span>
-        <span class="text-right leading-tight">
-          <span class="num block text-lg font-semibold">{{ $count }}</span>
-          <span class="block text-xs text-base-content/60">{{ $manufacturer->pluralized_component }}</span>
-        </span>
-      </a>
-    @endforeach
   </div>
-  <p id="manufacturer-empty" class="hidden text-sm text-base-content/60">No manufacturers match.</p>
+
+  {{-- Search reloads the table in place (public/js/live-filter.js) and stays in the URL. --}}
+  <form id="manufacturers-filters" action="/manufacturers" method="GET" data-live-filter class="flex flex-wrap items-center gap-2">
+    <label class="input w-full sm:max-w-sm">
+      @include('partials.icon', ['name' => 'search', 'iconClass' => 'opacity-50'])
+      <input type="search" name="q" value="{{ request('q') }}" placeholder="Search by name or website" aria-label="Search Manufacturers" autocomplete="off">
+    </label>
+    <input type="hidden" name="sort" value="{{ $sort }}">
+    <input type="hidden" name="dir" value="{{ $dir }}">
+    <noscript><button type="submit" class="btn btn-sm btn-primary">Search</button></noscript>
+  </form>
+
+  <div id="manufacturers-results" data-live-region class="flex flex-col gap-6">
+  @component('ui.card', ['flush' => true])
+    @if ($manufacturers->count())
+      <div class="table-wrap">
+        <table class="table table-sm">
+          <thead>
+            <tr>
+              @foreach ($columns as $col)
+                @include('partials.tw.sort-th', ['sortKey' => $col[0], 'sortLabel' => $col[1], 'sortFirst' => $col[2], 'sortClass' => $col[3]])
+              @endforeach
+            </tr>
+          </thead>
+          <tbody>
+            @foreach ($manufacturers as $manufacturer)
+              <tr class="hover:bg-base-200/60">
+                <td class="min-w-48"><a href="{{ $manufacturer->path() }}" class="ssi-link font-semibold">{{ $manufacturer->name }}</a></td>
+                <td class="hidden whitespace-nowrap md:table-cell">
+                  @if ($manufacturer->phone)
+                    <a href="tel:{{ preg_replace('/[^0-9+]/', '', preg_replace('/\s*x.*$/i', '', $manufacturer->phone)) }}" class="ssi-link">{{ $manufacturer->phone }}</a>
+                  @endif
+                </td>
+                <td class="hidden max-w-64 truncate lg:table-cell">
+                  @if (trim((string) $manufacturer->web) !== '')
+                    <a href="{{ $href($manufacturer->web) }}" target="_blank" rel="noopener" class="ssi-link" title="{{ $manufacturer->web }}">{{ $shortUrl($manufacturer->web) }}</a>
+                  @endif
+                </td>
+                <td class="hidden max-w-64 truncate lg:table-cell">
+                  @if (trim((string) $manufacturer->distributor_login) !== '')
+                    <a href="{{ $href($manufacturer->distributor_login) }}" target="_blank" rel="noopener" class="ssi-link" title="{{ $manufacturer->distributor_login }}">{{ $shortUrl($manufacturer->distributor_login) }}</a>
+                  @endif
+                </td>
+                <td class="num pr-7 text-right">
+                  @if ($manufacturer->components_count)
+                    {{ $manufacturer->components_count }}
+                  @else
+                    <span class="text-base-content/40">0</span>
+                  @endif
+                </td>
+              </tr>
+            @endforeach
+          </tbody>
+        </table>
+      </div>
+    @else
+      <p class="p-4 text-sm text-base-content/60">No manufacturers match that search.</p>
+    @endif
+  @endcomponent
+  </div>
 </main>
 
 @include('partials.tw.modals.add_manufacturer')
 @endsection
 
 @push('scripts')
-<script>
-(function () {
-  var box = document.getElementById('manufacturer-filter');
-  var cards = document.querySelectorAll('#manufacturer-list > a');
-  var empty = document.getElementById('manufacturer-empty');
-  box.addEventListener('input', function () {
-    var q = box.value.trim().toLowerCase(), shown = 0;
-    cards.forEach(function (c) {
-      var match = !q || c.getAttribute('data-name').indexOf(q) !== -1;
-      c.classList.toggle('hidden', !match);
-      if (match) shown++;
-    });
-    empty.classList.toggle('hidden', shown > 0);
-  });
-})();
-</script>
+  <script src="{{ versioned_asset('js/live-filter.js') }}"></script>
 @endpush
