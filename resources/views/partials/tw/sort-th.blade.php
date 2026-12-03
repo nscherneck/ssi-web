@@ -3,7 +3,8 @@
   sortKey, sortLabel, sortFirst (the first-click direction: 'desc' for dates and counts,
   'asc' for names). Optional sortClass for the <th>, and sortExtra ([name => value]) for query
   values the link must always carry (e.g. ['tab' => 'installed'] inside a tabbed panel). The link keeps the current filters,
-  and data-live-link lets public/js/live-filter.js load it without a full page load.
+  and data-live-link lets public/js/live-filter.js load it without a full page load. The
+  controller remembers each user's last sort per table (App\Support\TableSort).
 --}}
 @php
   $sortActive = $sort === $sortKey;

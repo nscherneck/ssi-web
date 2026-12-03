@@ -1,6 +1,7 @@
 <?php
 namespace App\Http\Controllers;
 
+use App\Support\TableSort;
 use DB;
 use App\Site;
 use App\Test;
@@ -36,8 +37,9 @@ class TestsController extends Controller
             'tech' => '(select first_name from users where users.id = tests.technician_id)',
             'reports' => 'reports_count',
         ];
-        $sort = array_key_exists(request('sort'), $sorts) ? request('sort') : 'date';
-        $dir = request('dir') === 'asc' ? 'asc' : 'desc';
+        $sortIn = TableSort::remember('tests', request()->only(['sort', 'dir']), array_keys($sorts));
+        $sort = array_key_exists($sortIn['sort'] ?? null, $sorts) ? $sortIn['sort'] : 'date';
+        $dir = ($sortIn['dir'] ?? null) === 'asc' ? 'asc' : 'desc';
 
         // Paginated with relations eager-loaded: loading every test and then each one's
         // system/site/customer one query at a time made this page hang.

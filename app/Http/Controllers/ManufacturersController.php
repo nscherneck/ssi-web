@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 use App\State;
 use App\Component;
 use App\Manufacturer;
+use App\Support\TableSort;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
@@ -57,16 +58,15 @@ class ManufacturersController extends Controller
 
     public function show(Request $request, Manufacturer $manufacturer)
     {
-        if ($request->filled('sort')) {
-            $components = Component::orderBy($request->sort)
-                ->where('manufacturer_id', $manufacturer->id)
-                ->get();
-        } else {
-            $components = Component::orderBy('model')
-                ->where('manufacturer_id', $manufacturer->id)
-                ->get();
-        }
-        
+        // Components table: sorted by Model or Category (?sort=), remembered per user.
+        $sorts = ['model' => 'model', 'component_category_id' => 'component_category_id'];
+        $sortIn = TableSort::remember('manufacturer.components', $request->only(['sort', 'dir']), array_keys($sorts));
+        $sort = array_key_exists($sortIn['sort'] ?? null, $sorts) ? $sortIn['sort'] : 'model';
+        $components = Component::where('manufacturer_id', $manufacturer->id)
+            ->orderBy($sorts[$sort])
+            ->orderBy('model')
+            ->get();
+
         $componentCategories = DB::table('component_category')->orderBy('name', 'asc')->get();
         $states = State::all();
 

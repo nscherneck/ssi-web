@@ -57,8 +57,8 @@
     @foreach ($hidden ?? [] as $woHiddenName => $woHiddenValue)
       <input type="hidden" name="{{ $woHiddenName }}" value="{{ $woHiddenValue }}">
     @endforeach
-    <input type="hidden" name="sort" value="{{ $sort }}" data-default="number">
-    <input type="hidden" name="dir" value="{{ $dir }}" data-default="desc">
+    <input type="hidden" name="sort" value="{{ $sort }}">
+    <input type="hidden" name="dir" value="{{ $dir }}">
     <noscript><button type="submit" class="btn btn-sm btn-primary">Filter</button></noscript>
     <a href="{{ $action }}{{ !empty($hidden) ? '?' . http_build_query($hidden) : '' }}" class="btn btn-sm btn-ghost" data-live-clear>Clear Filters</a>
   </div>
