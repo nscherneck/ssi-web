@@ -117,7 +117,7 @@
       @if ($contacts !== null)
         <div id="panel-contacts" role="tabpanel" aria-labelledby="tab-contacts" @if ($openTab !== 'contacts') hidden @endif>
           @include('partials.tw.sections.heading', ['tab' => $woTabs['contacts']])
-          @include('contacts.partials.linked', ['contacts' => $contacts, 'linkTarget' => $workOrder])
+          @include('contacts.partials.linked', ['contacts' => $contacts, 'linkTarget' => $workOrder, 'plain' => true])
         </div>
       @endif
 

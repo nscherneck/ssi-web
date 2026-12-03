@@ -1,5 +1,5 @@
 {{-- Sortable work order table. Needs $workOrders (paginator), $sort, $dir.
-     Optional $showCustomer (true on the all Work Orders page), $plain (a bordered table, no card). Sorting links come from
+     Optional $showCustomer (true on the all Work Orders page), $plain (no card or border, for tabbed panels). Sorting links come from
      partials.tw.sort-th, so they keep the current filters. --}}
 @php
   // [sort key, label, first-click direction, th class]
@@ -13,7 +13,7 @@
   ]);
 @endphp
 @if (!empty($plain))
-<div class="overflow-hidden rounded-box border border-base-300">
+<div>
 @else
 @component('ui.card', ['flush' => true])
 @endif

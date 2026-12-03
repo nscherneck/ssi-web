@@ -17,7 +17,7 @@
     @endcan
   </div>
 @endcan
-<div class="table-wrap overflow-hidden rounded-box border border-base-300">
+<div class="table-wrap @if (empty($plain)) overflow-hidden rounded-box border border-base-300 @endif">
   <table class="table table-sm">
     <thead>
       <tr><th>Name</th><th class="hidden sm:table-cell">Phone</th><th class="hidden md:table-cell">Email</th><th></th></tr>

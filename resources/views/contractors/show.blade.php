@@ -51,7 +51,7 @@
       @if (isset($ctTabs['contacts']))
         <div id="panel-contacts" role="tabpanel" aria-labelledby="tab-contacts" @if ($openTab !== 'contacts') hidden @endif>
           @include('partials.tw.sections.heading', ['tab' => $ctTabs['contacts']])
-          @include('contacts.partials.linked', ['contacts' => $contacts, 'linkTarget' => $contractor])
+          @include('contacts.partials.linked', ['contacts' => $contacts, 'linkTarget' => $contractor, 'plain' => true])
         </div>
       @endif
 
