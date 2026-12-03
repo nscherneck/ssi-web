@@ -214,6 +214,25 @@ class SmokeTest extends TestCase
         $this->assertDatabaseMissing('pins', ['id' => $pin->id]);
     }
 
+    public function test_jobs_and_work_orders_can_be_pinned()
+    {
+        $job = \App\Job::findOrFail($this->ids['job']);
+        $this->get($job->path())->assertSee('name="type" value="job"', false);
+        $this->post('/pins', ['type' => 'job', 'id' => $job->id])->assertRedirect();
+
+        $this->post('/workorders', [
+            'site_id' => $this->ids['site'], 'category' => 'Break Fix', 'scope' => 'Pin me',
+        ]);
+        $workOrder = \App\WorkOrder::latest('id')->first();
+        $this->get($workOrder->path())->assertSee('name="type" value="workorder"', false);
+        $this->post('/pins', ['type' => 'workorder', 'id' => $workOrder->id])->assertRedirect();
+
+        $this->assertSame(['job', 'workorder'], \App\Pin::orderBy('id')->get()->pluck('type')->all());
+        $this->get($job->path())->assertSee('Pinned');
+        $this->get('/')->assertSee('Job ' . $job->job_number)->assertSee('Work Order ' . $workOrder->number);
+        $this->get('/profile')->assertSee('Job ' . $job->job_number)->assertSee('Work Order ' . $workOrder->number);
+    }
+
     public function test_system_photo_upload_and_rotate()
     {
         \Illuminate\Support\Facades\Storage::fake('s3');

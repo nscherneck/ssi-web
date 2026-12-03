@@ -21,11 +21,11 @@
         <ul>
           @foreach ($pins as $pin)
             <li class="flex items-center gap-3 border-t border-base-300 px-4 py-2.5 first:border-t-0">
-              <span class="text-info">@include('partials.icon', ['name' => $pin->type])</span>
+              <span class="text-info">@include('partials.icon', ['name' => $pin->icon])</span>
               <div class="min-w-0 flex-1">
                 <a href="{{ $pin->pinnable->path() }}" class="ssi-link block truncate font-medium">{{ $pin->label }}</a>
                 <div class="truncate text-xs text-base-content/60">
-                  {{ ucfirst($pin->type) }}
+                  {{ $pin->type_label }}
                   @if (! in_array($pin->type, ['customer', 'manufacturer']))
                     &middot; @include('partials.pins.breadcrumb', ['pin' => $pin])
                   @endif

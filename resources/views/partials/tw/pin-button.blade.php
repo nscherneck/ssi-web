@@ -1,5 +1,5 @@
 {{--
-  Pin / unpin button for a customer, site, system, manufacturer or component page.
+  Pin / unpin button for a customer, site, system, manufacturer, component, job or work order page.
   Needs: $item (the model) and $type (a key of \App\Pin::TYPES).
 --}}
 @php

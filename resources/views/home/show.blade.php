@@ -58,12 +58,12 @@
             @foreach ($pins as $pin)
               <div class="relative flex items-center gap-3 rounded-box border border-base-300 bg-base-100 py-3 pl-4 pr-12 shadow-xs">
                 <span class="grid h-9 w-9 flex-none place-items-center rounded-lg bg-info/10 text-info">
-                  @include('partials.icon', ['name' => $pin->type])
+                  @include('partials.icon', ['name' => $pin->icon])
                 </span>
                 <a href="{{ $pin->pinnable->path() }}" class="min-w-0 flex-1">
                   <span class="block truncate font-semibold">{{ $pin->label }}</span>
                   <span class="mt-0.5 block truncate text-xs text-base-content/60">
-                    {{ ucfirst($pin->type) }}
+                    {{ $pin->type_label }}
                     @if (! in_array($pin->type, ['customer', 'manufacturer']))
                       &middot; @include('partials.pins.breadcrumb', ['pin' => $pin])
                     @endif

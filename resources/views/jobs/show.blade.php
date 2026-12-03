@@ -48,6 +48,7 @@
     'crumbs' => $jbCrumbs,
   ])
     <span class="badge {{ \App\Job::statusBadge($job->status) }}">{{ $job->status }}</span>
+    @include('partials.tw.pin-button', ['item' => $job, 'type' => 'job'])
     @can('Edit Job')
       <details class="dropdown dropdown-end">
         <summary class="btn btn-sm">Set Status @include('partials.icon', ['name' => 'caret', 'iconSize' => 14])</summary>

@@ -4,8 +4,8 @@ namespace App;
 use Illuminate\Database\Eloquent\Model;
 
 /**
- * A customer, site, system, manufacturer or component that a user has pinned
- * to their activity page.
+ * A customer, site, system, manufacturer, component, job or work order that a user
+ * has pinned to their activity page.
  */
 class Pin extends Model
 {
@@ -23,7 +23,19 @@ class Pin extends Model
         'system'       => 'App\System',
         'manufacturer' => 'App\Manufacturer',
         'component'    => 'App\Component',
+        'job'          => 'App\Job',
+        'workorder'    => 'App\WorkOrder',
     ];
+
+    /**
+     * Words shown for each type, where ucfirst() of the short name isn't right.
+     */
+    const TYPE_LABELS = ['workorder' => 'Work Order'];
+
+    /**
+     * Icons (partials.icon) for each type, where the short name isn't an icon name.
+     */
+    const ICONS = ['workorder' => 'clipboard'];
 
     protected $fillable = ['user_id', 'pinnable_type', 'pinnable_id', 'sort_order'];
 
@@ -48,6 +60,26 @@ class Pin extends Model
     }
 
     /**
+     * The type as words, e.g. "Work Order".
+     *
+     * @return string
+     */
+    public function getTypeLabelAttribute()
+    {
+        return self::TYPE_LABELS[$this->type] ?? ucfirst($this->type);
+    }
+
+    /**
+     * The partials.icon name for the type.
+     *
+     * @return string
+     */
+    public function getIconAttribute()
+    {
+        return self::ICONS[$this->type] ?? $this->type;
+    }
+
+    /**
      * The text shown for the pinned item. Components have a model number
      * instead of a name.
      *
@@ -68,6 +100,12 @@ class Pin extends Model
     {
         if (! $item) {
             return 'This item';
+        }
+        if ($item instanceof Job) {
+            return 'Job ' . $item->job_number;
+        }
+        if ($item instanceof WorkOrder) {
+            return 'Work Order ' . $item->number;
         }
 
         return $item->name ?: ($item->model ?: 'This item');

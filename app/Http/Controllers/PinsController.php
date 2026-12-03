@@ -6,9 +6,8 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
 /**
- * Lets each user pin up to five customers, sites, systems, manufacturers or
- * components to their
- * activity page, and remove or reorder them from their profile page.
+ * Lets each user pin up to five customers, sites, systems, manufacturers,
+ * components, jobs or work orders to their activity page, and remove or reorder them from their profile page.
  */
 class PinsController extends Controller
 {
