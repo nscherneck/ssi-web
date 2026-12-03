@@ -26,7 +26,7 @@ function initMap() {
   var marker = new google.maps.Marker({
   position: myLatLng,
   map: map,
-  title: 'Charter Communications / Grants Pass'
+  title: @json($site->name)
   });
 
   marker.addListener('click', function() {
