@@ -15,7 +15,7 @@ class Contractor extends Model
     use CreatedUpdatedInfo, HasFiveDigitNumber;
 
     protected $fillable = [
-        'name', 'address1', 'address2', 'city', 'state_id', 'zip', 'phone', 'email', 'web',
+        'name', 'address1', 'address2', 'city', 'state_id', 'zip', 'phone', 'email', 'web', 'notes',
         'added_by', 'updated_by',
     ];
 
