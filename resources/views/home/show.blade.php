@@ -99,7 +99,7 @@
             </a>
           </h2>
           <figure class="overflow-hidden rounded-box border border-base-300 bg-base-100 shadow-xs">
-            <a href="{{ $photoSystem->path() }}" title="{{ $photoSystem->name }}" class="block p-3">
+            <a href="{{ $randomSystemPhoto->pathToSystemPhoto() }}" title="Open photo" class="block p-3">
               <img src="{{ config('constants.PHOTO.url') }}{{ $randomSystemPhoto->file_name }}.{{ $randomSystemPhoto->ext }}"
                    alt="{{ $randomSystemPhoto->caption ?: $photoSystem->name }}"
                    class="mx-auto block max-h-[420px] w-auto max-w-full rounded-lg object-contain
