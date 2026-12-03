@@ -46,35 +46,37 @@
          so a portrait photo gets a narrow column (wider pins) and a landscape one a wide column. --}}
     <div class="grid grid-cols-1 items-start gap-7 {{ count($pins) && $randomSystemPhoto ? 'md:grid-cols-[minmax(16rem,1fr)_auto]' : '' }}">
       @if (count($pins))
-        <section aria-labelledby="h-pinned" class="min-w-0 {{ $randomSystemPhoto ? '' : 'md:col-span-2' }}">
+        <section aria-labelledby="h-pinned" class="@container min-w-0 {{ $randomSystemPhoto ? '' : 'md:col-span-2' }}">
           <h2 id="h-pinned" class="section-title">
             Pinned
             <span class="aside text-base-content/60">
-              <span class="num">{{ count($pins) }}</span> of 5 &middot;
+              <span class="num">{{ count($pins) }}</span> of {{ \App\Pin::MAX_PER_USER }} &middot;
               <a href="{{ route('profile') }}#pins" class="ssi-link">manage</a>
             </span>
           </h2>
-          <div class="{{ $randomSystemPhoto ? 'flex flex-col gap-2.5' : 'grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3' }}">
+          {{-- Compact tiles; the number of columns follows the width this section gets
+               (container queries), so it works beside the photo and full width alike. --}}
+          <div class="grid grid-cols-1 gap-1.5 @lg:grid-cols-2 @3xl:grid-cols-3 @5xl:grid-cols-4">
             @foreach ($pins as $pin)
-              <div class="relative flex items-center gap-3 rounded-box border border-base-300 bg-base-100 py-3 pl-4 pr-12 shadow-xs">
-                <span class="grid h-9 w-9 flex-none place-items-center rounded-lg bg-info/10 text-info">
-                  @include('partials.icon', ['name' => $pin->icon])
+              <div class="relative flex items-center gap-2.5 rounded-field border border-base-300 bg-base-100 py-1.5 pl-2 pr-8 shadow-xs">
+                <span class="grid h-7 w-7 flex-none place-items-center rounded-md bg-info/10 text-info">
+                  @include('partials.icon', ['name' => $pin->icon, 'iconSize' => 14])
                 </span>
-                <a href="{{ $pin->url }}" class="min-w-0 flex-1">
-                  <span class="block truncate font-semibold">{{ $pin->label }}</span>
-                  <span class="mt-0.5 block truncate text-xs text-base-content/60">
+                <a href="{{ $pin->url }}" class="min-w-0 flex-1 leading-tight">
+                  <span class="block truncate text-sm font-semibold">{{ $pin->label }}</span>
+                  <span class="block truncate text-xs text-base-content/60">
                     {{ $pin->type_label }}
                     @if (! in_array($pin->type, ['customer', 'manufacturer', 'page']))
                       &middot; @include('partials.pins.breadcrumb', ['pin' => $pin])
                     @endif
                   </span>
                 </a>
-                <form method="POST" action="{{ route('pins.destroy', $pin) }}" class="absolute right-2 top-1/2 -translate-y-1/2">
+                <form method="POST" action="{{ route('pins.destroy', $pin) }}" class="absolute right-1 top-1/2 -translate-y-1/2">
                   {{ csrf_field() }}
                   {{ method_field('DELETE') }}
-                  <button type="submit" class="btn btn-ghost btn-sm btn-square text-base-content/50"
+                  <button type="submit" class="btn btn-ghost btn-xs btn-square text-base-content/50"
                           title="Unpin {{ $pin->label }}" aria-label="Unpin {{ $pin->label }}">
-                    @include('partials.icon', ['name' => 'remove'])
+                    @include('partials.icon', ['name' => 'remove', 'iconSize' => 14])
                   </button>
                 </form>
               </div>

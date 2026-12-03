@@ -15,7 +15,7 @@ class Pin extends Model
     /**
      * The most pins one user can have.
      */
-    const MAX_PER_USER = 5;
+    const MAX_PER_USER = 12;
 
     /**
      * Short names used in forms => model class stored in pinnable_type.

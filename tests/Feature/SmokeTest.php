@@ -233,6 +233,25 @@ class SmokeTest extends TestCase
         $this->get('/profile')->assertSee('Job ' . $job->job_number)->assertSee('Work Order ' . $workOrder->number);
     }
 
+    public function test_up_to_twelve_pins()
+    {
+        $this->assertSame(12, \App\Pin::MAX_PER_USER);
+        \App\Pin::create(['user_id' => auth()->id(), 'pinnable_type' => 'page', 'pinnable_id' => 1]);
+        \App\Pin::create(['user_id' => auth()->id(), 'pinnable_type' => 'page', 'pinnable_id' => 2]);
+        foreach (range(1, 10) as $n) {
+            $site = \Illuminate\Support\Facades\DB::table('sites')->insertGetId([
+                'customer_id' => $this->ids['customer'], 'name' => 'Pin Site ' . $n,
+                'created_at' => now(), 'updated_at' => now(),
+            ]);
+            $this->post('/pins', ['type' => 'site', 'id' => $site])->assertSessionHas('flash_message');
+        }
+        $this->assertSame(12, \App\Pin::count());
+        $this->get('/')->assertSee('of 12');
+
+        $this->post('/pins', ['type' => 'customer', 'id' => $this->ids['customer']]);
+        $this->assertSame(12, \App\Pin::count());
+    }
+
     public function test_jobs_and_work_orders_list_pages_can_be_pinned()
     {
         $this->get('/jobs')->assertSee('name="page" value="jobs"', false);
