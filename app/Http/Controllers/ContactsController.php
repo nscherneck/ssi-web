@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Contact;
 use App\State;
+use App\Support\TableSort;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -16,8 +17,9 @@ class ContactsController extends Controller
      */
     public function index(Request $request)
     {
-        $sort = array_key_exists($request->input('sort'), Contact::SORTS) ? $request->input('sort') : 'name';
-        $dir = in_array($request->input('dir'), ['asc', 'desc'], true) ? $request->input('dir') : 'asc';
+        $sortIn = TableSort::remember('contacts', $request->only(['sort', 'dir']), array_keys(Contact::SORTS));
+        $sort = array_key_exists($sortIn['sort'] ?? null, Contact::SORTS) ? $sortIn['sort'] : 'name';
+        $dir = in_array($sortIn['dir'] ?? null, ['asc', 'desc'], true) ? ($sortIn['dir'] ?? null) : 'asc';
 
         $contacts = Contact::query()->with('state')
             ->withCount(['contractors', 'customers', 'sites', 'workOrders'])

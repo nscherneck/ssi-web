@@ -1,6 +1,7 @@
 <?php
 namespace App\Http\Controllers;
 
+use App\Support\TableSort;
 use DB;
 use App\Site;
 use App\Test;
@@ -36,8 +37,9 @@ class SystemController extends Controller
             'next_test' => 'systems.next_test_date is null, systems.next_test_date', // undated last
             'components' => 'components_qty',
         ];
-        $sort = array_key_exists(request('sort'), $sorts) ? request('sort') : 'customer';
-        $dir = request('dir') === 'desc' ? 'desc' : 'asc';
+        $sortIn = TableSort::remember('systems', request()->only(['sort', 'dir']), array_keys($sorts));
+        $sort = array_key_exists($sortIn['sort'] ?? null, $sorts) ? $sortIn['sort'] : 'customer';
+        $dir = ($sortIn['dir'] ?? null) === 'desc' ? 'desc' : 'asc';
 
         // System eager-loads every test and component by default; this list only needs the
         // site, customer and type, and gets the component total from one subquery.

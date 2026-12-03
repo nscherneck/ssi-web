@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Support\TableSort;
 use App\Contractor;
 use App\Customer;
 use App\Job;
@@ -28,7 +29,7 @@ class JobsController extends Controller
      */
     public function index(Request $request)
     {
-        $input = $request->only(self::LIST_KEYS);
+        $input = TableSort::remember('jobs', $request->only(self::LIST_KEYS), array_keys(Job::SORTS));
 
         [$jobs, $sort, $dir] = Job::listing(Job::query(), $input);
         $customers = Customer::withoutGlobalScopes()->orderBy('name')->get(['id', 'name']);

@@ -7,6 +7,7 @@ use App\Customer;
 use App\SystemType;
 use App\WorkOrder;
 use App\BranchOffice;
+use App\Support\TableSort;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Redirect;
@@ -30,9 +31,10 @@ class SiteController extends Controller
      */
     public function index(Request $request)
     {
-        $sort = array_key_exists($request->input('sort'), self::SORTS) ? $request->input('sort') : 'customer';
-        $dir = in_array($request->input('dir'), ['asc', 'desc'], true)
-            ? $request->input('dir')
+        $sortIn = TableSort::remember('sites', $request->only(['sort', 'dir']), array_keys(self::SORTS));
+        $sort = array_key_exists($sortIn['sort'] ?? null, self::SORTS) ? $sortIn['sort'] : 'customer';
+        $dir = in_array($sortIn['dir'] ?? null, ['asc', 'desc'], true)
+            ? ($sortIn['dir'] ?? null)
             : ($sort === 'systems' ? 'desc' : 'asc');
 
         $query = Site::query()->withCount('systems')->with(['customer', 'state']);
@@ -88,6 +90,7 @@ class SiteController extends Controller
         if (request()->user()->can('View Work Order')) {
             $input = request()->only(['q', 'status', 'category', 'warranty', 'billed', 'paid', 'sort', 'dir']);
             $input['site'] = $site->id;
+            $input = TableSort::remember('site.workorders', $input, array_keys(WorkOrder::SORTS));
             [$workOrders, $sort, $dir] = WorkOrder::listing(WorkOrder::query(), $input);
             // Pager and sort links stay on this page and keep the tab open.
             $workOrders->appends(['site' => null, 'tab' => 'workorders']);

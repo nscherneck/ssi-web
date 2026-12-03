@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Support\TableSort;
 use App\Customer;
 use App\Document;
 use App\Photo;
@@ -29,6 +30,7 @@ class WorkOrdersController extends Controller
         // Shows Open work orders unless another Status (or status=any) is picked.
         $input = $request->only(self::LIST_KEYS);
         $input['status'] = $input['status'] ?? 'Open';
+        $input = TableSort::remember('workorders', $input, array_keys(WorkOrder::SORTS));
         [$workOrders, $sort, $dir] = WorkOrder::listing(WorkOrder::query(), $input);
         $customers = Customer::withoutGlobalScopes()->orderBy('name')->get(['id', 'name']);
 

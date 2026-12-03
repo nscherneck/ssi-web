@@ -5,6 +5,7 @@ use App\State;
 use App\Customer;
 use App\WorkOrder;
 use App\BranchOffice;
+use App\Support\TableSort;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
@@ -27,9 +28,10 @@ class CustomerController extends Controller
      */
     public function index(Request $request)
     {
-        $sort = array_key_exists($request->input('sort'), self::SORTS) ? $request->input('sort') : 'name';
-        $dir = in_array($request->input('dir'), ['asc', 'desc'], true)
-            ? $request->input('dir')
+        $sortIn = TableSort::remember('customers', $request->only(['sort', 'dir']), array_keys(self::SORTS));
+        $sort = array_key_exists($sortIn['sort'] ?? null, self::SORTS) ? $sortIn['sort'] : 'name';
+        $dir = in_array($sortIn['dir'] ?? null, ['asc', 'desc'], true)
+            ? ($sortIn['dir'] ?? null)
             : ($sort === 'name' || $sort === 'location' ? 'asc' : 'desc');
 
         $query = Customer::query()->withCount([
@@ -100,6 +102,7 @@ class CustomerController extends Controller
         if (request()->user()->can('View Work Order')) {
             $input = request()->only(['q', 'status', 'category', 'site', 'warranty', 'billed', 'paid', 'sort', 'dir']);
             $input['customer'] = $customer->id;
+            $input = TableSort::remember('customer.workorders', $input, array_keys(WorkOrder::SORTS));
             [$workOrders, $sort, $dir] = WorkOrder::listing(WorkOrder::query(), $input);
             // Pager and sort links stay on this page and keep the tab open.
             $workOrders->appends(['customer' => null, 'tab' => 'workorders']);

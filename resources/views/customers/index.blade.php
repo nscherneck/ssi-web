@@ -37,8 +37,8 @@
       @include('partials.icon', ['name' => 'search', 'iconClass' => 'opacity-50'])
       <input type="search" name="q" value="{{ request('q') }}" placeholder="Search by name or city" aria-label="Search Customers" autocomplete="off">
     </label>
-    <input type="hidden" name="sort" value="{{ $sort }}" data-default="name">
-    <input type="hidden" name="dir" value="{{ $dir }}" data-default="asc">
+    <input type="hidden" name="sort" value="{{ $sort }}">
+    <input type="hidden" name="dir" value="{{ $dir }}">
     <noscript><button type="submit" class="btn btn-sm btn-primary">Search</button></noscript>
   </form>
 

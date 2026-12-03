@@ -8,6 +8,7 @@ use App\Document;
 use App\Photo;
 use App\Manufacturer;
 use DB;
+use App\Support\TableSort;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Redirect;
 use Illuminate\Support\Facades\Storage;
@@ -79,9 +80,10 @@ class ComponentController extends Controller
      */
     protected function installedListing(Component $component, Request $request)
     {
-        $sort = array_key_exists($request->input('sort'), self::INSTALLED_SORTS) ? $request->input('sort') : 'customer';
-        $dir = in_array($request->input('dir'), ['asc', 'desc'], true)
-            ? $request->input('dir')
+        $sortIn = TableSort::remember('component.installed', $request->only(['sort', 'dir']), array_keys(self::INSTALLED_SORTS));
+        $sort = array_key_exists($sortIn['sort'] ?? null, self::INSTALLED_SORTS) ? $sortIn['sort'] : 'customer';
+        $dir = in_array($sortIn['dir'] ?? null, ['asc', 'desc'], true)
+            ? ($sortIn['dir'] ?? null)
             : ($sort === 'quantity' ? 'desc' : 'asc');
 
         $query = DB::table('components_systems')

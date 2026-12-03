@@ -86,8 +86,8 @@
       </fieldset>
     @endforeach
     <div class="flex gap-2">
-      <input type="hidden" name="sort" value="{{ $sort }}" data-default="customer">
-      <input type="hidden" name="dir" value="{{ $dir }}" data-default="asc">
+      <input type="hidden" name="sort" value="{{ $sort }}">
+      <input type="hidden" name="dir" value="{{ $dir }}">
       <noscript><button type="submit" class="btn btn-sm btn-primary">Filter</button></noscript>
       <a href="/systems" class="btn btn-sm btn-ghost" data-live-clear>Clear Filters</a>
     </div>

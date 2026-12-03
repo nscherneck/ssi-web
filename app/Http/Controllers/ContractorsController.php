@@ -6,6 +6,7 @@ use App\Contact;
 use App\Contractor;
 use App\Job;
 use App\State;
+use App\Support\TableSort;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -16,9 +17,10 @@ class ContractorsController extends Controller
      */
     public function index(Request $request)
     {
-        $sort = array_key_exists($request->input('sort'), Contractor::SORTS) ? $request->input('sort') : 'name';
-        $dir = in_array($request->input('dir'), ['asc', 'desc'], true)
-            ? $request->input('dir')
+        $sortIn = TableSort::remember('contractors', $request->only(['sort', 'dir']), array_keys(Contractor::SORTS));
+        $sort = array_key_exists($sortIn['sort'] ?? null, Contractor::SORTS) ? $sortIn['sort'] : 'name';
+        $dir = in_array($sortIn['dir'] ?? null, ['asc', 'desc'], true)
+            ? ($sortIn['dir'] ?? null)
             : (in_array($sort, ['contacts', 'jobs']) ? 'desc' : 'asc');
 
         $query = Contractor::query()->with('state')->withCount(['contacts', 'jobs']);
