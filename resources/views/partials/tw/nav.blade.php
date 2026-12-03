@@ -7,24 +7,13 @@
       ['Customers', '/customers', 'customer'],
       ['Sites', '/sites', 'site'],
       ['Systems', '/systems', 'system'],
-    ],
-    'Service' => [
-      ['Service Home', '/service/home', null],
-      ['Service Metrics', '/service/metrics', null],
-      ['ITM', '/tests', 'check-circle', 'Inspection, Tests & Maintenance'],
-      ['New Work Order', '/workorders/create', 'plus'],
-    ],
-    'Components' => [
-      ['Manufacturer Lookup', '/manufacturers', 'manufacturer'],
-      ['Component Lookup', null, 'component'],
-    ],
-    'Resources' => [
       ['Contractors', '/contractors', 'contractor'],
+      ['Manufacturers', '/manufacturers', 'manufacturer'],
       ['Contacts', '/contacts', 'contact'],
-      ['Codes & Standards', null, null],
-      ['Templates', null, null],
-      ['Other Documents', null, null],
     ],
+    // Menus with no links yet show a disabled "Soon" line.
+    'Metrics' => [],
+    'Resources' => [],
   ];
 @endphp
 
@@ -46,7 +35,7 @@
               {{ $menuName }} @include('partials.icon', ['name' => 'caret', 'iconSize' => 14, 'iconClass' => 'opacity-60'])
             </summary>
             <ul class="menu dropdown-content z-50 mt-2 w-60 rounded-box border border-base-300 bg-base-100 p-1.5 text-base-content shadow-lg">
-              @foreach ($items as $item)
+              @forelse ($items as $item)
                 <li>
                   @if ($item[1])
                     <a href="{{ $item[1] }}">
@@ -60,7 +49,9 @@
                     </span>
                   @endif
                 </li>
-              @endforeach
+              @empty
+                <li><span class="pointer-events-none text-base-content/50">Soon</span></li>
+              @endforelse
             </ul>
           </details>
         @endforeach
@@ -130,10 +121,10 @@
 
   <dialog id="more-menu" class="modal modal-bottom md:hidden">
     <div class="modal-box max-h-[80vh] p-3" style="padding-bottom: calc(0.75rem + env(safe-area-inset-bottom, 0px));">
-      @foreach (['Main', 'Service', 'Components', 'Resources'] as $menuName)
+      @foreach ($navMenus as $menuName => $items)
         <div class="px-3 pb-1 pt-3 text-xs font-semibold uppercase tracking-wider text-base-content/60">{{ $menuName }}</div>
         <ul class="menu w-full p-0">
-          @foreach ($navMenus[$menuName] as $item)
+          @forelse ($items as $item)
             <li>
               @if ($item[1])
                 <a href="{{ $item[1] }}" class="py-3">
@@ -144,7 +135,9 @@
                 <span class="pointer-events-none py-3 text-base-content/50">{{ $item[0] }} <span class="badge badge-ghost badge-sm ml-auto">soon</span></span>
               @endif
             </li>
-          @endforeach
+          @empty
+            <li><span class="pointer-events-none py-3 text-base-content/50">Soon</span></li>
+          @endforelse
         </ul>
       @endforeach
       <form method="dialog" class="mt-3"><button class="btn btn-block">Close</button></form>
