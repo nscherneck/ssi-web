@@ -147,3 +147,13 @@
 @layer utilities {
   .checkbox { --radius-selector: 0.25rem; }
 }
+
+/* Google Maps pop-up (InfoWindow) close X: brand red instead of Google's pale grey, on every map.
+   Google draws the X as a masked <span>, so its background-color is the X's color.
+   The pop-up is always white, so this uses the light theme's red in dark mode too. */
+.gm-style .gm-style-iw-c button.gm-ui-hover-effect > span {
+  background-color: #c0261c !important;
+}
+.gm-style .gm-style-iw-c button.gm-ui-hover-effect:hover > span {
+  background-color: #8f1c15 !important;
+}
