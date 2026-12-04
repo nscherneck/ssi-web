@@ -29,5 +29,5 @@
 @include('partials.tw.field', ['label' => 'Fax', 'name' => 'fax', 'type' => 'tel', 'placeholder' => '(555) 555-5555', 'value' => $s ? $s->fax : ''])
 <label class="full flex flex-col gap-1">
   <span class="text-sm font-medium">Notes</span>
-  <textarea name="notes" rows="5" class="textarea w-full">{{ $s ? $s->notes : '' }}</textarea>
+  <textarea name="notes" rows="5" class="textarea w-full" placeholder="Include access information, instructions, etc. here.">{{ $s ? $s->notes : '' }}</textarea>
 </label>
