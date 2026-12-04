@@ -8,7 +8,7 @@
 
   @include('partials.tw.flash')
 
-  @php($greetingNow = now('America/Los_Angeles'))
+  @php $greetingNow = now('America/Los_Angeles'); @endphp
   <h1 class="text-2xl font-semibold tracking-tight">Hi, {{ Auth::user()->first_name }}. <span class="font-normal text-base-content/70">It's <time id="greeting-now" datetime="{{ $greetingNow->toIso8601String() }}">{{ $greetingNow->format('l F jS, Y g:ia') }}</time></span></h1>
 
   @can('View Site')
