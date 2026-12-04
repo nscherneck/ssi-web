@@ -8,7 +8,8 @@
 
   @include('partials.tw.flash')
 
-  <h1 class="text-2xl font-semibold tracking-tight">Hi, {{ Auth::user()->first_name }}</h1>
+  @php($greetingNow = now('America/Los_Angeles'))
+  <h1 class="text-2xl font-semibold tracking-tight">Hi, {{ Auth::user()->first_name }}. <span class="font-normal text-base-content/70">It's <time id="greeting-now" datetime="{{ $greetingNow->toIso8601String() }}">{{ $greetingNow->format('l F jS, Y g:ia') }}</time></span></h1>
 
   @can('View Site')
     @include('home.nearest_sites')
@@ -129,3 +130,29 @@
 
 </main>
 @stop
+
+@push('scripts')
+<script>
+  // Keep the greeting's Pacific date and time current, using the viewer's clock.
+  (function () {
+    var el = document.getElementById('greeting-now');
+    if (!el || !window.Intl || !Intl.DateTimeFormat.prototype.formatToParts) return;
+    var fmt = new Intl.DateTimeFormat('en-US', {
+      timeZone: 'America/Los_Angeles', weekday: 'long', month: 'long', day: 'numeric',
+      year: 'numeric', hour: 'numeric', minute: '2-digit', hour12: true
+    });
+    function ordinal(n) {
+      var s = ['th', 'st', 'nd', 'rd'], v = n % 100;
+      return n + (s[(v - 20) % 10] || s[v] || s[0]);
+    }
+    function render() {
+      var p = {};
+      fmt.formatToParts(new Date()).forEach(function (x) { p[x.type] = x.value; });
+      el.textContent = p.weekday + ' ' + p.month + ' ' + ordinal(+p.day) + ', ' + p.year + ' ' +
+        p.hour + ':' + p.minute + (p.dayPeriod || '').toLowerCase();
+      setTimeout(render, 60000 - (Date.now() % 60000) + 50);
+    }
+    render();
+  })();
+</script>
+@endpush
