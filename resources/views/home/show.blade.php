@@ -11,14 +11,19 @@
   @php $greetingNow = now('America/Los_Angeles'); @endphp
   <h1 class="text-2xl font-semibold tracking-tight">Hi, {{ Auth::user()->first_name }}. <span class="font-normal text-base-content/70">It's <time id="greeting-now" datetime="{{ $greetingNow->toIso8601String() }}">{{ $greetingNow->format('l F jS, Y g:ia') }}</time></span></h1>
 
-  @can('View Site')
-    @include('home.nearest_sites')
-  @endcan
-
-  @if (count($quickLinkCustomers))
-    <section aria-labelledby="h-quick">
+  {{-- Quick Links stacked on the left, Nearby Sites on the right. On phones Nearby Sites stays first, as before.
+       If only one of them is there it takes the full width (Quick Links then go three across). --}}
+  @php
+    $showQuickLinks = count($quickLinkCustomers) > 0;
+    $showNearby = Auth::user()->can('View Site');
+    $quickAndNearby = $showQuickLinks && $showNearby;
+  @endphp
+  @if ($showQuickLinks || $showNearby)
+  <div class="grid grid-cols-1 items-start gap-7 {{ $quickAndNearby ? 'md:grid-cols-[minmax(14rem,18rem)_minmax(0,1fr)]' : '' }}">
+  @if ($showQuickLinks)
+    <section aria-labelledby="h-quick" class="min-w-0">
       <h2 id="h-quick" class="section-title">Quick Links</h2>
-      <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
+      <div class="grid grid-cols-1 gap-3 {{ $quickAndNearby ? '' : 'sm:grid-cols-3' }}">
         @foreach ($quickLinkCustomers as $label => $customer)
           <a href="{{ $customer->path() }}"
              class="group flex items-center gap-3 rounded-box border-2 border-base-300 bg-base-100 p-4 shadow-xs transition-colors hover:border-info/60">
@@ -38,6 +43,14 @@
         @endforeach
       </div>
     </section>
+  @endif
+
+  @if ($showNearby)
+    <div class="order-first min-w-0 md:order-none">
+      @include('home.nearest_sites')
+    </div>
+  @endif
+  </div>
   @endif
 
   @if (count($pins) || $randomSystemPhoto)
