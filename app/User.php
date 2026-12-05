@@ -93,6 +93,11 @@ class User extends Authenticatable
         return $this->first_name . ' ' . $this->last_name;
     }
 
+    public function getInitialsAttribute()
+    {
+        return strtoupper(mb_substr((string) $this->first_name, 0, 1) . mb_substr((string) $this->last_name, 0, 1));
+    }
+
     public function getFormattedLastLoginAttribute()
     {
         return $this->last_login

@@ -61,7 +61,7 @@
         <details class="dropdown dropdown-end">
           <summary class="btn btn-ghost gap-2 px-1.5 text-neutral-content hover:bg-white/10" aria-label="Account and theme">
             <span class="grid h-8 w-8 place-items-center rounded-full bg-white/10 text-xs font-semibold ring-1 ring-white/15">
-              {{ strtoupper(substr(Auth::user()->first_name, 0, 1) . substr(Auth::user()->last_name, 0, 1)) }}
+              {{ Auth::user()->initials }}
             </span>
             <span class="hidden text-sm font-medium md:inline">{{ Auth::user()->full_name }}</span>
           </summary>
