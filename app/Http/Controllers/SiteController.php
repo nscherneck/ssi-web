@@ -116,7 +116,7 @@ class SiteController extends Controller
 
     /**
      * The sites closest to a point (the user's current location), as JSON for the
-     * "Nearest Sites" panel on the activity page. Distance is straight-line (haversine),
+     * "Nearby Sites" panel on the activity page. Distance is straight-line (haversine),
      * in miles, computed in MySQL from the sites' lat/lon columns.
      */
     public function nearest(Request $request)

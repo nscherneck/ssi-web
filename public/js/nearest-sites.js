@@ -1,5 +1,5 @@
 /*
- * "Nearest Sites" panel on the activity page (resources/views/home/nearest_sites.blade.php).
+ * "Nearby Sites" panel on the activity page (resources/views/home/nearest_sites.blade.php).
  *
  * Gets the browser's location (needs HTTPS), asks the server for the five closest sites
  * (straight-line distance) and lists them with a Directions link that uses
@@ -60,7 +60,7 @@
         } else {
             setStatus('');
             sites.forEach(function (site, i) {
-                var row = el('div', 'flex items-center gap-3 px-4 py-3' + (i ? ' border-t border-base-300' : ''));
+                var row = el('div', 'flex items-center gap-3 py-3' + (i ? ' border-t border-base-300/60' : ' pt-0'));
 
                 var badge = el('span', 'grid h-9 w-9 flex-none place-items-center rounded-full bg-info/10 text-info');
                 var icon = cloneIcon(iconTemplate);
