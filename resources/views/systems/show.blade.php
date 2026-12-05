@@ -191,12 +191,14 @@
                     <div class="text-xs text-base-content/60">{{ $document->description }}</div>
                   @endif
                 </div>
+                @can('Edit System')
                 <button type="button" class="btn btn-ghost btn-xs btn-square" data-toggle="modal" data-target="#update{{ $document->id }}SystemDocumentModal" aria-label="Edit description">
                   @include('partials.icon', ['name' => 'edit', 'iconSize' => 14])
                 </button>
                 <button type="button" class="btn btn-ghost btn-xs btn-square text-error" data-toggle="modal" data-target="#delete{{ $document->id }}SystemDocumentModal" aria-label="Delete document">
                   @include('partials.icon', ['name' => 'trash', 'iconSize' => 14])
                 </button>
+                @endcan
               </li>
             @endforeach
           </ul>
@@ -255,6 +257,7 @@
 @can('Edit System')
   @include('partials.tw.modals.edit_system')
 @endcan
+@can('Edit System')
 @foreach ($documents as $document)
   @include('partials.tw.modals.edit_text', [
     'id' => 'update' . $document->id . 'SystemDocumentModal', 'title' => 'Edit Document',
@@ -265,6 +268,7 @@
     This deletes {{ $document->fullDocumentName }}.
   @endcomponent
 @endforeach
+@endcan
 @can('Delete System')
   @component('ui.confirm-delete', ['id' => 'deleteSystemModal', 'action' => '/systems/' . $system->id])
     You can't delete a system that still has tests.

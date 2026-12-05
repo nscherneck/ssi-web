@@ -29,7 +29,6 @@
           </form>
         @endif
       @endif
-    @endcan
     <form action="/systems/photos/{{ $photo->id }}/rotateleft" method="POST" class="inline">
       {{ csrf_field() }} {{ method_field('PUT') }}
       <button type="submit" class="btn btn-sm btn-square" title="Rotate left" aria-label="Rotate left">@include('partials.icon', ['name' => 'rotate-left'])</button>
@@ -44,6 +43,7 @@
     <button type="button" class="btn btn-sm text-error" data-toggle="modal" data-target="#deleteSystemPhotoModal">
       @include('partials.icon', ['name' => 'trash']) Delete
     </button>
+    @endcan
   @endcomponent
 
   <figure class="overflow-hidden rounded-box border border-base-300 bg-base-100 shadow-xs">
@@ -63,6 +63,7 @@
   </figure>
 </main>
 
+@can('Edit System')
 @include('partials.tw.modals.edit_text', [
   'id' => 'updateSystemPhotoModal', 'title' => 'Edit Caption', 'action' => '/systems/photos/' . $photo->id,
   'name' => 'caption', 'label' => 'Caption', 'value' => $photo->caption,
@@ -70,4 +71,5 @@
 @component('ui.confirm-delete', ['id' => 'deleteSystemPhotoModal', 'action' => '/systems/photos/' . $photo->id])
   This permanently deletes the photo.
 @endcomponent
+@endcan
 @endsection

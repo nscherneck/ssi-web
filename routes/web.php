@@ -36,7 +36,7 @@ Route::get('admin', 'PagesController@admin')->middleware('auth', 'permission:Adm
 Route::get('/tests/report/{test}', function (Test $test) {
     return \Barryvdh\DomPDF\Facade\Pdf::loadView('tests.pdf.show', ['test' => $test])
         ->download('test-report.pdf');
-});
+})->middleware('permission:View System');
 
 // ADMIN DASHBOARD ROUTES
 // Same permission that the Admin Dashboard page itself already requires.
@@ -110,29 +110,32 @@ Route::get('systems', 'SystemController@index')->middleware('auth', 'permission:
 Route::post('sites/{site}/systems', 'SystemController@store')->middleware('auth', 'permission:Create System');
 Route::put('systems/{system}', 'SystemController@update')->middleware('auth', 'permission:Edit System');
 Route::delete('systems/{system}', 'SystemController@destroy')->middleware('auth', 'permission:Delete System');
-Route::prefix('api')->group(function () {
-    Route::get('systems', 'SystemAPIController@index');
-});
 
 // SYSTEM NEXT TEST DATE ROUTES
-Route::put('system/{system}/update_next_test_date', 'SystemController@updateNextTestDate');
-Route::put('system/{system}/nullify_next_test_date', 'SystemController@nullifyNextTestDate');
+Route::put('system/{system}/update_next_test_date', 'SystemController@updateNextTestDate')
+    ->middleware('permission:Edit System');
+Route::put('system/{system}/nullify_next_test_date', 'SystemController@nullifyNextTestDate')
+    ->middleware('permission:Edit System');
 
 // SYSTEM DOCUMENT ROUTES
-Route::post('systems/{system}/document', 'Documents\SystemDocumentsController@store');
-Route::get('systems/document/{document}', 'Documents\SystemDocumentsController@show');
-Route::put('systems/document/{document}', 'Documents\SystemDocumentsController@update');
-Route::delete('systems/document/{document}', 'Documents\SystemDocumentsController@destroy');
+Route::post('systems/{system}/document', 'Documents\SystemDocumentsController@store')
+    ->middleware('permission:Create System Document');
+Route::get('systems/document/{document}', 'Documents\SystemDocumentsController@show')
+    ->middleware('permission:View System');
+Route::put('systems/document/{document}', 'Documents\SystemDocumentsController@update')
+    ->middleware('permission:Edit System');
+Route::delete('systems/document/{document}', 'Documents\SystemDocumentsController@destroy')
+    ->middleware('permission:Edit System');
 
-// SYSTEM TYPES ROUTES
-Route::get('createsystemtype', 'SystemTypesController@create');
-Route::post('createsystemtype', 'SystemTypesController@store');
+// SYSTEM TYPES ROUTES (older duplicate of Admin > System Types)
+Route::get('createsystemtype', 'SystemTypesController@create')->middleware('permission:Admin Dashboard');
+Route::post('createsystemtype', 'SystemTypesController@store')->middleware('permission:Admin Dashboard');
 
 // MANUFACTURER ROUTES
-Route::post('manufacturers', 'ManufacturersController@store');
+Route::post('manufacturers', 'ManufacturersController@store')->middleware('permission:Edit Manufacturer');
 Route::get('manufacturers', 'ManufacturersController@index');
 Route::get('manufacturer/{manufacturer}', 'ManufacturersController@show')->name('manufacturer_show');
-Route::put('manufacturers/{manufacturer}', 'ManufacturersController@update');
+Route::put('manufacturers/{manufacturer}', 'ManufacturersController@update')->middleware('permission:Edit Manufacturer');
 
 // COMPONENT ROUTES
 Route::post('manufacturers/{manufacturer}/component', 'ComponentController@store')
@@ -153,9 +156,12 @@ Route::post('systems/{system}/component/{attachedComponentPivotId}/detach', 'Com
     ->middleware('auth', 'permission:Detach Component');
 
 // COMPONENT DOCUMENTS
-Route::post('component/{component}/document', 'Documents\ComponentDocumentsController@store');
-Route::get('components/document/{document}', 'Documents\ComponentDocumentsController@show');
-Route::delete('components/document/{document}', 'Documents\ComponentDocumentsController@destroy');
+Route::post('component/{component}/document', 'Documents\ComponentDocumentsController@store')
+    ->middleware('permission:Create Component Document');
+Route::get('components/document/{document}', 'Documents\ComponentDocumentsController@show')
+    ->middleware('permission:View Component Document');
+Route::delete('components/document/{document}', 'Documents\ComponentDocumentsController@destroy')
+    ->middleware('permission:Delete Component Document');
 
 // WORK ORDER ROUTES ({workOrder} is the number, e.g. 261201-0001)
 Route::middleware('permission:View Work Order')->group(function () {
@@ -222,38 +228,54 @@ Route::middleware('permission:View Contact')->group(function () {
 });
 
 // TEST ROUTES
+// Each change needs the same permission that shows its button on the test and system pages.
 Route::get('tests/{test}', 'TestsController@show')->name('test_show');
 Route::get('tests', 'TestsController@index')->name('tests');
-Route::post('system/{system}/tests/store', 'TestsController@store');
-Route::put('tests/{test}/update', 'TestsController@update');
-Route::delete('tests/{test}/delete', 'TestsController@destroy');
+Route::post('system/{system}/tests/store', 'TestsController@store')->middleware('permission:Create Test');
+Route::put('tests/{test}/update', 'TestsController@update')->middleware('permission:Edit Test');
+Route::delete('tests/{test}/delete', 'TestsController@destroy')->middleware('permission:Delete Test');
 
 Route::post('tests/search', 'TestsController@search');
 
-Route::post('tests/{test}/deficiencies/store', 'TestDeficienciesController@store');
-Route::delete('tests/{test}/deficiencies/{testDeficiency}/delete', 'TestDeficienciesController@destroy');
-Route::put('tests/{test}/deficiencies/{testDeficiency}/update', 'TestDeficienciesController@update');
+Route::post('tests/{test}/deficiencies/store', 'TestDeficienciesController@store')
+    ->middleware('permission:Create Test Deficiency');
+Route::delete('tests/{test}/deficiencies/{testDeficiency}/delete', 'TestDeficienciesController@destroy')
+    ->middleware('permission:Delete Test Deficiency');
+Route::put('tests/{test}/deficiencies/{testDeficiency}/update', 'TestDeficienciesController@update')
+    ->middleware('permission:Edit Test Deficiency');
 
-Route::post('tests/{test}/testnotes/store', 'TestNotesController@store');
-Route::delete('tests/{test}/testnotes/{testNote}/delete', 'TestNotesController@destroy');
-Route::put('tests/{test}/testnotes/{testNote}/update', 'TestNotesController@update');
+Route::post('tests/{test}/testnotes/store', 'TestNotesController@store')
+    ->middleware('permission:Create Test Note');
+Route::delete('tests/{test}/testnotes/{testNote}/delete', 'TestNotesController@destroy')
+    ->middleware('permission:Delete Test Note');
+Route::put('tests/{test}/testnotes/{testNote}/update', 'TestNotesController@update')
+    ->middleware('permission:Edit Test Note');
 
-Route::post('tests/{test}/document', 'Documents\TestDocumentsController@store');
+Route::post('tests/{test}/document', 'Documents\TestDocumentsController@store')
+    ->middleware('permission:Create Test Document');
 Route::get('tests/document/{document}', 'Documents\TestDocumentsController@show');
-Route::put('tests/document/{document}', 'Documents\TestDocumentsController@update');
-Route::delete('tests/document/{document}', 'Documents\TestDocumentsController@destroy');
+Route::put('tests/document/{document}', 'Documents\TestDocumentsController@update')
+    ->middleware('permission:Edit Test Document');
+Route::delete('tests/document/{document}', 'Documents\TestDocumentsController@destroy')
+    ->middleware('permission:Delete Test Document');
 
 // PHOTO ROUTES
-Route::post('systems/{system}/photos', 'Photos\SystemPhotosController@store');
+Route::post('systems/{system}/photos', 'Photos\SystemPhotosController@store')
+    ->middleware('permission:Create System Photo');
 Route::prefix('systems')->group(function () {
     Route::resource('photos', 'Photos\SystemPhotosController', [
-        'except' => ['create', 'store', 'edit']
+        'only' => ['index', 'show'],
     ]);
+    Route::resource('photos', 'Photos\SystemPhotosController', [
+        'only' => ['update', 'destroy'],
+    ])->middleware('permission:Edit System');
 });
 Route::put('systems/photos/{photo}/primary', 'Photos\SystemPhotosController@makePrimary')
     ->middleware('auth', 'permission:Edit System');
-Route::put('systems/photos/{photo}/rotateleft', 'Photos\SystemPhotosController@rotateLeft');
-Route::put('systems/photos/{photo}/rotateright', 'Photos\SystemPhotosController@rotateRight');
+Route::put('systems/photos/{photo}/rotateleft', 'Photos\SystemPhotosController@rotateLeft')
+    ->middleware('permission:Edit System');
+Route::put('systems/photos/{photo}/rotateright', 'Photos\SystemPhotosController@rotateRight')
+    ->middleware('permission:Edit System');
 
 // COMPONENT PHOTO ROUTES (stored like system photos, under customer-data/component_photos)
 Route::post('components/{component}/photos', 'Photos\ComponentPhotosController@store')

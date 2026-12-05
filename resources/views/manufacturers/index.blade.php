@@ -31,9 +31,11 @@
         . ' ' . \Illuminate\Support\Str::plural('manufacturer', $total),
     'icon' => 'manufacturer',
   ])
+    @can('Edit Manufacturer')
     <button type="button" class="btn btn-sm btn-primary" data-toggle="modal" data-target="#addManufacturerModal">
       @include('partials.icon', ['name' => 'plus']) New Manufacturer
     </button>
+    @endcan
   @endcomponent
   </div>
 
@@ -98,7 +100,9 @@
   </div>
 </main>
 
+@can('Edit Manufacturer')
 @include('partials.tw.modals.add_manufacturer')
+@endcan
 @endsection
 
 @push('scripts')

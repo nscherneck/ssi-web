@@ -61,11 +61,13 @@
             <span class="grid h-10 w-10 place-items-center rounded-lg bg-info/10 text-info">@include('partials.icon', ['name' => 'customer'])</span>
             <span class="font-medium">New Customer</span>
           </button>
+          @can('Edit Manufacturer')
           <button type="button" data-toggle="modal" data-target="#addManufacturerModal"
                   class="flex items-center gap-3 rounded-box border border-base-300 bg-base-100 px-4 py-3 text-left shadow-xs hover:border-primary/50">
             <span class="grid h-10 w-10 place-items-center rounded-lg bg-info/10 text-info">@include('partials.icon', ['name' => 'manufacturer'])</span>
             <span class="font-medium">New Manufacturer</span>
           </button>
+          @endcan
           @foreach ($adminLinks as $group => $links)
             @foreach ($links as $link)
               <a href="{{ $link[1] }}" class="flex items-center gap-3 rounded-box border border-base-300 bg-base-100 px-4 py-3 shadow-xs hover:border-primary/50">
