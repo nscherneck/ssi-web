@@ -94,6 +94,7 @@
     Log::warning('Could not show activity item ' . $event->id . ': ' . $e->getMessage());
   }
 @endphp
+<span class="grid h-9 w-9 flex-none place-items-center rounded-full bg-base-300 text-xs font-semibold text-base-content/80" title="{{ $event->causer ? $event->causer->full_name : 'Someone' }}" aria-hidden="true">{{ $event->causer ? $event->causer->initials : '?' }}</span>
 @if ($itemFailed)
 <span class="text-sm text-base-content/60">
   {{ $event->created_at->diffForHumans() }} &middot;
