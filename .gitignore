@@ -9,7 +9,6 @@ Homestead.json
 Homestead.yaml
 sami.phar
 server_config
-ssi-extranet.sublime-workspace
 .env
 .styleci.yml
 
@@ -21,3 +20,8 @@ ssi-extranet.sublime-workspace
 /.phpunit.cache
 /storage/framework/testing
 /storage/pail
+
+# Editor and OS clutter
+.DS_Store
+*.sublime-project
+*.sublime-workspace

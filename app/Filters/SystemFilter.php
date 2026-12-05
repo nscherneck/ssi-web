@@ -213,7 +213,7 @@ class SystemFilter extends Filters
 
     /**
      * Yes/no columns. The Systems page sends "yes" or "no" (a bare 0 would be dropped as
-     * empty); /api/systems still sends arrays of 1/0, with [3] meaning "match nothing".
+     * empty). Arrays of 1/0 (old saved links) still work, with [3] meaning "match nothing".
      */
     protected function yesNo($column, $value)
     {

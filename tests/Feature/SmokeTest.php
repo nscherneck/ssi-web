@@ -49,7 +49,6 @@ class SmokeTest extends TestCase
             ['/systems/{system}'],
             ['/systems/{system}?tab=itm'],
             ['/systems/{system}?tab=photos'],
-            ['/api/systems'],
             ['/manufacturers'],
             ['/manufacturers?sort=name'],
             ['/manufacturer/{manufacturer}'],
