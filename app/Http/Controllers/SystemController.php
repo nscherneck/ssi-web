@@ -64,9 +64,9 @@ class SystemController extends Controller
         $technicians = User::isServiceTechnician()->orderBy('last_name')->get();
         $manufacturers = DB::table('manufacturers')->orderBy('name', 'asc')->get();
         $systemTypes = DB::table('system_types')->orderBy('type')->get();
-        $photos = Photo::orderBy('created_at', 'desc')
-            ->where('photoable_type', 'App\System')
+        $photos = Photo::where('photoable_type', 'App\System')
             ->where('photoable_id', '=', $system->id)
+            ->galleryOrder()
             ->get();
         $primaryPhoto = $system->primaryPhoto($photos);
         $documents = Document::orderBy('file_name', 'desc')

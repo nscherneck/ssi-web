@@ -47,17 +47,18 @@
   @endcomponent
 
   <figure class="overflow-hidden rounded-box border border-base-300 bg-base-100 shadow-xs">
-    <div class="bg-base-200 p-3">
+    <div class="relative bg-base-200 p-3">
       <img src="{{ config('constants.PHOTO.url') }}{{ $photo->file_name }}.{{ $photo->ext }}"
            alt="{{ $photo->caption ?: $system->name }}"
            class="mx-auto block max-h-[80vh] w-auto max-w-full rounded-lg object-contain">
+      @include('partials.tw.photo-nav')
     </div>
     <figcaption class="flex flex-col gap-2 border-t border-base-300 px-4 py-3">
       @if ($photo->caption)
         <p class="text-sm">{{ $photo->caption }}</p>
       @endif
       <p class="text-xs text-base-content/60">
-        Added {{ $photo->formatted_created_at }} by {{ $photo->addedBy->full_name }} &middot; {{ $photo->getFilesize() }}
+        @if ($photoNav['total'] > 1)Photo {{ $photoNav['position'] }} of {{ $photoNav['total'] }} &middot;@endif Added {{ $photo->formatted_created_at }} by {{ $photo->addedBy->full_name }} &middot; {{ $photo->getFilesize() }}
       </p>
     </figcaption>
   </figure>
