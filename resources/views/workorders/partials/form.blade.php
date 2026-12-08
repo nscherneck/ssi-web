@@ -67,6 +67,7 @@
     <label class="flex flex-col gap-1 sm:col-span-3">
       <span class="text-sm font-medium">{{ $woText[1] }}@if ($woText[2])<span class="text-error"> *</span>@endif</span>
       <textarea name="{{ $woText[0] }}" rows="{{ $woText[3] }}" class="textarea w-full" @if ($woText[2]) required @endif>{{ $woOld($woText[0]) }}</textarea>
+      @include('partials.tw.markdown-hint')
       @error($woText[0])<span class="text-xs text-error">{{ $message }}</span>@enderror
     </label>
   @endforeach

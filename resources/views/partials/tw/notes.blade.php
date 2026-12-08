@@ -1,6 +1,6 @@
 {{-- Notes card, shown only when there are notes. Needs: $model (the record). --}}
 @if ($model->notes)
   @component('ui.card', ['title' => 'Notes', 'icon' => 'notes'])
-    <div class="text-sm leading-relaxed">{!! nl2br(e($model->notes)) !!}</div>
+    @include('partials.tw.markdown', ['text' => $model->notes])
   @endcomponent
 @endif

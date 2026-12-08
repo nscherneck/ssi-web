@@ -101,6 +101,7 @@
   <label class="flex flex-col gap-1 sm:col-span-3">
     <span class="text-sm font-medium">Scope</span>
     <textarea name="scope" rows="5" class="textarea w-full">{{ $jbOld('scope') }}</textarea>
+    @include('partials.tw.markdown-hint')
     @error('scope')<span class="text-xs text-error">{{ $message }}</span>@enderror
   </label>
 </div>

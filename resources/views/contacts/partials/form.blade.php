@@ -16,6 +16,7 @@
   <label class="flex flex-col gap-1 sm:col-span-2">
     <span class="text-sm font-medium">Notes</span>
     <textarea name="notes" rows="4" class="textarea w-full">{{ old('notes', $contact->notes) }}</textarea>
+    @include('partials.tw.markdown-hint')
     @error('notes')<span class="text-xs text-error">{{ $message }}</span>@enderror
   </label>
 </div>

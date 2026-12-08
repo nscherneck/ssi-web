@@ -33,11 +33,9 @@
 @if ($test->system->notes)
     <hr>
     <h4>System Notes</h4>
-    <p>
-        <small>
-        {!! nl2br(e($test->system->notes)) !!}
-        </small>
-    </p>
+    <div style="font-size: 0.85em;">
+        {!! \App\Support\Markdown::toHtml($test->system->notes) !!}
+    </div>
 @endif
 <hr>
 @foreach($test->system->getComponent(1) as $panel)

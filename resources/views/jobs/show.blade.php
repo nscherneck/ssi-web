@@ -92,7 +92,7 @@
           @endcan
         @endcomponent
         @if (trim((string) $job->scope) !== '')
-          <div class="whitespace-pre-line text-sm leading-relaxed">{{ $job->scope }}</div>
+          @include('partials.tw.markdown', ['text' => $job->scope])
         @else
           <p class="text-sm text-base-content/60">Nothing yet.</p>
         @endif

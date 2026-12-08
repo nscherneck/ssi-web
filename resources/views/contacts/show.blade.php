@@ -55,7 +55,7 @@
           ['Address', e(trim(implode("\n", array_filter([$contact->address1, $contact->address2,
               trim($contact->city . ($contact->city && $contact->state ? ', ' : '') . ($contact->state ? $contact->state->state : '') . ' ' . $contact->zip)]))))],
           ['Web', $csWeb],
-          ['Notes', e($contact->notes)],
+          ['Notes', trim((string) $contact->notes) !== '' ? view('partials.tw.markdown', ['text' => $contact->notes])->render() : ''],
         ], 'detailModel' => $contact])
       </div>
 

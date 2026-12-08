@@ -20,6 +20,7 @@
 <label class="full flex flex-col gap-1">
   <span class="text-sm font-medium">Notes</span>
   <textarea name="notes" rows="4" class="textarea w-full">{{ $val('notes') }}</textarea>
+  @include('partials.tw.markdown-hint')
 </label>
 <label class="full flex items-center gap-2">
   @if ($c) <input type="hidden" name="discontinued" value="0"> @endif {{-- store() treats any value as checked --}}

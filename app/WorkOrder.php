@@ -130,7 +130,7 @@ class WorkOrder extends Model
      */
     public function shortScope($limit = 80)
     {
-        return Str::limit(preg_replace('/\s+/', ' ', (string) $this->scope), $limit);
+        return Str::limit(\App\Support\Markdown::toPlain($this->scope), $limit);
     }
 
     /**
