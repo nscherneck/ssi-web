@@ -62,6 +62,42 @@ class Photo extends Model
     }
 
     /**
+     * The order photo galleries show photos in: newest first, ties broken by id so the order is stable.
+     */
+    public function scopeGalleryOrder($query)
+    {
+        return $query->orderBy('created_at', 'desc')->orderBy('id', 'desc');
+    }
+
+    /**
+     * Where this Photo sits among the photos of the same System / Component / Work Order, in
+     * gallery order: ['previous' => Photo|null, 'next' => Photo|null, 'position' => int, 'total' => int].
+     * Previous is the photo shown before this one in the gallery (newer), next the one after (older).
+     *
+     * @return array
+     */
+    public function neighbours()
+    {
+        $ids = static::where('photoable_type', $this->photoable_type)
+            ->where('photoable_id', $this->photoable_id)
+            ->galleryOrder()
+            ->pluck('id')
+            ->values();
+
+        $index = $ids->search($this->id);
+        $previousId = $index > 0 ? $ids[$index - 1] : null;
+        $nextId = $index !== false && $index < $ids->count() - 1 ? $ids[$index + 1] : null;
+        $found = static::whereIn('id', array_filter([$previousId, $nextId]))->get()->keyBy('id');
+
+        return [
+            'previous' => $previousId ? $found->get($previousId) : null,
+            'next' => $nextId ? $found->get($nextId) : null,
+            'position' => $index === false ? 1 : $index + 1,
+            'total' => max($ids->count(), 1),
+        ];
+    }
+
+    /**
      * Get the url path associated with this Photo
      *
      * @return string

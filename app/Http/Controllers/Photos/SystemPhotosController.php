@@ -90,7 +90,9 @@ class SystemPhotosController extends \App\Http\Controllers\Controller
         $photo = Photo::find($photo->id);
         $system = System::find($photo->photoable_id);
 
-        return view('systems.photos.show', compact('system', 'photo'));
+        $photoNav = $photo->neighbours();
+
+        return view('systems.photos.show', compact('system', 'photo', 'photoNav'));
     }
 
     /**

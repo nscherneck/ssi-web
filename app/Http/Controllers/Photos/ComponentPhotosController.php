@@ -64,7 +64,9 @@ class ComponentPhotosController extends \App\Http\Controllers\Controller
     {
         $component = $this->componentFor($photo);
 
-        return view('components.photos.show', compact('component', 'photo'));
+        $photoNav = $photo->neighbours();
+
+        return view('components.photos.show', compact('component', 'photo', 'photoNav'));
     }
 
     /**

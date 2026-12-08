@@ -123,7 +123,7 @@ class ComponentController extends Controller
             ->where('documentable_id', $component->id)
             ->where('documentable_type', 'App\Component')
             ->get();
-        $photos = $component->photos()->orderBy('created_at', 'desc')->get();
+        $photos = $component->photos()->galleryOrder()->get();
 
         // System photos from every system this component is installed in,
         // kept separate from the component's own photos. Paginated because
