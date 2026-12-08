@@ -15,6 +15,7 @@
     <label class="flex flex-col gap-1">
       <span class="text-sm font-medium">Notes</span>
       <textarea name="notes" rows="4" class="textarea w-full"></textarea>
+      @include('partials.tw.markdown-hint')
     </label>
     <div class="flex flex-wrap gap-x-6 gap-y-2 text-sm">
       <label class="flex items-center gap-2"><input type="checkbox" name="is_active" value="1" class="checkbox checkbox-sm" checked> Active</label>

@@ -46,7 +46,7 @@
           ['Phone', $contractor->phone ? '<a href="tel:' . e($contractor->phone) . '" class="ssi-link">' . e($contractor->phone) . '</a>' : ''],
           ['Email', $contractor->email ? '<a href="mailto:' . e($contractor->email) . '" class="ssi-link">' . e($contractor->email) . '</a>' : ''],
           ['Web', $contractor->web ? '<a href="' . e(\Illuminate\Support\Str::startsWith($contractor->web, ['http://', 'https://']) ? $contractor->web : 'https://' . $contractor->web) . '" target="_blank" rel="noopener" class="ssi-link">' . e($contractor->web) . '</a>' : ''],
-          ['Notes', e($contractor->notes)],
+          ['Notes', trim((string) $contractor->notes) !== '' ? view('partials.tw.markdown', ['text' => $contractor->notes])->render() : ''],
         ], 'detailModel' => $contractor])
       </div>
 

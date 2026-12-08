@@ -23,6 +23,7 @@
     <label class="full flex flex-col gap-1">
       <span class="text-sm font-medium">Notes</span>
       <textarea name="notes" rows="5" class="textarea w-full">{{ $customer->notes }}</textarea>
+      @include('partials.tw.markdown-hint')
     </label>
     <div class="full flex justify-end gap-2 pt-2">
       <button type="button" class="btn" data-dismiss="modal">Cancel</button>

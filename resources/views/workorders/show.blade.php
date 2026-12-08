@@ -108,7 +108,7 @@
             @endcan
           @endcomponent
           @if ($woFilled($woField))
-            <div class="whitespace-pre-line text-sm leading-relaxed">{{ $workOrder->$woField }}</div>
+            @include('partials.tw.markdown', ['text' => $workOrder->$woField])
           @else
             <p class="text-sm text-base-content/60">Nothing yet.</p>
           @endif

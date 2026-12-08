@@ -30,4 +30,5 @@
 <label class="full flex flex-col gap-1">
   <span class="text-sm font-medium">Notes</span>
   <textarea name="notes" rows="5" class="textarea w-full" placeholder="Include access information, instructions, etc. here.">{{ $s ? $s->notes : '' }}</textarea>
+  @include('partials.tw.markdown-hint')
 </label>

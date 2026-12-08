@@ -111,7 +111,7 @@
           @endcan
         @endcomponent
         @if ($system->notes)
-          <div class="text-sm leading-relaxed">{!! nl2br(e($system->notes)) !!}</div>
+          @include('partials.tw.markdown', ['text' => $system->notes])
         @else
           <p class="text-sm text-base-content/60">No notes yet.</p>
         @endif
