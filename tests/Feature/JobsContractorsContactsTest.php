@@ -89,6 +89,25 @@ class JobsContractorsContactsTest extends TestCase
         $this->assertSame(0, DB::table('contactables')->count());
     }
 
+    public function test_creating_editing_and_deleting_a_contact_shows_in_the_feed()
+    {
+        $this->post('/contacts', ['first_name' => 'Sam', 'last_name' => 'Lee'])->assertRedirect('/contacts/00002');
+        $contact = Contact::where('number', '00002')->first();
+        $this->assertSame(1, Activity::forSubject($contact)->where('description', 'created')->count());
+        $this->get('/')->assertSee('created a contact')->assertSee('Sam Lee')->assertSee('/contacts/00002', false);
+
+        // Saving without a change logs nothing; a real change logs "updated".
+        $this->put('/contacts/00002', ['first_name' => 'Sam', 'last_name' => 'Lee']);
+        $this->assertSame(0, Activity::forSubject($contact)->where('description', 'updated')->count());
+        $this->put('/contacts/00002', ['first_name' => 'Sam', 'last_name' => 'Lee', 'title' => 'Owner']);
+        $this->assertSame(1, Activity::forSubject($contact)->where('description', 'updated')->count());
+        $this->get('/')->assertSee('updated a contact');
+
+        $this->delete('/contacts/00002')->assertRedirect('/contacts');
+        $this->assertSame(1, Activity::where('subject_type', 'App\Contact')->where('subject_id', $contact->id)->where('description', 'deleted')->count());
+        $this->get('/')->assertStatus(200)->assertSee('deleted a contact (Sam Lee)')->assertSee('a contact that has since been deleted');
+    }
+
     public function test_notes_on_contractors_and_contacts_and_fax_on_contacts()
     {
         $this->get('/contractors/create')->assertSee('name="notes"', false);

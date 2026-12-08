@@ -27,6 +27,13 @@
     $object = '';
   } elseif ($subject === null) {
     $object = $verb === 'deleted' ? 'a ' . $noun : 'a ' . $noun . ' that has since been deleted';
+    if ($type === 'contact') {
+      // Contacts are gone for good once deleted; name them from the logged attributes.
+      $goneName = trim(data_get($event->properties, 'attributes.first_name', data_get($event->properties, 'old.first_name')) . ' ' . data_get($event->properties, 'attributes.last_name', data_get($event->properties, 'old.last_name')));
+      if ($goneName !== '') {
+        $object .= ' (' . $goneName . ')';
+      }
+    }
   } else {
     $object = ($notesChanged ? 'the notes for ' : '') . 'a ' . $noun;
 
@@ -45,11 +52,15 @@
         $trail[] = [$subject->number, $subject->path()];
       } elseif ($type === 'job') {
         $trail[] = ['Job ' . $subject->job_number, $subject->path()];
+      } elseif ($type === 'contact') {
+        $trail[] = [$subject->full_name, $subject->path()];
       } elseif ($type !== 'photo') {
         $trail[] = [$subject->name, $subject->path()];
       }
     } elseif ($type === 'customer') {
       $trail[] = [$subject->name, $subject->path()];
+    } elseif ($type === 'contact') {
+      $trail[] = [$subject->full_name, $subject->path()];
     } elseif ($type === 'site') {
       $trail = $siteTrail($subject);
     } elseif ($type === 'system') {

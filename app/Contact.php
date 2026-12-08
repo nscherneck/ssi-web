@@ -5,14 +5,19 @@ namespace App;
 use App\Traits\CreatedUpdatedInfo;
 use App\Traits\HasFiveDigitNumber;
 use Illuminate\Database\Eloquent\Model;
+use Spatie\Activitylog\LogOptions;
+use Spatie\Activitylog\Traits\LogsActivity;
 
 /**
  * A person. A contact can belong to any number of contractors, customers, sites and
  * work orders (the `contactables` table). Its five-digit number is its URL: /contacts/00001.
+ *
+ * Activity: "created", "updated" (only when a logged field changes) and "deleted". The name is
+ * logged too, so the feed can still name a contact after it has been deleted.
  */
 class Contact extends Model
 {
-    use CreatedUpdatedInfo, HasFiveDigitNumber;
+    use LogsActivity, CreatedUpdatedInfo, HasFiveDigitNumber;
 
     /**
      * What a contact can belong to: key used in URLs and forms => [model, label, relation].
@@ -44,6 +49,17 @@ class Contact extends Model
         'location' => 'contacts.city',
         'email' => 'contacts.email1',
     ];
+
+    public function getActivitylogOptions(): LogOptions
+    {
+        return LogOptions::defaults()
+            ->logOnly([
+                'number', 'first_name', 'last_name', 'title', 'address1', 'address2', 'city', 'state_id', 'zip',
+                'mobile_phone', 'office_phone', 'fax', 'email1', 'email2', 'web', 'notes',
+            ])
+            ->logOnlyDirty()
+            ->dontSubmitEmptyLogs();
+    }
 
     public function getRouteKeyName()
     {
