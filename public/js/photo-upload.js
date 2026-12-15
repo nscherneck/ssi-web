@@ -6,10 +6,12 @@
  * orientation applied) at most that size and sent as a JPEG instead. Phone photos go from
  * 5-15 MB to well under 2 MB, so the upload is quick and the server has little work to do.
  *
- * With a "multiple" input (name="image[]") and more than one photo picked, the photos are sent
- * one at a time (each shrunk first, one request each, asking for JSON), so the button can show
- * "Uploading 2 of 5..." and a photo the server refuses is named in the dialog while the rest
- * are still added. data-max-files caps how many may be picked.
+ * With a "multiple" input (name="image[]"), picking photos lists each one in [data-upload-list]
+ * (a copy of <template data-upload-row>: thumbnail, file name and its own caption box) and hides
+ * the shared caption box ([data-upload-shared-text]). The photos are then sent one at a time
+ * (each shrunk first, one request each with its own caption, asking for JSON), so the button can
+ * show "Uploading 2 of 5..." and a photo the server refuses is named in the dialog while the
+ * rest are still added. data-max-files caps how many may be picked.
  *
  * The submit button shows "Uploading..." and is disabled so the form isn't sent twice.
  * If the browser can't shrink the photo (very old browser, unreadable file), the original
@@ -132,12 +134,21 @@
         var maxEdge = parseInt(input.getAttribute('data-shrink-photo'), 10) || 3000;
         var fieldName = input.name.replace(/\[\]$/, '');
         var token = form.querySelector('input[name="_token"]');
+        var shared = form.querySelector('[data-upload-shared-text] textarea, [data-upload-shared-text] input');
+        var rowCaptions = form.querySelectorAll('[data-upload-list] textarea');
         var others = [];
         Array.prototype.forEach.call(form.elements, function (el) {
-            if (el.name && el !== input && el.name !== '_token' && el.type !== 'file' && el.type !== 'submit' && el.type !== 'button') {
+            if (el.name && el !== input && el !== shared && el.name !== '_token' && el.name !== 'captions[]'
+                && el.type !== 'file' && el.type !== 'submit' && el.type !== 'button') {
                 others.push(el);
             }
         });
+
+        // This file's own caption, or the shared one if it has none.
+        function captionFor(i) {
+            var own = rowCaptions[i] ? rowCaptions[i].value.trim() : '';
+            return own || (shared ? shared.value : '');
+        }
 
         var failed = [];
         var added = 0;
@@ -153,6 +164,7 @@
                 var data = new FormData();
                 if (token) { data.append('_token', token.value); }
                 others.forEach(function (el) { data.append(el.name, el.value); });
+                if (shared) { data.append(shared.name, captionFor(i)); }
                 data.append(fieldName, toSend, toSend.name);
                 return fetch(form.action, {
                     method: 'POST',
@@ -201,18 +213,58 @@
         });
     }
 
-    // Too many picked: say so right away and clear the choice.
+    /**
+     * One row per picked file, each with its own caption box. Captions already typed for a file
+     * of the same name are kept when the choice changes. With no files picked (or no list in the
+     * dialog), the shared caption box shows instead.
+     */
+    function listFiles(form, input) {
+        var list = form.querySelector('[data-upload-list]');
+        var template = form.querySelector('template[data-upload-row]');
+        var shared = form.querySelector('[data-upload-shared-text]');
+        if (!list || !template || !canSendOneByOne()) { return; }
+
+        var typed = {};
+        Array.prototype.forEach.call(list.querySelectorAll('[data-upload-name]'), function (name) {
+            var box = name.parentNode.querySelector('textarea');
+            if (box && box.value) { typed[name.textContent] = box.value; }
+        });
+        Array.prototype.forEach.call(list.querySelectorAll('img[data-upload-thumb]'), function (img) {
+            if (img.src) { URL.revokeObjectURL(img.src); }
+        });
+        list.innerHTML = '';
+
+        var files = input.files ? Array.prototype.slice.call(input.files) : [];
+        var sharedBox = shared ? shared.querySelector('textarea, input') : null;
+        files.forEach(function (file) {
+            var row = template.content.firstElementChild.cloneNode(true);
+            var img = row.querySelector('img[data-upload-thumb]');
+            if (img && isImage(file) && window.URL && URL.createObjectURL) {
+                img.src = URL.createObjectURL(file);
+            }
+            row.querySelector('[data-upload-name]').textContent = file.name;
+            var box = row.querySelector('textarea');
+            box.value = typed[file.name] || (sharedBox ? sharedBox.value : '');
+            list.appendChild(row);
+        });
+
+        list.hidden = files.length === 0;
+        if (shared) { shared.hidden = files.length > 0; }
+    }
+
     document.addEventListener('change', function (e) {
         var input = e.target;
-        if (!input || input.type !== 'file' || !input.hasAttribute('data-max-files')) { return; }
-        var max = parseInt(input.getAttribute('data-max-files'), 10);
+        if (!input || input.type !== 'file') { return; }
         var form = input.form;
+        // Too many picked: say so right away and clear the choice.
+        var max = parseInt(input.getAttribute('data-max-files'), 10);
         if (max && input.files && input.files.length > max) {
             input.value = '';
             if (form) { showErrors(form, ['Pick at most ' + max + ' photos at a time.']); }
-        } else if (form) {
+        } else if (form && input.hasAttribute('data-max-files')) {
             showErrors(form, []);
         }
+        if (form && input.multiple) { listFiles(form, input); }
     });
 
     document.addEventListener('submit', function (e) {
@@ -221,7 +273,7 @@
         var input = form.querySelector('input[type="file"][data-shrink-photo]');
         if (!input) { return; }
 
-        if (input.multiple && input.files && input.files.length > 1 && canSendOneByOne()) {
+        if (input.multiple && input.files && input.files.length > 0 && canSendOneByOne()) {
             e.preventDefault();
             if (button(form) && button(form).disabled) { return; }
             sendOneByOne(form, input);

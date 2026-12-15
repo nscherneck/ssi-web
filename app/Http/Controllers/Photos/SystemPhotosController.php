@@ -46,7 +46,8 @@ class SystemPhotosController extends \App\Http\Controllers\Controller
 
     /**
      * Add one or more photos to a System. The upload dialog sends image[] with several files;
-     * a single image file is still accepted. The caption is used for every photo in the upload.
+     * a single image file is still accepted. Each photo gets its own caption (captions[]),
+     * falling back to the shared caption.
      *
      * The site's own script (public/js/photo-upload.js) sends a multi-photo upload one photo per
      * request, asking for JSON, so it can show progress and say which photo failed. Without that
@@ -75,7 +76,7 @@ class SystemPhotosController extends \App\Http\Controllers\Controller
         $failed = [];
         foreach ($files as $index => $file) {
             try {
-                $this->storeOnePhoto($system, $file, (string) $request->caption, $index);
+                $this->storeOnePhoto($system, $file, $this->captionFor($request, $index), $index);
                 $added++;
             } catch (ValidationException $e) {
                 if (count($files) === 1) {
@@ -100,6 +101,20 @@ class SystemPhotosController extends \App\Http\Controllers\Controller
         }
 
         return $redirect;
+    }
+
+    /**
+     * Each photo's own caption: captions[i] goes with the i-th file. A photo with no caption of
+     * its own gets the shared "caption" (used when the page script isn't running).
+     */
+    private function captionFor(Request $request, $index)
+    {
+        $captions = $request->input('captions');
+        if (is_array($captions) && isset($captions[$index]) && trim((string) $captions[$index]) !== '') {
+            return trim((string) $captions[$index]);
+        }
+
+        return trim((string) $request->input('caption'));
     }
 
     /**
