@@ -196,7 +196,15 @@ trait ManagesImages
             flash('Sorry!', 'Your image upload was unsuccessful.', 'warning');
             return back();
         }
-        $file = $this->getUploadedFile();
+        $this->saveImageFileFrom($this->getUploadedFile(), $model);
+    }
+
+    /**
+     * Store the full-size photo and its thumbnail for $model from one uploaded file
+     * (used when an upload carries several photos).
+     */
+    private function saveImageFileFrom(UploadedFile $file, $model)
+    {
         $this->setImageFile($file);
         $this->setFileAttributes($model);
         try {
