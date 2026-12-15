@@ -155,25 +155,35 @@
             </button>
           @endcan
         @endcomponent
+        @if ($customer->sites->count() > 5)
+          {{-- Instant search over the rows below (public/js/table-search.js). --}}
+          <label class="input input-sm w-full sm:max-w-sm mb-3">
+            @include('partials.icon', ['name' => 'search', 'iconClass' => 'opacity-50'])
+            <input type="search" data-table-search="#customer-sites-rows" placeholder="Search by name, address or city" aria-label="Search Sites" autocomplete="off">
+          </label>
+        @endif
         <div class="table-wrap">
           <table class="table table-sm">
             <thead>
               <tr><th>Site</th><th class="hidden md:table-cell">Address</th><th>City</th><th class="hidden sm:table-cell">State</th><th></th></tr>
             </thead>
-            <tbody>
+            <tbody id="customer-sites-rows">
               @forelse ($customer->sites as $site)
                 <tr class="hover:bg-base-200/60">
                   <td><a href="{{ $site->path() }}" class="ssi-link font-medium">{{ $site->name }}</a></td>
                   <td class="hidden md:table-cell">{{ $site->address1 }}</td>
                   <td>{{ $site->city }}</td>
                   <td class="hidden sm:table-cell">{{ $site->state->abbreviated }}</td>
-                  <td class="text-right">
+                  <td class="text-right" data-table-search-skip>
                     @include('sites.partials.google-map-link', ['latitude' => $site->lat, 'longitude' => $site->lon, 'linkClass' => 'btn btn-xs'])
                   </td>
                 </tr>
               @empty
                 <tr><td colspan="5" class="text-base-content/60">No sites yet.</td></tr>
               @endforelse
+              @if ($customer->sites->count() > 5)
+                <tr data-table-search-empty hidden><td colspan="5" class="text-base-content/60">No sites match.</td></tr>
+              @endif
             </tbody>
           </table>
         </div>
@@ -198,6 +208,9 @@
 @push('scripts')
   @if ($workOrders !== null)
     <script src="{{ versioned_asset('js/live-filter.js') }}"></script>
+  @endif
+  @if ($customer->sites->count() > 5)
+    <script src="{{ versioned_asset('js/table-search.js') }}"></script>
   @endif
   @include('partials.tw.sections.script', ['keepQueryFor' => 'workorders'])
 @endpush
