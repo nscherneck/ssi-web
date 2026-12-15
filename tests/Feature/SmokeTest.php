@@ -398,6 +398,27 @@ class SmokeTest extends TestCase
             ->assertStatus(422)->assertJsonValidationErrors('image');
         $this->assertSame($before + 5, \App\Photo::count());
 
+        // Each photo can have its own caption; one left blank gets the shared caption.
+        $this->post($url, [
+            'image' => [
+                \Illuminate\Http\UploadedFile::fake()->image('e.jpg', 300, 300),
+                \Illuminate\Http\UploadedFile::fake()->image('f.jpg', 300, 300),
+            ],
+            'captions' => ['Control panel', ''],
+            'caption' => 'Shared',
+        ])->assertRedirect();
+        $this->assertSame(['Shared', 'Control panel'],
+            \App\Photo::latest('id')->take(2)->pluck('caption')->all());
+        $this->postJson($url, [
+            'image' => \Illuminate\Http\UploadedFile::fake()->image('g.jpg', 300, 300), 'caption' => 'Just this one',
+        ])->assertOk();
+        $this->assertSame('Just this one', \App\Photo::latest('id')->first()->caption);
+        $before += 3;
+
+        // The dialog has a caption box per photo, filled in by the page script.
+        $this->get('/systems/' . $this->ids['system'])
+            ->assertSee('data-upload-list', false)->assertSee('name="captions[]"', false);
+
         // More than 20 at once is refused.
         $many = [];
         for ($i = 0; $i < 21; $i++) {
