@@ -347,6 +347,66 @@ class SmokeTest extends TestCase
             ->assertSee('js/photo-upload.js', false);
     }
 
+    public function test_several_system_photos_in_one_upload()
+    {
+        \Illuminate\Support\Facades\Storage::fake('s3');
+        $before = \App\Photo::count();
+        $url = '/systems/' . $this->ids['system'] . '/photos';
+
+        // The dialog lets you pick several photos.
+        $this->get('/systems/' . $this->ids['system'])
+            ->assertSee('name="image[]"', false)->assertSee('multiple data-max-files="20"', false)
+            ->assertSee('Add Photos');
+
+        // Without the page script, all photos arrive at once: each is stored under its own name.
+        $this->post($url, [
+            'image' => [
+                \Illuminate\Http\UploadedFile::fake()->image('a.jpg', 800, 600),
+                \Illuminate\Http\UploadedFile::fake()->image('b.jpg', 600, 800),
+                \Illuminate\Http\UploadedFile::fake()->image('c.png', 400, 400),
+            ],
+            'caption' => 'Riser room',
+        ])->assertRedirect('/systems/' . $this->ids['system'] . '?tab=photos')
+            ->assertSessionHas('flash_secondary_message', '3 photos added.');
+
+        $photos = \App\Photo::where('id', '>', 0)->latest('id')->take(3)->get();
+        $this->assertSame($before + 3, \App\Photo::count());
+        $this->assertCount(3, $photos->pluck('file_name')->unique());
+        $this->assertSame(['Riser room'], $photos->pluck('caption')->unique()->values()->all());
+        foreach ($photos as $photo) {
+            \Illuminate\Support\Facades\Storage::disk('s3')->assertExists([
+                "{$photo->path}/{$photo->file_name}.{$photo->ext}",
+                "{$photo->path}/thumbnails/thumb-{$photo->file_name}.{$photo->ext}",
+            ]);
+        }
+
+        // A bad file among good ones: the good ones are kept, the bad one is named.
+        $this->withExceptionHandling()->post($url, [
+            'image' => [
+                \Illuminate\Http\UploadedFile::fake()->image('good.jpg', 500, 500),
+                \Illuminate\Http\UploadedFile::fake()->createWithContent('broken.jpg', str_repeat('x', 100)),
+            ],
+        ])->assertRedirect()->assertSessionHasErrors('image');
+        $this->assertSame($before + 4, \App\Photo::count());
+        $this->assertStringContainsString('broken.jpg', session('errors')->first('image'));
+
+        // The page script sends one photo per request and asks for JSON.
+        $this->postJson($url, ['image' => \Illuminate\Http\UploadedFile::fake()->image('d.jpg', 500, 500)])
+            ->assertOk()->assertJson(['added' => 1, 'redirect' => '/systems/' . $this->ids['system'] . '?tab=photos']);
+        $this->withExceptionHandling()
+            ->postJson($url, ['image' => \Illuminate\Http\UploadedFile::fake()->image('huge.jpg', 9000, 5000)])
+            ->assertStatus(422)->assertJsonValidationErrors('image');
+        $this->assertSame($before + 5, \App\Photo::count());
+
+        // More than 20 at once is refused.
+        $many = [];
+        for ($i = 0; $i < 21; $i++) {
+            $many[] = \Illuminate\Http\UploadedFile::fake()->image("p{$i}.jpg", 10, 10);
+        }
+        $this->withExceptionHandling()->post($url, ['image' => $many])->assertSessionHasErrors('image');
+        $this->assertSame($before + 5, \App\Photo::count());
+    }
+
     public function test_system_page_opens_when_a_photo_file_is_missing()
     {
         \Illuminate\Support\Facades\Storage::fake('s3');

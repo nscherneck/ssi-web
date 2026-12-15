@@ -5,6 +5,10 @@ namespace App\Http\Controllers\Photos;
 use App\Photo;
 use App\System;
 use Illuminate\Http\Request;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\ValidationException;
 use App\Traits\ManagesImages;
 use Illuminate\Support\Facades\Auth;
 
@@ -37,42 +41,103 @@ class SystemPhotosController extends \App\Http\Controllers\Controller
         //
     }
 
+    /** Most photos one upload may carry (PHP's own default max_file_uploads is 20). */
+    const MAX_PHOTOS_PER_UPLOAD = 20;
+
     /**
-     * Store a newly created resource in storage.
+     * Add one or more photos to a System. The upload dialog sends image[] with several files;
+     * a single image file is still accepted. The caption is used for every photo in the upload.
      *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\Response
+     * The site's own script (public/js/photo-upload.js) sends a multi-photo upload one photo per
+     * request, asking for JSON, so it can show progress and say which photo failed. Without that
+     * script the whole set arrives here at once: each photo is checked on its own, the good ones
+     * are kept, and the ones that couldn't be added are named in the error message.
      */
     public function store(Request $request, System $system)
     {
         $this->validate($request, [
-            'image' => 'required|mimes:jpg,jpeg,png,bmp,webp|max:30720',
+            'image' => 'required',
+        ], [
+            'image.required' => 'Choose at least one photo to upload.',
+        ]);
+
+        $files = array_values(array_filter(Arr::wrap($request->file('image'))));
+        if (! $files) {
+            throw ValidationException::withMessages(['image' => 'Choose at least one photo to upload.']);
+        }
+        if (count($files) > self::MAX_PHOTOS_PER_UPLOAD) {
+            throw ValidationException::withMessages([
+                'image' => 'Upload at most ' . self::MAX_PHOTOS_PER_UPLOAD . ' photos at a time.',
+            ]);
+        }
+
+        $added = 0;
+        $failed = [];
+        foreach ($files as $index => $file) {
+            try {
+                $this->storeOnePhoto($system, $file, (string) $request->caption, $index);
+                $added++;
+            } catch (ValidationException $e) {
+                if (count($files) === 1) {
+                    throw $e;
+                }
+                $failed[] = $file->getClientOriginalName() . ': ' . implode(' ', Arr::flatten($e->errors()));
+            }
+        }
+
+        if ($request->wantsJson()) {
+            return response()->json(['added' => $added, 'redirect' => $system->path() . '?tab=photos']);
+        }
+
+        $redirect = redirect($system->path() . '?tab=photos');
+
+        if ($added) {
+            flash('Success!', $added === 1 ? 'Photo added.' : "{$added} photos added.");
+        }
+        if ($failed) {
+            $redirect->withErrors(['image' => (count($failed) === 1 ? 'One photo' : count($failed) . ' photos')
+                . ' could not be added. ' . implode(' ', $failed)]);
+        }
+
+        return $redirect;
+    }
+
+    /**
+     * Check, resize and store one uploaded photo, then save its Photo row. Throws a
+     * ValidationException (keyed 'image') when the file isn't a usable photo.
+     */
+    private function storeOnePhoto(System $system, UploadedFile $file, $caption, $index)
+    {
+        Validator::make(['image' => $file], [
+            'image' => 'required|file|mimes:jpg,jpeg,png,bmp,webp|max:30720',
         ], [
             'image.max' => 'That photo is over 30 MB. Try a smaller one, or upload it from this site in a current browser, which shrinks photos first.',
             'image.mimes' => 'Photos must be JPG, PNG, BMP or WebP.',
-        ]);
+            'image.file' => 'That photo did not finish uploading. Try again.',
+        ])->validate();
 
-        // set the name of the file
+        // File names carry a timestamp to the second; photos after the first in one upload get
+        // a number on the end so they don't overwrite each other.
         $this->setFileName($system);
+        if ($index > 0) {
+            $this->imageName .= '_' . ($index + 1);
+        }
 
         $photo = new Photo([
             'path'            => $this->destinationFullSizeImageFolder,
             'file_name'       => $this->imageName,
-            'ext'             => $request->file('image')->getClientOriginalExtension(),
-            'caption'         => (string) $request->caption,
+            'ext'             => $file->getClientOriginalExtension(),
+            'caption'         => $caption,
             'photoable_type'  => 'App\System',
             'photoable_id'    => $system->id,
             'added_by'        => Auth::id()
         ]);
 
-        // $file = $this->getUploadedFile();
-        $this->saveImageFiles($photo);
+        $this->saveImageFileFrom($file, $photo);
         // Saved only after the image files are stored, so a failed upload leaves no broken photo.
         $photo->save();
 
-        flash('Success!', 'Photo added.');
-
-        return redirect($system->path() . '?tab=photos');
+        return $photo;
     }
 
     /**

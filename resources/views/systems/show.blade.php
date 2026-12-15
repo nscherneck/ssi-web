@@ -212,7 +212,7 @@
         @component('partials.tw.sections.heading', ['tab' => $systemTabs['photos']])
           @can('Create System Photo')
             <button type="button" class="btn btn-sm" data-toggle="modal" data-target="#addSystemPhotoModal">
-              @include('partials.icon', ['name' => 'plus']) Add Photo
+              @include('partials.icon', ['name' => 'plus']) Add Photos
             </button>
           @endcan
         @endcomponent
@@ -282,8 +282,8 @@
 @endcan
 @can('Create System Photo')
   @include('partials.tw.modals.upload', [
-    'id' => 'addSystemPhotoModal', 'title' => 'Add a Photo', 'action' => '/systems/' . $system->id . '/photos',
-    'fileName' => 'image', 'accept' => 'image/*', 'textName' => 'caption', 'textLabel' => 'Caption',
+    'id' => 'addSystemPhotoModal', 'title' => 'Add Photos', 'action' => '/systems/' . $system->id . '/photos',
+    'fileName' => 'image', 'accept' => 'image/*', 'textName' => 'caption', 'textLabel' => 'Caption', 'multiple' => true,
   ])
 @endcan
 @can('Create System Document')

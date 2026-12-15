@@ -6,6 +6,11 @@
  * orientation applied) at most that size and sent as a JPEG instead. Phone photos go from
  * 5-15 MB to well under 2 MB, so the upload is quick and the server has little work to do.
  *
+ * With a "multiple" input (name="image[]") and more than one photo picked, the photos are sent
+ * one at a time (each shrunk first, one request each, asking for JSON), so the button can show
+ * "Uploading 2 of 5..." and a photo the server refuses is named in the dialog while the rest
+ * are still added. data-max-files caps how many may be picked.
+ *
  * The submit button shows "Uploading..." and is disabled so the form isn't sent twice.
  * If the browser can't shrink the photo (very old browser, unreadable file), the original
  * file is sent and the server shrinks it.
@@ -17,6 +22,14 @@
 
     function canShrink() {
         return !!(window.createImageBitmap && window.DataTransfer && HTMLCanvasElement.prototype.toBlob);
+    }
+
+    function canSendOneByOne() {
+        return !!(window.fetch && window.FormData && window.Promise);
+    }
+
+    function isImage(file) {
+        return /^image\//.test(file.type);
     }
 
     function shrink(file, maxEdge) {
@@ -44,25 +57,178 @@
         });
     }
 
-    function busy(form, on) {
-        var button = form.querySelector('button[type="submit"]');
-        if (!button) { return; }
+    /** The file to send: a smaller copy when the browser can make one, else the original. */
+    function shrunkOrOriginal(file, maxEdge) {
+        if (!canShrink() || !isImage(file)) {
+            return Promise.resolve(file);
+        }
+        return shrink(file, maxEdge)
+            .then(function (smaller) { return smaller || file; })
+            .catch(function () { return file; });
+    }
+
+    function button(form) {
+        return form.querySelector('button[type="submit"]');
+    }
+
+    function busy(form, on, text) {
+        var btn = button(form);
+        if (!btn) { return; }
         if (on) {
-            button.setAttribute('data-label', button.innerHTML);
-            button.disabled = true;
-            button.innerHTML = '<span class="loading loading-spinner loading-xs"></span> Uploading...';
-        } else if (button.hasAttribute('data-label')) {
-            button.disabled = false;
-            button.innerHTML = button.getAttribute('data-label');
+            if (!btn.hasAttribute('data-label')) {
+                btn.setAttribute('data-label', btn.innerHTML);
+            }
+            btn.disabled = true;
+            btn.innerHTML = '<span class="loading loading-spinner loading-xs"></span> ' + (text || 'Uploading...');
+        } else if (btn.hasAttribute('data-label')) {
+            btn.disabled = false;
+            btn.innerHTML = btn.getAttribute('data-label');
+            btn.removeAttribute('data-label');
         }
     }
+
+    function showErrors(form, lines) {
+        var box = form.querySelector('[data-upload-errors]');
+        if (!box) {
+            if (lines.length) { window.alert(lines.join('\n')); }
+            return;
+        }
+        box.innerHTML = '';
+        var wrap = document.createElement('div'); // one cell: daisyUI alerts lay children out in columns
+        lines.forEach(function (line) {
+            var p = document.createElement('div');
+            p.textContent = line;
+            wrap.appendChild(p);
+        });
+        box.appendChild(wrap);
+        box.hidden = lines.length === 0;
+    }
+
+    /** The server's reason a photo was refused, from a JSON validation reply. */
+    function reasonFrom(response) {
+        if (response.status === 413) {
+            return Promise.resolve('That photo is too big to send.');
+        }
+        if (response.status === 419) {
+            return Promise.resolve('Your session expired. Reload the page and try again.');
+        }
+        return response.json().then(function (body) {
+            if (body && body.errors) {
+                var all = [];
+                Object.keys(body.errors).forEach(function (key) { all = all.concat(body.errors[key]); });
+                if (all.length) { return all.join(' '); }
+            }
+            return (body && body.message) || 'The upload failed.';
+        }).catch(function () { return 'The upload failed.'; });
+    }
+
+    /**
+     * Send each picked photo in its own request, one after another. When all are in, open the
+     * page the server names (the photos tab). If any were refused, keep the dialog open and list
+     * them; closing it reloads the page so the photos that did go in show.
+     */
+    function sendOneByOne(form, input) {
+        var files = Array.prototype.slice.call(input.files);
+        var maxEdge = parseInt(input.getAttribute('data-shrink-photo'), 10) || 3000;
+        var fieldName = input.name.replace(/\[\]$/, '');
+        var token = form.querySelector('input[name="_token"]');
+        var others = [];
+        Array.prototype.forEach.call(form.elements, function (el) {
+            if (el.name && el !== input && el.name !== '_token' && el.type !== 'file' && el.type !== 'submit' && el.type !== 'button') {
+                others.push(el);
+            }
+        });
+
+        var failed = [];
+        var added = 0;
+        var redirect = null;
+        showErrors(form, []);
+
+        var chain = Promise.resolve();
+        files.forEach(function (file, i) {
+            chain = chain.then(function () {
+                busy(form, true, 'Uploading ' + (i + 1) + ' of ' + files.length + '...');
+                return shrunkOrOriginal(file, maxEdge);
+            }).then(function (toSend) {
+                var data = new FormData();
+                if (token) { data.append('_token', token.value); }
+                others.forEach(function (el) { data.append(el.name, el.value); });
+                data.append(fieldName, toSend, toSend.name);
+                return fetch(form.action, {
+                    method: 'POST',
+                    body: data,
+                    credentials: 'same-origin',
+                    headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' }
+                });
+            }).then(function (response) {
+                if (response.ok && !response.redirected) {
+                    added++;
+                    return response.json().then(function (body) {
+                        if (body && body.redirect) { redirect = body.redirect; }
+                    }).catch(function () {});
+                }
+                if (response.redirected) {
+                    failed.push(file.name + ': You were signed out. Sign in and try again.');
+                    return;
+                }
+                return reasonFrom(response).then(function (reason) {
+                    failed.push(file.name + ': ' + reason);
+                });
+            }).catch(function () {
+                failed.push(file.name + ': The upload failed (no connection?).');
+            });
+        });
+
+        chain.then(function () {
+            if (!failed.length) {
+                window.location.href = redirect || window.location.href;
+                return;
+            }
+            busy(form, false);
+            var head = added
+                ? added + ' of ' + files.length + ' photos added. These could not be added:'
+                : 'No photos were added.';
+            showErrors(form, [head].concat(failed));
+            if (added) {
+                // The page behind is out of date: closing the dialog reloads it.
+                var dialog = form.closest('dialog');
+                if (dialog) {
+                    dialog.addEventListener('close', function () {
+                        window.location.href = redirect || window.location.href;
+                    }, { once: true });
+                }
+            }
+        });
+    }
+
+    // Too many picked: say so right away and clear the choice.
+    document.addEventListener('change', function (e) {
+        var input = e.target;
+        if (!input || input.type !== 'file' || !input.hasAttribute('data-max-files')) { return; }
+        var max = parseInt(input.getAttribute('data-max-files'), 10);
+        var form = input.form;
+        if (max && input.files && input.files.length > max) {
+            input.value = '';
+            if (form) { showErrors(form, ['Pick at most ' + max + ' photos at a time.']); }
+        } else if (form) {
+            showErrors(form, []);
+        }
+    });
 
     document.addEventListener('submit', function (e) {
         var form = e.target;
         if (!form || form.getAttribute('data-photo-ready') === '1') { return; }
         var input = form.querySelector('input[type="file"][data-shrink-photo]');
         if (!input) { return; }
-        if (!input.files || !input.files[0] || !canShrink() || !/^image\//.test(input.files[0].type)) {
+
+        if (input.multiple && input.files && input.files.length > 1 && canSendOneByOne()) {
+            e.preventDefault();
+            if (button(form) && button(form).disabled) { return; }
+            sendOneByOne(form, input);
+            return;
+        }
+
+        if (!input.files || !input.files[0] || !canShrink() || !isImage(input.files[0])) {
             busy(form, true);
             return; // nothing to shrink: let the form submit normally
         }
