@@ -77,6 +77,12 @@ class Job extends Model
             ->orderBy('job_categories.name');
     }
 
+    /** Bid documents, newest first. */
+    public function bidDocuments()
+    {
+        return $this->hasMany('App\BidDocument')->orderByDesc('created_at')->orderByDesc('id');
+    }
+
     public function getCustomerAttribute()
     {
         return $this->site ? $this->site->customer : null;
