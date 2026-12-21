@@ -192,10 +192,14 @@ Route::middleware('permission:View Job')->group(function () {
     Route::get('jobs/create', 'JobsController@create')->middleware('permission:Create Job');
     Route::post('jobs', 'JobsController@store')->middleware('permission:Create Job');
     Route::get('jobs/{job}', 'JobsController@show')->whereNumber('job');
+    Route::get('jobs/biddocuments/{document}', 'Documents\JobBidDocumentsController@show');
     Route::middleware('permission:Edit Job')->group(function () {
         Route::get('jobs/{job}/edit', 'JobsController@edit')->whereNumber('job');
         Route::put('jobs/{job}', 'JobsController@update')->whereNumber('job');
         Route::put('jobs/{job}/status', 'JobsController@updateStatus')->whereNumber('job');
+        Route::post('jobs/{job}/biddocuments', 'Documents\JobBidDocumentsController@store')->whereNumber('job');
+        Route::put('jobs/biddocuments/{document}', 'Documents\JobBidDocumentsController@update');
+        Route::delete('jobs/biddocuments/{document}', 'Documents\JobBidDocumentsController@destroy');
     });
     Route::delete('jobs/{job}', 'JobsController@destroy')->whereNumber('job')->middleware('permission:Delete Job');
 });

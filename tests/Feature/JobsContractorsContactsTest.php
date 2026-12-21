@@ -420,4 +420,56 @@ class JobsContractorsContactsTest extends TestCase
         $this->get('/jobs?status[]=Open&status[]=Closed')
             ->assertSee(htmlspecialchars('status%5B0%5D=Open&status%5B1%5D=Closed'), false);
     }
+
+    public function test_bid_documents_can_be_added_edited_and_deleted()
+    {
+        \Illuminate\Support\Facades\Storage::fake('s3');
+        $job = Job::find($this->ids['job']);
+
+        $this->get($job->path())->assertStatus(200)->assertSee('Bid Documents')->assertSee('No bid documents yet.');
+
+        $file = fn () => \Illuminate\Http\UploadedFile::fake()->create('bid set.pdf', 10);
+        $this->post($job->path() . '/biddocuments', ['document' => $file(), 'description' => 'Rev A drawings'])
+            ->assertRedirect($job->path() . '?tab=bids');
+        $this->post($job->path() . '/biddocuments', ['document' => $file()])->assertRedirect();
+
+        $docs = \App\BidDocument::where('job_id', $job->id)->orderBy('id')->get();
+        $this->assertSame(['bid set', 'bid set (2)'], $docs->pluck('file_name')->all());
+        $this->assertSame($this->user->id, $docs[0]->added_by);
+        $this->assertNull($docs[0]->updated_by);
+        \Illuminate\Support\Facades\Storage::disk('s3')->assertExists("customer-data/job_bid_documents/{$job->id}/bid set (2).pdf");
+
+        $this->put($docs[0]->path(), ['description' => 'Rev B drawings'])->assertRedirect($job->path() . '?tab=bids');
+        $this->assertSame($this->user->id, $docs[0]->fresh()->updated_by);
+
+        $this->get($job->path() . '?tab=bids')->assertStatus(200)
+            ->assertSee('bid set (2).pdf')->assertSee('Rev B drawings')
+            ->assertSee('Added by ' . $this->user->full_name)->assertSee('Edited by ' . $this->user->full_name);
+
+        // A job with bid documents can't be deleted.
+        $this->delete($job->path())->assertRedirect($job->path());
+        $this->assertNotNull($job->fresh());
+
+        foreach ($docs as $doc) {
+            $this->delete($doc->path())->assertRedirect($job->path() . '?tab=bids');
+        }
+        $this->assertSame(0, \App\BidDocument::where('job_id', $job->id)->count());
+        \Illuminate\Support\Facades\Storage::disk('s3')->assertMissing("customer-data/job_bid_documents/{$job->id}/bid set.pdf");
+    }
+
+    public function test_bid_documents_need_edit_job_to_change()
+    {
+        $job = Job::find($this->ids['job']);
+        $doc = \App\BidDocument::create([
+            'job_id' => $job->id, 'path' => 'x', 'file_name' => 'bid', 'ext' => 'pdf', 'added_by' => $this->user->id,
+        ]);
+        $this->user->revokePermissionTo('Edit Job');
+        app(\Spatie\Permission\PermissionRegistrar::class)->forgetCachedPermissions();
+
+        $this->get($job->path() . '?tab=bids')->assertStatus(200)->assertSee('bid.pdf')->assertDontSee('Add Bid Document');
+        // Spatie's "not authorized" is a flash message and a redirect back.
+        $this->withExceptionHandling()->from($job->path())->put($doc->path(), ['description' => 'x'])->assertRedirect($job->path());
+        $this->withExceptionHandling()->from($job->path())->delete($doc->path())->assertRedirect($job->path());
+        $this->assertNull($doc->fresh()->description);
+    }
 }
