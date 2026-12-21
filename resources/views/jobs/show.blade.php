@@ -11,8 +11,7 @@
   $jbCrumbs[$job->job_number] = null;
   $jbNone = '<span class="text-base-content/50">None</span>';
   $jbTabs = [
-    'details' => ['Details', 'tag', null, 'Customer, site, contractor, categories, design and permits.'],
-    'scope' => ['Scope', 'notes', null, 'What the job covers.'],
+    'details' => ['Details', 'tag', null, 'Customer, site, scope, contractor, categories, design and permits.'],
     'bids' => ['Bid Documents', 'folder', $bidDocuments->count(), 'Bid sets, quotes and other bid files.'],
     'history' => ['History', 'calendar', $history->count(), 'When it was created and each status change.'],
   ];
@@ -26,6 +25,9 @@
         . e($jbSite->address1) . ', ' . e($jbSite->city) . '</div>'
       : ''],
     ['System', $job->system ? '<a href="' . e($job->system->path()) . '" class="ssi-link">' . e($job->system->name) . '</a>' : $jbNone],
+    ['Scope', trim((string) $job->scope) !== ''
+      ? '<div class="whitespace-normal text-base-content">' . view('partials.tw.markdown', ['text' => $job->scope])->render() . '</div>'
+      : $jbNone],
     ['Contractor', $job->contractor ? '<a href="' . e($job->contractor->path()) . '" class="ssi-link">' . e($job->contractor->name) . '</a>' : $jbNone],
     ['Categories', $job->categories->count()
       ? $job->categories->map(function ($c) { return '<span class="badge badge-ghost badge-sm mr-1">' . e($c->name) . '</span>'; })->implode('')
@@ -85,19 +87,6 @@
       <div id="panel-details" role="tabpanel" aria-labelledby="tab-details" @if ($openTab !== 'details') hidden @endif>
         @include('partials.tw.sections.heading', ['tab' => $jbTabs['details']])
         @include('partials.tw.contact-details', ['detailRows' => $jbRows, 'detailModel' => $job])
-      </div>
-
-      <div id="panel-scope" role="tabpanel" aria-labelledby="tab-scope" @if ($openTab !== 'scope') hidden @endif>
-        @component('partials.tw.sections.heading', ['tab' => $jbTabs['scope']])
-          @can('Edit Job')
-            <a href="{{ $job->path() }}/edit" class="btn btn-sm">@include('partials.icon', ['name' => 'edit']) Edit</a>
-          @endcan
-        @endcomponent
-        @if (trim((string) $job->scope) !== '')
-          @include('partials.tw.markdown', ['text' => $job->scope])
-        @else
-          <p class="text-sm text-base-content/60">Nothing yet.</p>
-        @endif
       </div>
 
       <div id="panel-bids" role="tabpanel" aria-labelledby="tab-bids" @if ($openTab !== 'bids') hidden @endif>
