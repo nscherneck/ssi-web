@@ -14,6 +14,7 @@
     'Setup' => [
       ['Branch Offices', '/admin/branchoffices'],
       ['Job Categories', '/admin/jobcategories'],
+      ['Job Document Categories', '/admin/jobdocumentcategories'],
       ['Job Statuses', '/admin/jobstatuses'],
       ['Design Statuses', '/admin/designstatuses'],
       ['Fire Permit Statuses', '/admin/firepermitstatuses'],

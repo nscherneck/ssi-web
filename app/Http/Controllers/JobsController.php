@@ -75,9 +75,10 @@ class JobsController extends Controller
     public function show(Job $job)
     {
         $history = Activity::forSubject($job)->with('causer')->latest('id')->get();
-        $bidDocuments = $job->bidDocuments()->with(['addedBy', 'updatedBy'])->get();
+        $documents = $job->documents()->with(['category', 'addedBy', 'updatedBy'])->get();
+        $documentCategories = \App\JobDocumentCategory::orderBy('name')->get();
 
-        return view('jobs.show', compact('job', 'history', 'bidDocuments'));
+        return view('jobs.show', compact('job', 'history', 'documents', 'documentCategories'));
     }
 
     public function edit(Job $job)
@@ -111,8 +112,8 @@ class JobsController extends Controller
 
     public function destroy(Job $job)
     {
-        if ($job->bidDocuments()->exists()) {
-            flash('Not deleted', 'Delete its bid documents first.', 'warning');
+        if ($job->documents()->exists()) {
+            flash('Not deleted', 'Delete its documents first.', 'warning');
 
             return redirect($job->path());
         }

@@ -421,55 +421,93 @@ class JobsContractorsContactsTest extends TestCase
             ->assertSee(htmlspecialchars('status%5B0%5D=Open&status%5B1%5D=Closed'), false);
     }
 
-    public function test_bid_documents_can_be_added_edited_and_deleted()
+    public function test_documents_can_be_added_edited_and_deleted()
     {
         \Illuminate\Support\Facades\Storage::fake('s3');
         $job = Job::find($this->ids['job']);
+        $bid = \App\JobDocumentCategory::where('name', 'Bid')->firstOrFail(); // seeded by the migration
+        $permit = \App\JobDocumentCategory::create(['name' => 'Permit']);
 
-        $this->get($job->path())->assertStatus(200)->assertSee('Bid Documents')->assertSee('No bid documents yet.');
+        $this->get($job->path())->assertStatus(200)->assertSee('Documents')->assertSee('No documents yet.')
+            ->assertSee('>Permit</option>', false);
+        // Old Bid Documents links open the Documents tab.
+        $this->get($job->path() . '?tab=bids')->assertSee('id="panel-documents" role="tabpanel" aria-labelledby="tab-documents" >', false);
 
         $file = fn () => \Illuminate\Http\UploadedFile::fake()->create('bid set.pdf', 10);
-        $this->post($job->path() . '/biddocuments', ['document' => $file(), 'description' => 'Rev A drawings'])
-            ->assertRedirect($job->path() . '?tab=bids');
-        $this->post($job->path() . '/biddocuments', ['document' => $file()])->assertRedirect();
+        $this->post($job->path() . '/documents', ['document' => $file(), 'description' => 'Rev A drawings', 'job_document_category_id' => $bid->id])
+            ->assertRedirect($job->path() . '?tab=documents');
+        $this->post($job->path() . '/documents', ['document' => $file()])->assertRedirect();
+        $this->withExceptionHandling()->from($job->path())->post($job->path() . '/documents', ['document' => $file(), 'job_document_category_id' => 999999])
+            ->assertSessionHasErrors('job_document_category_id');
 
-        $docs = \App\BidDocument::where('job_id', $job->id)->orderBy('id')->get();
+        $docs = \App\JobDocument::where('job_id', $job->id)->orderBy('id')->get();
+        $this->assertCount(2, $docs);
         $this->assertSame(['bid set', 'bid set (2)'], $docs->pluck('file_name')->all());
+        $this->assertSame($bid->id, $docs[0]->job_document_category_id);
+        $this->assertNull($docs[1]->job_document_category_id);
         $this->assertSame($this->user->id, $docs[0]->added_by);
         $this->assertNull($docs[0]->updated_by);
-        \Illuminate\Support\Facades\Storage::disk('s3')->assertExists("customer-data/job_bid_documents/{$job->id}/bid set (2).pdf");
+        \Illuminate\Support\Facades\Storage::disk('s3')->assertExists("customer-data/job_documents/{$job->id}/bid set (2).pdf");
 
-        $this->put($docs[0]->path(), ['description' => 'Rev B drawings'])->assertRedirect($job->path() . '?tab=bids');
+        $this->put($docs[0]->path(), ['description' => 'Rev B drawings', 'job_document_category_id' => $permit->id])
+            ->assertRedirect($job->path() . '?tab=documents');
         $this->assertSame($this->user->id, $docs[0]->fresh()->updated_by);
+        $this->assertSame($permit->id, $docs[0]->fresh()->job_document_category_id);
 
-        $this->get($job->path() . '?tab=bids')->assertStatus(200)
-            ->assertSee('bid set (2).pdf')->assertSee('Rev B drawings')
-            ->assertSee('Added by ' . $this->user->full_name)->assertSee('Edited by ' . $this->user->full_name);
+        $this->get($job->path() . '?tab=documents')->assertStatus(200)
+            ->assertSee('bid set (2).pdf')->assertSee('Rev B drawings')->assertSee('Permit')
+            ->assertSee('Added by ' . $this->user->full_name)->assertSee('Edited by ' . $this->user->full_name)
+            // The add dialog is the upload form, not a copy of the last document's edit form.
+            ->assertSee('action="' . $job->path() . '/documents" method="POST"  enctype="multipart/form-data"', false);
 
-        // A job with bid documents can't be deleted.
+        // A job with documents can't be deleted.
         $this->delete($job->path())->assertRedirect($job->path());
         $this->assertNotNull($job->fresh());
 
         foreach ($docs as $doc) {
-            $this->delete($doc->path())->assertRedirect($job->path() . '?tab=bids');
+            $this->delete($doc->path())->assertRedirect($job->path() . '?tab=documents');
         }
-        $this->assertSame(0, \App\BidDocument::where('job_id', $job->id)->count());
-        \Illuminate\Support\Facades\Storage::disk('s3')->assertMissing("customer-data/job_bid_documents/{$job->id}/bid set.pdf");
+        $this->assertSame(0, \App\JobDocument::where('job_id', $job->id)->count());
+        \Illuminate\Support\Facades\Storage::disk('s3')->assertMissing("customer-data/job_documents/{$job->id}/bid set.pdf");
     }
 
-    public function test_bid_documents_need_edit_job_to_change()
+    public function test_documents_need_edit_job_to_change()
     {
         $job = Job::find($this->ids['job']);
-        $doc = \App\BidDocument::create([
+        $doc = \App\JobDocument::create([
             'job_id' => $job->id, 'path' => 'x', 'file_name' => 'bid', 'ext' => 'pdf', 'added_by' => $this->user->id,
         ]);
         $this->user->revokePermissionTo('Edit Job');
         app(\Spatie\Permission\PermissionRegistrar::class)->forgetCachedPermissions();
 
-        $this->get($job->path() . '?tab=bids')->assertStatus(200)->assertSee('bid.pdf')->assertDontSee('Add Bid Document');
+        $this->get($job->path() . '?tab=documents')->assertStatus(200)->assertSee('bid.pdf')->assertDontSee('Add Document');
         // Spatie's "not authorized" is a flash message and a redirect back.
         $this->withExceptionHandling()->from($job->path())->put($doc->path(), ['description' => 'x'])->assertRedirect($job->path());
         $this->withExceptionHandling()->from($job->path())->delete($doc->path())->assertRedirect($job->path());
         $this->assertNull($doc->fresh()->description);
+    }
+
+    public function test_admin_can_add_rename_and_delete_job_document_categories()
+    {
+        $this->user->givePermissionTo(\Spatie\Permission\Models\Permission::findOrCreate('Admin Dashboard', 'web'));
+        app(\Spatie\Permission\PermissionRegistrar::class)->forgetCachedPermissions();
+
+        $this->get('/admin/jobdocumentcategories')->assertStatus(200)->assertSee('Job Document Categories')->assertSee('Bid');
+
+        $this->post('/admin/jobdocumentcategories', ['name' => 'Submittal'])->assertRedirect('/admin/jobdocumentcategories');
+        $this->withExceptionHandling()->from('/admin/jobdocumentcategories')->post('/admin/jobdocumentcategories', ['name' => 'Submittal'])->assertSessionHasErrors('name');
+        $category = \App\JobDocumentCategory::where('name', 'Submittal')->firstOrFail();
+
+        $this->put('/admin/jobdocumentcategories/' . $category->id, ['name' => 'Submittals'])->assertRedirect();
+        $this->assertSame('Submittals', $category->fresh()->name);
+
+        // A category in use can't be deleted.
+        $doc = \App\JobDocument::create(['job_id' => $this->ids['job'], 'job_document_category_id' => $category->id, 'path' => 'x', 'file_name' => 'a', 'ext' => 'pdf']);
+        $this->delete('/admin/jobdocumentcategories/' . $category->id)->assertRedirect();
+        $this->assertNotNull($category->fresh());
+
+        $doc->delete();
+        $this->delete('/admin/jobdocumentcategories/' . $category->id)->assertRedirect('/admin/jobdocumentcategories');
+        $this->assertNull($category->fresh());
     }
 }
