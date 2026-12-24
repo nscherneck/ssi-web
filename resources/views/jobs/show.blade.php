@@ -15,6 +15,9 @@
     'documents' => ['Documents', 'folder', $documents->count(), 'Bids, permits, submittals and other job files.'],
     'history' => ['History', 'calendar', $history->count(), 'When it was created and each status change.'],
   ];
+  // Document filter choices: only categories used on this job, plus "No category" when needed.
+  $jdUsed = $documents->pluck('category')->filter()->unique('id')->sortBy('name');
+  $jdHasUncategorized = $documents->contains(function ($d) { return ! $d->category; });
   $bdDate = function ($at) { return $at->copy()->setTimezone('America/Los_Angeles')->format('M j, Y g:i a'); };
   $jbTab = request('tab') === 'bids' ? 'documents' : request('tab'); // old Bid Documents links
   $openTab = isset($jbTabs[$jbTab]) ? $jbTab : 'details';
@@ -98,10 +101,29 @@
             </button>
           @endcan
         @endcomponent
+        @if ($documents->count() > 1)
+          {{-- Instant filter over the list below (public/js/job-documents-filter.js). --}}
+          <div class="mb-3 flex flex-wrap items-center gap-2">
+            <label class="input input-sm w-full sm:max-w-xs">
+              @include('partials.icon', ['name' => 'search', 'iconClass' => 'opacity-50'])
+              <input type="search" data-doc-filter-search placeholder="Search name, description or person" aria-label="Search Documents" autocomplete="off">
+            </label>
+            <select data-doc-filter-category class="select select-sm w-full sm:w-48" aria-label="Category">
+              <option value="">All categories</option>
+              @foreach ($jdUsed as $jdCategory)
+                <option value="{{ $jdCategory->id }}">{{ $jdCategory->name }}</option>
+              @endforeach
+              @if ($jdHasUncategorized)
+                <option value="none">No category</option>
+              @endif
+            </select>
+            <span class="text-xs text-base-content/60" data-doc-filter-count hidden></span>
+          </div>
+        @endif
         @if ($documents->count())
-          <ul class="divide-y divide-base-300">
+          <ul class="divide-y divide-base-300" data-doc-filter-list>
             @foreach ($documents as $document)
-              <li class="flex items-start gap-3 py-2.5">
+              <li class="flex items-start gap-3 py-2.5" data-doc-category="{{ $document->category ? $document->category->id : '' }}">
                 <span class="mt-0.5 text-base-content/50">@include('partials.icon', ['name' => 'file'])</span>
                 <div class="min-w-0 flex-1">
                   <a href="{{ $document->path() }}" target="_blank" class="ssi-link block truncate font-medium">{{ $document->fullDocumentName }}</a>
@@ -131,6 +153,7 @@
               </li>
             @endforeach
           </ul>
+          <p class="py-2.5 text-sm text-base-content/60" data-doc-filter-empty hidden>No documents match.</p>
         @else
           <p class="text-sm text-base-content/60">No documents yet.</p>
         @endif
@@ -188,5 +211,8 @@
 @endsection
 
 @push('scripts')
+  @if ($documents->count() > 1)
+    <script src="{{ versioned_asset('js/job-documents-filter.js') }}"></script>
+  @endif
   @include('partials.tw.sections.script')
 @endpush
