@@ -2,36 +2,36 @@
 
 namespace App\Http\Controllers\Documents;
 
-use App\BidDocument;
 use App\Job;
+use App\JobDocument;
 use App\Traits\ManagesDocuments;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\Rule;
 
 /**
- * Bid documents on a job. Stored on S3 under customer-data/job_bid_documents/<job id>/
- * and listed from job_bid_documents. Opening one redirects to a 5 minute private S3
- * link, like work order files. Adding, editing and deleting need "Edit Job".
+ * Documents on a job, each with an optional category. New files are stored on S3 under
+ * customer-data/job_documents/<job id>/ (older ones stay in job_bid_documents/, the
+ * path is saved per row). Opening one redirects to a 5 minute private S3 link.
+ * Adding, editing and deleting need "Edit Job".
  */
-class JobBidDocumentsController extends \App\Http\Controllers\Controller
+class JobDocumentsController extends \App\Http\Controllers\Controller
 {
     use ManagesDocuments;
 
     public function store(Request $request, Job $job)
     {
-        $request->validate([
-            'document' => 'required|file|max:51200',
-            'description' => 'nullable|string|max:255',
-        ]);
+        $request->validate(['document' => 'required|file|max:51200'] + $this->fieldRules());
 
-        $folder = 'customer-data/job_bid_documents/' . $job->id;
+        $folder = 'customer-data/job_documents/' . $job->id;
         $this->getUploadedFile($request->file('document'));
         $this->setFileAttributes($this->uniqueFileName($folder), $folder);
         $this->saveFileToStorage();
 
-        BidDocument::create([
+        JobDocument::create([
             'job_id' => $job->id,
+            'job_document_category_id' => $request->input('job_document_category_id') ?: null,
             'description' => $request->description,
             'path' => $this->destinationFolder,
             'file_name' => $this->fileName,
@@ -39,42 +39,51 @@ class JobBidDocumentsController extends \App\Http\Controllers\Controller
             'added_by' => Auth::id(),
         ]);
 
-        flash('Success!', 'Bid document added.');
+        flash('Success!', 'Document added.');
 
-        return redirect($job->path() . '?tab=bids');
+        return redirect($job->path() . '?tab=documents');
     }
 
-    public function show(BidDocument $document)
+    public function show(JobDocument $document)
     {
         $this->jobFor($document);
 
         return redirect()->away($this->getShortTermAccessToFileFromS3($document));
     }
 
-    public function update(Request $request, BidDocument $document)
+    public function update(Request $request, JobDocument $document)
     {
         $job = $this->jobFor($document);
-        $request->validate(['description' => 'nullable|string|max:255']);
+        $request->validate($this->fieldRules());
 
         $document->description = $request->description;
+        $document->job_document_category_id = $request->input('job_document_category_id') ?: null;
         $document->updated_by = Auth::id();
         $document->save();
 
-        flash('Success!', 'Description updated.');
+        flash('Success!', 'Document updated.');
 
-        return redirect($job->path() . '?tab=bids');
+        return redirect($job->path() . '?tab=documents');
     }
 
-    public function destroy(BidDocument $document)
+    public function destroy(JobDocument $document)
     {
         $job = $this->jobFor($document);
 
         $this->deleteDocument($document);
         $document->delete();
 
-        flash('Success!', 'Bid document deleted.', 'danger');
+        flash('Success!', 'Document deleted.', 'danger');
 
-        return redirect($job->path() . '?tab=bids');
+        return redirect($job->path() . '?tab=documents');
+    }
+
+    protected function fieldRules()
+    {
+        return [
+            'description' => 'nullable|string|max:255',
+            'job_document_category_id' => ['nullable', 'integer', Rule::exists('job_document_categories', 'id')],
+        ];
     }
 
     /**
@@ -92,7 +101,7 @@ class JobBidDocumentsController extends \App\Http\Controllers\Controller
         return $name;
     }
 
-    protected function jobFor(BidDocument $document)
+    protected function jobFor(JobDocument $document)
     {
         return $document->job ?: abort(404);
     }

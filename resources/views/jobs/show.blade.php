@@ -12,11 +12,12 @@
   $jbNone = '<span class="text-base-content/50">None</span>';
   $jbTabs = [
     'details' => ['Details', 'tag', null, 'Customer, site, scope, contractor, categories, design and permits.'],
-    'bids' => ['Bid Documents', 'folder', $bidDocuments->count(), 'Bid sets, quotes and other bid files.'],
+    'documents' => ['Documents', 'folder', $documents->count(), 'Bids, permits, submittals and other job files.'],
     'history' => ['History', 'calendar', $history->count(), 'When it was created and each status change.'],
   ];
   $bdDate = function ($at) { return $at->copy()->setTimezone('America/Los_Angeles')->format('M j, Y g:i a'); };
-  $openTab = isset($jbTabs[request('tab')]) ? request('tab') : 'details';
+  $jbTab = request('tab') === 'bids' ? 'documents' : request('tab'); // old Bid Documents links
+  $openTab = isset($jbTabs[$jbTab]) ? $jbTab : 'details';
   $jbRows = [
     ['Job Number', '<span class="font-semibold text-base-content">' . e($job->job_number) . '</span>'],
     ['Customer', $jbCustomer ? '<a href="' . e($jbCustomer->path()) . '" class="ssi-link">' . e($jbCustomer->name) . '</a>' : ''],
@@ -89,36 +90,41 @@
         @include('partials.tw.contact-details', ['detailRows' => $jbRows, 'detailModel' => $job])
       </div>
 
-      <div id="panel-bids" role="tabpanel" aria-labelledby="tab-bids" @if ($openTab !== 'bids') hidden @endif>
-        @component('partials.tw.sections.heading', ['tab' => $jbTabs['bids']])
+      <div id="panel-documents" role="tabpanel" aria-labelledby="tab-documents" @if ($openTab !== 'documents') hidden @endif>
+        @component('partials.tw.sections.heading', ['tab' => $jbTabs['documents']])
           @can('Edit Job')
-            <button type="button" class="btn btn-sm" data-toggle="modal" data-target="#addBidDocumentModal">
-              @include('partials.icon', ['name' => 'plus']) Add Bid Document
+            <button type="button" class="btn btn-sm" data-toggle="modal" data-target="#addJobDocumentModal">
+              @include('partials.icon', ['name' => 'plus']) Add Document
             </button>
           @endcan
         @endcomponent
-        @if ($bidDocuments->count())
+        @if ($documents->count())
           <ul class="divide-y divide-base-300">
-            @foreach ($bidDocuments as $bidDocument)
+            @foreach ($documents as $document)
               <li class="flex items-start gap-3 py-2.5">
                 <span class="mt-0.5 text-base-content/50">@include('partials.icon', ['name' => 'file'])</span>
                 <div class="min-w-0 flex-1">
-                  <a href="{{ $bidDocument->path() }}" target="_blank" class="ssi-link block truncate font-medium">{{ $bidDocument->fullDocumentName }}</a>
-                  @if ($bidDocument->description)
-                    <div class="text-sm">{{ $bidDocument->description }}</div>
+                  <a href="{{ $document->path() }}" target="_blank" class="ssi-link block truncate font-medium">{{ $document->fullDocumentName }}</a>
+                  @if ($document->category || $document->description)
+                    <div class="text-sm">
+                      @if ($document->category)
+                        <span class="badge badge-ghost badge-sm mr-1">{{ $document->category->name }}</span>
+                      @endif
+                      {{ $document->description }}
+                    </div>
                   @endif
                   <div class="mt-0.5 text-xs text-base-content/60">
-                    Added by {{ $bidDocument->addedBy ? $bidDocument->addedBy->full_name : 'unknown' }} · {{ $bdDate($bidDocument->created_at) }}
-                    @if ($bidDocument->updated_by)
-                      <span class="block sm:inline"><span class="hidden sm:inline">·</span> Edited by {{ $bidDocument->updatedBy ? $bidDocument->updatedBy->full_name : 'unknown' }} · {{ $bdDate($bidDocument->updated_at) }}</span>
+                    Added by {{ $document->addedBy ? $document->addedBy->full_name : 'unknown' }} · {{ $bdDate($document->created_at) }}
+                    @if ($document->updated_by)
+                      <span class="block sm:inline"><span class="hidden sm:inline">·</span> Edited by {{ $document->updatedBy ? $document->updatedBy->full_name : 'unknown' }} · {{ $bdDate($document->updated_at) }}</span>
                     @endif
                   </div>
                 </div>
                 @can('Edit Job')
-                  <button type="button" class="btn btn-ghost btn-xs btn-square" data-toggle="modal" data-target="#editBidDocument{{ $bidDocument->id }}" aria-label="Edit description">
+                  <button type="button" class="btn btn-ghost btn-xs btn-square" data-toggle="modal" data-target="#editJobDocument{{ $document->id }}" aria-label="Edit document">
                     @include('partials.icon', ['name' => 'edit', 'iconSize' => 14])
                   </button>
-                  <button type="button" class="btn btn-ghost btn-xs btn-square text-error" data-toggle="modal" data-target="#deleteBidDocument{{ $bidDocument->id }}" aria-label="Delete bid document">
+                  <button type="button" class="btn btn-ghost btn-xs btn-square text-error" data-toggle="modal" data-target="#deleteJobDocument{{ $document->id }}" aria-label="Delete document">
                     @include('partials.icon', ['name' => 'trash', 'iconSize' => 14])
                   </button>
                 @endcan
@@ -126,7 +132,7 @@
             @endforeach
           </ul>
         @else
-          <p class="text-sm text-base-content/60">No bid documents yet.</p>
+          <p class="text-sm text-base-content/60">No documents yet.</p>
         @endif
       </div>
 
@@ -159,25 +165,24 @@
 </main>
 
 @can('Edit Job')
-  @include('partials.tw.modals.upload', [
-    'id' => 'addBidDocumentModal', 'title' => 'Add a Bid Document', 'action' => $job->path() . '/biddocuments',
-    'fileName' => 'document', 'accept' => '', 'textName' => 'description', 'textLabel' => 'Description',
+  @include('jobs.partials.document-dialog', [
+    'id' => 'addJobDocumentModal', 'title' => 'Add a Document', 'action' => $job->path() . '/documents',
+    'categories' => $documentCategories, 'document' => null,
   ])
-  @foreach ($bidDocuments as $bidDocument)
-    @include('partials.tw.modals.edit_text', [
-      'id' => 'editBidDocument' . $bidDocument->id, 'title' => 'Edit Bid Document Description',
-      'action' => $bidDocument->path(), 'name' => 'description', 'label' => 'Description',
-      'value' => $bidDocument->description,
+  @foreach ($documents as $document)
+    @include('jobs.partials.document-dialog', [
+      'id' => 'editJobDocument' . $document->id, 'title' => 'Edit Document',
+      'action' => $document->path(), 'categories' => $documentCategories, 'document' => $document,
     ])
-    @component('ui.confirm-delete', ['id' => 'deleteBidDocument' . $bidDocument->id, 'action' => $bidDocument->path()])
-      This deletes {{ $bidDocument->fullDocumentName }}.
+    @component('ui.confirm-delete', ['id' => 'deleteJobDocument' . $document->id, 'action' => $document->path()])
+      This deletes {{ $document->fullDocumentName }}.
     @endcomponent
   @endforeach
 @endcan
 
 @can('Delete Job')
   @component('ui.confirm-delete', ['id' => 'deleteJobModal', 'action' => $job->path()])
-    This deletes job {{ $job->job_number }}. Delete its bid documents first.
+    This deletes job {{ $job->job_number }}. Delete its documents first.
   @endcomponent
 @endcan
 @endsection
