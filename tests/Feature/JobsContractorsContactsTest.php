@@ -510,4 +510,26 @@ class JobsContractorsContactsTest extends TestCase
         $this->delete('/admin/jobdocumentcategories/' . $category->id)->assertRedirect('/admin/jobdocumentcategories');
         $this->assertNull($category->fresh());
     }
+
+    public function test_documents_tab_has_filters_when_there_are_several_documents()
+    {
+        $job = Job::find($this->ids['job']);
+        $bid = \App\JobDocumentCategory::where('name', 'Bid')->firstOrFail();
+        $make = fn ($name, $cat) => \App\JobDocument::create([
+            'job_id' => $job->id, 'job_document_category_id' => $cat, 'path' => 'x', 'file_name' => $name, 'ext' => 'pdf',
+        ]);
+
+        $make('first', $bid->id);
+        // One document: no filters.
+        $this->get($job->path() . '?tab=documents')->assertDontSee('data-doc-filter-search', false);
+
+        $make('second', null);
+        $this->get($job->path() . '?tab=documents')->assertStatus(200)
+            ->assertSee('data-doc-filter-search', false)
+            ->assertSee('<option value="' . $bid->id . '">Bid</option>', false)
+            ->assertSee('<option value="none">No category</option>', false)
+            ->assertSee('data-doc-category="' . $bid->id . '"', false)
+            ->assertSee('data-doc-category=""', false)
+            ->assertSee('js/job-documents-filter.js', false);
+    }
 }
