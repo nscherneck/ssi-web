@@ -532,4 +532,22 @@ class JobsContractorsContactsTest extends TestCase
             ->assertSee('data-doc-category=""', false)
             ->assertSee('js/job-documents-filter.js', false);
     }
+
+    public function test_documents_tab_offers_list_and_thumbnails_with_file_type_icons()
+    {
+        $job = Job::find($this->ids['job']);
+        foreach (['pdf', 'xlsx', 'dwg'] as $ext) {
+            \App\JobDocument::create(['job_id' => $job->id, 'path' => 'x', 'file_name' => 'plan', 'ext' => $ext]);
+        }
+
+        $this->assertSame(['icon' => 'file-pdf', 'color' => 'text-red-600', 'label' => 'PDF'], (new \App\JobDocument(['ext' => 'PDF']))->fileType());
+        $this->assertSame('file-word', (new \App\JobDocument(['ext' => 'docx']))->fileType()['icon']);
+        $this->assertSame(['file-other', 'XYZ'], array_values(array_intersect_key((new \App\JobDocument(['ext' => 'xyz']))->fileType(), ['icon' => 1, 'label' => 1])));
+
+        $this->get($job->path() . '?tab=documents')->assertStatus(200)
+            ->assertSee('data-doc-view="list"', false)->assertSee('data-doc-view="thumbnails"', false)
+            ->assertSee('data-doc-view-panel="thumbnails" hidden', false)
+            ->assertSee('>Thumbnails</span>', false)
+            ->assertSee('title="PDF"', false)->assertSee('title="Excel"', false)->assertSee('>DWG</span>', false);
+    }
 }

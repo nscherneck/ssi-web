@@ -12,6 +12,7 @@
 @source "../../../public/js/live-filter.js";
 @source "../../../public/js/map-chooser.js";
 @source "../../../public/js/photo-upload.js";
+@source "../../../app/JobDocument.php";
 
 @plugin "../../../.tailwind/daisyui.mjs" {
   themes: false;
