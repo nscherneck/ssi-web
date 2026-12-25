@@ -1,49 +1,82 @@
 /*
- * Instant filter for the Documents tab on a job page (no reload).
+ * Documents tab on a job page: List / Thumbnails switch and instant filter (no reload).
  *
+ * View switch: buttons [data-doc-view="list|thumbnails"] show the matching
+ * [data-doc-view-panel]. The choice is remembered in this browser (localStorage).
+ *
+ * Filter (shown with 2+ documents):
  *   <select data-doc-filter-category>  value '' = all, 'none' = no category, else category id
  *   <input type="search" data-doc-filter-search>
- *   <ul data-doc-filter-list> <li data-doc-category="3 or empty"> ... </li> </ul>
- *   <p data-doc-filter-empty hidden>       shown when nothing matches
- *   <span data-doc-filter-count>           "N of M" while a filter is on
- *
+ *   [data-doc-filter-list] > [data-doc-category="3 or empty"]   one list per view
+ *   [data-doc-filter-empty]   shown when nothing matches
+ *   [data-doc-filter-count]   "N of M" while a filter is on
  * The search matches every typed word (case-insensitive) against each document's text:
- * file name, category, description and who added / edited it. Escape clears the box.
+ * file name, type, category, description and who added / edited it. Escape clears the box.
  */
 (function () {
     'use strict';
 
-    var list = document.querySelector('[data-doc-filter-list]');
+    // ---- List / Thumbnails ----
+    var KEY = 'ssi.jobDocumentsView';
+    var viewButtons = Array.prototype.slice.call(document.querySelectorAll('[data-doc-view]'));
+    var panels = Array.prototype.slice.call(document.querySelectorAll('[data-doc-view-panel]'));
+
+    function showView(view) {
+        if (!panels.some(function (p) { return p.getAttribute('data-doc-view-panel') === view; })) { view = 'list'; }
+        panels.forEach(function (p) { p.hidden = p.getAttribute('data-doc-view-panel') !== view; });
+        viewButtons.forEach(function (b) {
+            var on = b.getAttribute('data-doc-view') === view;
+            b.classList.toggle('btn-active', on);
+            b.setAttribute('aria-pressed', on ? 'true' : 'false');
+        });
+    }
+
+    var saved = null;
+    try { saved = window.localStorage.getItem(KEY); } catch (e) { /* storage blocked */ }
+    if (panels.length) { showView(saved || 'list'); }
+    viewButtons.forEach(function (b) {
+        b.addEventListener('click', function () {
+            var view = b.getAttribute('data-doc-view');
+            showView(view);
+            try { window.localStorage.setItem(KEY, view); } catch (e) { /* storage blocked */ }
+        });
+    });
+
+    // ---- Filter ----
     var search = document.querySelector('[data-doc-filter-search]');
     var category = document.querySelector('[data-doc-filter-category]');
-    if (!list || !search || !category) { return; }
+    var lists = Array.prototype.slice.call(document.querySelectorAll('[data-doc-filter-list]'));
+    if (!search || !category || !lists.length) { return; }
 
     var empty = document.querySelector('[data-doc-filter-empty]');
     var count = document.querySelector('[data-doc-filter-count]');
-    var items = Array.prototype.slice.call(list.querySelectorAll('[data-doc-category]'));
 
     function norm(s) {
         return (s || '').toLowerCase().replace(/\s+/g, ' ').trim();
     }
 
-    var texts = items.map(function (li) { return norm(li.textContent); });
+    var groups = lists.map(function (list) {
+        var items = Array.prototype.slice.call(list.querySelectorAll('[data-doc-category]'));
+        return { items: items, texts: items.map(function (li) { return norm(li.textContent); }) };
+    });
 
     function apply() {
         var words = norm(search.value).split(' ').filter(Boolean);
         var cat = category.value;
         var shown = 0;
-        items.forEach(function (li, i) {
-            var docCat = li.getAttribute('data-doc-category');
-            var catHit = cat === '' || (cat === 'none' ? docCat === '' : docCat === cat);
-            var hit = catHit && words.every(function (w) { return texts[i].indexOf(w) !== -1; });
-            li.hidden = !hit;
-            if (hit) { shown++; }
+        groups.forEach(function (g, gi) {
+            g.items.forEach(function (li, i) {
+                var docCat = li.getAttribute('data-doc-category');
+                var catHit = cat === '' || (cat === 'none' ? docCat === '' : docCat === cat);
+                var hit = catHit && words.every(function (w) { return g.texts[i].indexOf(w) !== -1; });
+                li.hidden = !hit;
+                if (hit && gi === 0) { shown++; }
+            });
         });
         if (empty) { empty.hidden = shown > 0; }
         if (count) {
-            var filtering = words.length > 0 || cat !== '';
-            count.hidden = !filtering;
-            count.textContent = shown + ' of ' + items.length;
+            count.hidden = !(words.length > 0 || cat !== '');
+            count.textContent = shown + ' of ' + groups[0].items.length;
         }
     }
 
